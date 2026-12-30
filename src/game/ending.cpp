@@ -67,7 +67,7 @@ int EndingInf::Calc()
     ++frame;
     if (!message->isLoading() && !isFirstCredits() && message->isOnCredits())
     {
-        if ((PAD_KEY(2, 0x200) || PAD_KEY_FRAMES(2, 0) >= 20) && frame % 12)
+        if ((PAD_KEY(2, PAD_SKIP) || PAD_KEY_FRAMES(2, PAD_SHOT_BIT) >= 20) && frame % 12)
         {
             return FUNC_RESTART;
         }
@@ -289,12 +289,12 @@ int EndingMsgInf::Anim()
             wait--;
             if (data->i[0] < 0)
                 wait = 999;
-            if (PAD_PRESS(0,PAD_SHOT|PAD_OK) || wait.Get() <= 0) {
+            if (PAD_PRESS(0,PAD_CONFIRM) || wait.Get() <= 0) {
                 g_Sound.Play(0,0);
                 wait = 0;
                 break;
             }
-            if (!g_Ending->isFirst() && (PAD_KEY(0,0x200) || PAD_KEY_FRAMES(0,0) >= 20) && !(wait%6)) {
+            if (!g_Ending->isFirst() && (PAD_KEY(0,PAD_SKIP) || PAD_KEY_FRAMES(0,PAD_SHOT_BIT) >= 20) && !(wait%6)) {
                 wait = 0;
                 break;
             }
@@ -303,14 +303,14 @@ int EndingMsgInf::Anim()
             if (wait.Get() <= 0)
                 wait = data->i[0];
             wait--;
-            if (PAD_PRESS(0,PAD_SHOT|PAD_OK) || wait.Get() <= 0) {
+            if (PAD_PRESS(0,PAD_CONFIRM) || wait.Get() <= 0) {
                 g_Sound.Play(0,0);
                 wait = 0;
                 line = 0;
                 g_CancelScreen = 0;
                 break;
             }
-            if (!g_Ending->isFirst() && (PAD_KEY(0,0x200) || PAD_KEY_FRAMES(0,0) >= 20) && !(wait%6)) {
+            if (!g_Ending->isFirst() && (PAD_KEY(0,PAD_SKIP) || PAD_KEY_FRAMES(0,PAD_SHOT_BIT) >= 20) && !(wait%6)) {
                 wait = 0;
                 line = 0;
                 g_CancelScreen = 0;

@@ -171,7 +171,7 @@ int KeyConfigTaskInf::showPads()
                 shake = 8;
             }
             g_Input->setTargetDevice(0,devices[0]);
-            if (PAD_PRESS(2,0x8010f)) {
+            if (PAD_PRESS(2,PAD_MENU)) {
                 setPhase(3);
                 flash = 0;
                 g_Sound.Play(7,0);
@@ -179,7 +179,7 @@ int KeyConfigTaskInf::showPads()
             }
             break;
         case 1:
-            if (PAD_PRESS(2,0x8010f)) {
+            if (PAD_PRESS(2,PAD_MENU)) {
                 g_Sound.Play(7,0);
                 g_Input->resetKeys(0);
                 g_Input->resetKeys(1);
@@ -189,7 +189,7 @@ int KeyConfigTaskInf::showPads()
             }
             break;
         case 2:
-            if (PAD_PRESS(2,0x8010f)) {
+            if (PAD_PRESS(2,PAD_MENU)) {
                 setPhase(4);
                 g_Sound.Play(7,0);
                 goto done;
@@ -309,7 +309,7 @@ int KeyConfigTaskInf::showKeys()
                     pressed = 1;
             switch (select.Get()) {
             case 8:
-                if (PAD_REPEAT(3,PAD_SHOT|PAD_OK))
+                if (PAD_REPEAT(3,PAD_CONFIRM))
                     pressed = 1;
                 if (timer >= 15)
                     goto apply;

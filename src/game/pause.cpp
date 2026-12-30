@@ -607,7 +607,7 @@ showMenu:
             sprite.sendInterrupt(short(select.Get()+7));
             g_Sound.Play(10,0);
         }
-        if (PAD_PRESS(0,PAD_OK|PAD_SHOT)) {
+        if (PAD_PRESS(0,PAD_CONFIRM)) {
             g_Sound.Play(7,0);
             switch (select.Get()) {
             case PAUSE_RESUME:
@@ -704,7 +704,7 @@ resume:
             sprite.sendInterrupt(short(select.Get()+15));
             g_Sound.Play(10,0);
         }
-        if (PAD_PRESS(0,PAD_OK|PAD_SHOT)) {
+        if (PAD_PRESS(0,PAD_CONFIRM)) {
             switch (select.Get()) {
             case 0:
                 sprite.getChildID(142).sendInterrupt6();
@@ -720,7 +720,7 @@ resume:
                 g_Sound.Play(9,0);
             }
         }
-        if (PAD_PRESS(0,0x106)) {
+        if (PAD_PRESS(0,PAD_CANCEL)) {
             g_Sound.Play(9,0);
             switch (select.Get()) {
             case 0:
@@ -791,7 +791,7 @@ resume:
         }
         if (sub.Passed())
             g_Sound.Play(10,0);
-        if (PAD_PRESS(0,PAD_OK|PAD_SHOT)) {
+        if (PAD_PRESS(0,PAD_CONFIRM)) {
             int length = int(strlen(g_NameChars));
             if (sub < length-3) {
                 if (stateDc < 8) {
@@ -837,7 +837,7 @@ resume:
             g_Sound.Play(7,0);
             break;
         }
-        if (PAD_PRESS(0,0x106)) {
+        if (PAD_PRESS(0,PAD_CANCEL)) {
             g_Sound.Play(9,0);
             if (!stateDc) {
                 if (stateD8 == 12) {
@@ -860,7 +860,7 @@ resume:
             select++;
         if (select.Passed())
             g_Sound.Play(10,0);
-        if (PAD_PRESS(0,PAD_OK|PAD_SHOT)) {
+        if (PAD_PRESS(0,PAD_CONFIRM)) {
             flags.mode = 2;
             setMenuSub(12);
             sub = 0;
@@ -882,7 +882,7 @@ resume:
             g_Sound.Play(7,0);
             break;
         }
-        if (PAD_PRESS(0,0x106)) {
+        if (PAD_PRESS(0,PAD_CANCEL)) {
             flags.mode = 0;
             select.pop();
             select.SetCount(6);

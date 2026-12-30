@@ -266,7 +266,7 @@ int TitleInf::Calc()
     {
         g_GameData.incrementDemoCount();
 
-        if (PAD_KEY(0, 0xffff))
+        if (PAD_KEY(0, PAD_GAME_MASK))
         {
             g_GameData.setDemoCount(0);
         }
@@ -956,7 +956,7 @@ int TitleInf::SelectTitle()
                 timer2 = 8;
             }
 
-            if (PAD_PRESS(0, 0x106))
+            if (PAD_PRESS(0, PAD_CANCEL))
             {
                 if (select.Get() == TITLE_QUIT)
                 {
@@ -969,7 +969,7 @@ int TitleInf::SelectTitle()
                 }
             }
 
-            if (PAD_PRESS(0, PAD_SHOT | PAD_OK))
+            if (PAD_PRESS(0, PAD_CONFIRM))
             {
                 timer3 = 30;
 
@@ -1201,7 +1201,7 @@ int TitleInf::SelectResultPlayer()
                 sendInterrupt(menu, short(select + 7));
             }
 
-            if (PAD_PRESS(0, 0x106))
+            if (PAD_PRESS(0, PAD_CANCEL))
             {
                 setMenu(4);
                 g_Sound.Play(9, 0);
@@ -1209,7 +1209,7 @@ int TitleInf::SelectResultPlayer()
                 break;
             }
 
-            if (PAD_PRESS(0, PAD_OK | PAD_SHOT))
+            if (PAD_PRESS(0, PAD_CONFIRM))
             {
                 sendInterrupt(menu, 6);
 
@@ -1319,7 +1319,7 @@ int TitleInf::SelectStageList()
                 g_Sound.Play(10, 0);
             }
 
-            if (PAD_PRESS(0, 0x106))
+            if (PAD_PRESS(0, PAD_CANCEL))
             {
                 setMenu(4);
                 g_Sound.Play(9, 0);
@@ -1327,7 +1327,7 @@ int TitleInf::SelectStageList()
                 break;
             }
 
-            if (PAD_PRESS(0, PAD_OK | PAD_SHOT))
+            if (PAD_PRESS(0, PAD_CONFIRM))
             {
                 if (!g_Score->getPlayerTable()
                          ->stageScore[g_GameData.getDifficulty()][select.Get()]
@@ -1575,7 +1575,7 @@ int TitleInf::SelectRank()
                 }
             }
 
-            if (PAD_PRESS(0, 0x106))
+            if (PAD_PRESS(0, PAD_CANCEL))
             {
                 setMenu(4);
                 g_Sound.Play(9, 0);
@@ -1583,7 +1583,7 @@ int TitleInf::SelectRank()
                 break;
             }
 
-            if (PAD_PRESS(0, PAD_OK | PAD_SHOT))
+            if (PAD_PRESS(0, PAD_CONFIRM))
             {
                 sendInterrupt(menu, 6);
 
@@ -1783,7 +1783,7 @@ int TitleInf::SelectPlayer()
                 sendInterrupt(menu, short(select.Get() + 7));
             }
 
-            if (PAD_PRESS(0, PAD_OK | PAD_SHOT))
+            if (PAD_PRESS(0, PAD_CONFIRM))
             {
                 getChild(menu, select.Get() + 6).sendInterrupt(6);
                 getChild(menu, select.Get() + 8).sendInterrupt(6);
@@ -1794,7 +1794,7 @@ int TitleInf::SelectPlayer()
                 break;
             }
 
-            if (PAD_PRESS(0, 0x106))
+            if (PAD_PRESS(0, PAD_CANCEL))
             {
                 setMenu(4);
                 g_Sound.Play(9, 0);
@@ -2218,7 +2218,7 @@ int TitleInf::SelectReplay()
                 g_Sound.Play(10, 0);
             }
 
-            if (PAD_PRESS(0, 0x106))
+            if (PAD_PRESS(0, PAD_CANCEL))
             {
                 setMenu(5);
                 g_Sound.Play(9, 0);
@@ -2226,7 +2226,7 @@ int TitleInf::SelectReplay()
                 break;
             }
 
-            if (PAD_PRESS(0, PAD_SHOT | PAD_OK))
+            if (PAD_PRESS(0, PAD_CONFIRM))
             {
                 if (replays[select.Get() + select4.Get() * 25])
                 {
@@ -2285,7 +2285,7 @@ int TitleInf::SelectReplay()
                 g_Sound.Play(10, 0);
             }
 
-            if (PAD_PRESS(0, 0x106))
+            if (PAD_PRESS(0, PAD_CANCEL))
             {
                 select.pop();
                 select.SetCount(25);
@@ -2295,7 +2295,7 @@ int TitleInf::SelectReplay()
                 break;
             }
 
-            if (PAD_PRESS(0, PAD_SHOT | PAD_OK))
+            if (PAD_PRESS(0, PAD_CONFIRM))
             {
             play:
                 replayStage = select.Get();
@@ -2740,7 +2740,7 @@ int TitleInf::SelectResult()
                 }
             }
 
-            if (recordMode == 1 && PAD_PRESS(0, PAD_SHOT | PAD_OK))
+            if (recordMode == 1 && PAD_PRESS(0, PAD_CONFIRM))
             {
                 select4++;
                 UpdateRecords();
@@ -2765,7 +2765,7 @@ int TitleInf::SelectResult()
                     DIK_G,
                     DIK_E,
                     DIK_R};
-                if (PAD_PRESS(0, 0x8010f))
+                if (PAD_PRESS(0, PAD_MENU))
                 {
                     step = 0;
                     frames = 0;
@@ -2849,7 +2849,7 @@ int TitleInf::SelectResult()
                 }
             }
 
-            if (PAD_PRESS(0, 0x106))
+            if (PAD_PRESS(0, PAD_CANCEL))
             {
                 setMenu(3);
                 g_Sound.Play(9, 0);
@@ -3223,7 +3223,7 @@ int TitleInf::SelectRanking()
                 }
             }
 
-            if (PAD_PRESS(0, PAD_SHOT | PAD_OK))
+            if (PAD_PRESS(0, PAD_CONFIRM))
             {
                 if (!noRank)
                 {
@@ -3295,7 +3295,7 @@ int TitleInf::SelectRanking()
                 }
             }
 
-            if (PAD_PRESS(0, 0x106))
+            if (PAD_PRESS(0, PAD_CANCEL))
             {
                 if (!noRank)
                 {
@@ -3548,14 +3548,14 @@ int TitleInf::SelectSave()
                 g_Sound.Play(10, 0);
             }
 
-            if (PAD_PRESS(0, 0x106))
+            if (PAD_PRESS(0, PAD_CANCEL))
             {
                 setMenu(4);
                 g_Sound.Play(9, 0);
                 break;
             }
 
-            if (PAD_PRESS(0, PAD_SHOT | PAD_OK))
+            if (PAD_PRESS(0, PAD_CONFIRM))
             {
                 replaySlot = select.Get();
                 nameKeys = 0;
@@ -3631,7 +3631,7 @@ int TitleInf::SelectSave()
                 g_Sound.Play(10, 0);
             }
 
-            if (PAD_PRESS(0, PAD_SHOT | PAD_OK))
+            if (PAD_PRESS(0, PAD_CONFIRM))
             {
                 int length = int(strlen(g_NameChars));
 
@@ -3695,7 +3695,7 @@ int TitleInf::SelectSave()
                 g_Sound.Play(7, 0);
             }
 
-            if (PAD_PRESS(0, 0x106))
+            if (PAD_PRESS(0, PAD_CANCEL))
             {
                 if (namePos)
                 {
@@ -4008,7 +4008,7 @@ int TitleInf::SelectMusic()
             }
             else if (
                 PAD_REPEAT(0, PAD_UP) || PAD_REPEAT(0, PAD_DOWN) ||
-                PAD_REPEAT(0, 0x106))
+                PAD_REPEAT(0, PAD_CANCEL))
             {
                 commentTrack = previousTrack;
                 commentLines = 0;
@@ -4022,7 +4022,7 @@ int TitleInf::SelectMusic()
                 ++commentLines;
             }
 
-            if (PAD_PRESS(0, PAD_OK | PAD_SHOT))
+            if (PAD_PRESS(0, PAD_CONFIRM))
             {
                 for (int i = 0; i < 8; ++i)
                 {
@@ -4049,7 +4049,7 @@ int TitleInf::SelectMusic()
                 break;
             }
 
-            if (PAD_PRESS(0, 0x106))
+            if (PAD_PRESS(0, PAD_CANCEL))
             {
                 for (int i = 0; i < tracks; ++i)
                 {
@@ -4395,7 +4395,7 @@ int TitleInf::SelectStageGroup()
                 sendInterrupt(menu, short(select + 7));
             }
 
-            if (PAD_PRESS(0, 0x106))
+            if (PAD_PRESS(0, PAD_CANCEL))
             {
                 setMenu(4);
                 g_Sound.Play(9, 0);
@@ -4403,7 +4403,7 @@ int TitleInf::SelectStageGroup()
                 break;
             }
 
-            if (PAD_PRESS(0, PAD_SHOT | PAD_OK))
+            if (PAD_PRESS(0, PAD_CONFIRM))
             {
                 sendInterrupt(menu, 6);
                 setMenu(3);
@@ -4522,14 +4522,14 @@ int TitleInf::SelectSpellStage()
                 sendInterrupt(menu, short(select + 7));
             }
 
-            if (PAD_PRESS(0, 0x106))
+            if (PAD_PRESS(0, PAD_CANCEL))
             {
                 setMenu(4);
                 g_Sound.Play(9, 0);
                 break;
             }
 
-            if (PAD_PRESS(0, PAD_SHOT | PAD_OK))
+            if (PAD_PRESS(0, PAD_CONFIRM))
             {
                 if (!isUnlocked(cardStage, select.Get()))
                 {
@@ -4639,14 +4639,14 @@ int TitleInf::SelectSpellCard()
                 SelectCard(select.Get());
             }
 
-            if (PAD_PRESS(0, 0x106))
+            if (PAD_PRESS(0, PAD_CANCEL))
             {
                 setMenu(4);
                 g_Sound.Play(9, 0);
                 break;
             }
 
-            if (PAD_PRESS(0, PAD_SHOT | PAD_OK))
+            if (PAD_PRESS(0, PAD_CONFIRM))
             {
                 if (!g_Score->getPlayerTable()
                          ->cards[cards[select.Get()]]
@@ -4940,7 +4940,7 @@ int TitleInf::SelectTrophy()
                 }
             }
 
-            if (PAD_PRESS(0, PAD_SHOT | PAD_OK))
+            if (PAD_PRESS(0, PAD_CONFIRM))
             {
                 if (select <= 17)
                 {
@@ -4965,7 +4965,7 @@ int TitleInf::SelectTrophy()
                 }
             }
 
-            if (PAD_PRESS(0, 0x106))
+            if (PAD_PRESS(0, PAD_CANCEL))
             {
                 setMenu(3);
                 g_Sound.Play(9, 0);
@@ -4979,7 +4979,7 @@ int TitleInf::SelectTrophy()
                 static int frames;
                 static const int command[] =
                     {DIK_S, DIK_U, DIK_P, DIK_E, DIK_R, DIK_D, DIK_R, DIK_Y};
-                if (PAD_PRESS(0, 0x8010f))
+                if (PAD_PRESS(0, PAD_MENU))
                 {
                     step = 0;
                     frames = 0;

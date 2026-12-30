@@ -218,7 +218,7 @@ show:
         case 4:
             if (timer < 20)
                 break;
-            if (PAD_PRESS(2,PAD_OK|PAD_SHOT)) {
+            if (PAD_PRESS(2,PAD_CONFIRM)) {
                 state = 2;
                 page = 0;
                 timer = 0;
@@ -239,7 +239,7 @@ show:
         case 7:
             if (timer < 240)
                 break;
-            if (PAD_PRESS(2,PAD_OK|PAD_SHOT) && select.Get() > 0) {
+            if (PAD_PRESS(2,PAD_CONFIRM) && select.Get() > 0) {
                 state = 3;
                 page = 0;
                 timer = 0;

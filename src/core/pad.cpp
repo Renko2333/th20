@@ -310,7 +310,7 @@ void PadInf::setKeyState()
     repeat = 0;
     slowRepeat = 0;
     longPress = 0;
-    for (unsigned i = 0; i < 32; i++, keys >>= 1, bit <<= 1)
+    for (unsigned i = 0; i < KeyCount; i++, keys >>= 1, bit <<= 1)
     {
         if (keys & 1)
         {

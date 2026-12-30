@@ -201,7 +201,7 @@ void PadInf::setPlayInput()
     gameRepeat = 0;
     gameLongPress = 0;
 
-    for (unsigned i = 0; i < 32; i++, keys >>= 1, bit <<= 1)
+    for (unsigned i = 0; i < KeyCount; i++, keys >>= 1, bit <<= 1)
     {
         if (keys & 1)
         {
@@ -259,11 +259,11 @@ int ReplayInf::CalcRecord()
     }
 
     g_PadData[0].gameLast = g_PadData[0].gameKey;
-    g_PadData[0].gameKey = g_PadData[0].key & 0xffff;
+    g_PadData[0].gameKey = g_PadData[0].key & PAD_GAME_MASK;
     g_PadData[0].setPlayInput();
 
     if (g_Mother.config.flags.holdShotForSlow &&
-        PAD_HELD(0, PAD_SHOT) && PAD_HOLD_FRAMES(0, 0) >= 10)
+        PAD_HELD(0, PAD_SHOT) && PAD_HOLD_FRAMES(0, PAD_SHOT_BIT) >= 10)
     {
         g_PadData[0].gameKey |= PAD_SLOW;
     }
@@ -394,7 +394,7 @@ int ReplayInf::CalcSkip()
 
     if (mode == Playback)
     {
-        if (PAD_KEY(0, 0x200) || PAD_KEY(0, PAD_SHOT))
+        if (PAD_KEY(0, PAD_SKIP) || PAD_KEY(0, PAD_SHOT))
         {
             fastForwarding = 1;
 

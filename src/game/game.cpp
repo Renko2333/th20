@@ -826,7 +826,7 @@ int GameInf::Calc()
         return FUNC_NEXT;
     }
     if (g_GameData.flags.bit5) {
-        if (PAD_KEY(0,0x8010f) || state.bit4 || state.bit5 || state.bit6)
+        if (PAD_KEY(0,PAD_MENU) || state.bit4 || state.bit5 || state.bit6)
             g_Mother.setScreenMode(4);
         if (time == 3540)
             screenNew(5,60,0,0,0,109);

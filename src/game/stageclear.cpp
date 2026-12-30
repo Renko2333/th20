@@ -58,7 +58,7 @@ int StageClearInf::Calc()
     case 2:
         state = 4;
     case 4:
-        if (timer >= 120 && (PAD_PRESS(0,PAD_SHOT|PAD_OK) || timer >= 300)) {
+        if (timer >= 120 && (PAD_PRESS(0,PAD_CONFIRM) || timer >= 300)) {
             if (g_Game)
                 g_Game->state.started = 0;
             panel.setErase();

@@ -207,7 +207,7 @@ int OptionTaskInf::Calc()
                 }
             }
         }
-        if (PAD_PRESS(2,0x106)) {
+        if (PAD_PRESS(2,PAD_CANCEL)) {
             if (select.Get() == 5)
                 goto quit;
             else
@@ -215,7 +215,7 @@ int OptionTaskInf::Calc()
         }
         if (inGame && PAD_PRESS(2,PAD_PAUSE))
             goto quit;
-        if (PAD_PRESS(2,PAD_OK|PAD_SHOT)) {
+        if (PAD_PRESS(2,PAD_CONFIRM)) {
             switch (select.Get()) {
             case 4:
                 g_Mother.config.musicVolume = 100;

@@ -401,7 +401,7 @@ int StoneMenuInf::Calc()
             slot = slot == 3 ? 0 : 2;
         if (PAD_PRESS(0,PAD_RIGHT))
             slot = slot == 2 ? 0 : 3;
-        if (PAD_PRESS(0,PAD_PAUSE | PAD_BOMB | 2)) {
+        if (PAD_PRESS(0,PAD_CANCEL)) {
             if (slot == 0) {
                 End();
                 break;
@@ -421,7 +421,7 @@ int StoneMenuInf::Calc()
             }
             time = 0;
         }
-        if (PAD_PRESS(0,PAD_SHOT | PAD_OK)) {
+        if (PAD_PRESS(0,PAD_CONFIRM)) {
             if (slot.Get() == 0) {
                 g_Sound.Play(7,0);
                 drawMode = 5;
@@ -481,7 +481,7 @@ int StoneMenuInf::Calc()
                 base.getSprt()->setInterpColor(20,0,base.getSprt()->getColor(),stoneTint[getCharaData(0)->GetMainStone()]);
             }
         }
-        if (PAD_PRESS(0,PAD_SHOT | PAD_OK)) {
+        if (PAD_PRESS(0,PAD_CONFIRM)) {
             int remaining = g_Score->getStoneCount(choice.Get()) - g_Score->getUsedCount(choice.Get());
             if (g_GameData.getDifficulty() == 4 && slot == 1 &&
                 !g_Score->isCleared(getCharaData(0)->getCharacter(),choice.Get()))
@@ -492,7 +492,7 @@ int StoneMenuInf::Calc()
             } else
                 g_Sound.Play(16,0);
         }
-        if (PAD_PRESS(0,PAD_PAUSE | PAD_BOMB | 2)) {
+        if (PAD_PRESS(0,PAD_CANCEL)) {
             g_Sound.Play(9,0);
             choice = selected;
             g_Score->setStone(slot.Get()-1,getCharaData(0)->getCharacter(),selected);

@@ -140,7 +140,7 @@ int HelpInf::Calc()
                         sendInterrupt3(i);
                 }
             }
-            if (PAD_PRESS(2,PAD_OK|PAD_SHOT)) {
+            if (PAD_PRESS(2,PAD_CONFIRM)) {
                 g_Sound.Play(7,0);
 load:
                 stateB8 = 2;
@@ -151,7 +151,7 @@ load:
                     sendInterrupt1(i);
                 break;
             }
-            if (PAD_PRESS(2,0x106)) {
+            if (PAD_PRESS(2,PAD_CANCEL)) {
                 g_Sound.Play(9,0);
                 for (int i = 0; i < 9; ++i)
                     sendInterrupt1(i);
@@ -190,7 +190,7 @@ load:
                 sendInterrupt(13,8);
                 goto changePage;
             }
-            if (PAD_PRESS(2,PAD_OK|PAD_SHOT) || PAD_PRESS(2,0x106)) {
+            if (PAD_PRESS(2,PAD_CONFIRM) || PAD_PRESS(2,PAD_CANCEL)) {
                 g_Sound.Play(9,0);
                 stateB8 = 1;
                 timer = 0;

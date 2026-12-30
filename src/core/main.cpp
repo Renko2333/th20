@@ -1329,7 +1329,7 @@ void ShowDisplayDialog(HINSTANCE)
                 TranslateMessage(&message);
                 DispatchMessage(&message);
             }
-            if (PAD_PRESS(2, PAD_OK | PAD_SHOT)) {
+            if (PAD_PRESS(2, PAD_CONFIRM)) {
                 SaveDisplaySettings();
                 g_Main.flags.dialogState = DISPLAY_PLAY;
                 DestroyWindow(g_Main.getDialog());

@@ -1206,13 +1206,13 @@ int MsgInf::Anim()
     if (state100 > 0)
         --state100;
     if (state110 <= 0) {
-        if (PAD_ACTION(0,0x200) || PAD_ACTION(0,PAD_SHOT))
+        if (PAD_ACTION(0,PAD_SKIP) || PAD_ACTION(0,PAD_SHOT))
             flags.bit6 = 1;
     } else {
         --state110;
         flags.bit6 = 0;
     }
-    if (flags.bit0 && flags.bit6 && (PAD_HOLD_FRAMES(0,9) >= 20 || PAD_HOLD_FRAMES(0,0) >= 20))
+    if (flags.bit0 && flags.bit6 && (PAD_HOLD_FRAMES(0,PAD_SKIP_BIT) >= 20 || PAD_HOLD_FRAMES(0,PAD_SHOT_BIT) >= 20))
         time2 = data->time;
     while (time2.Get() >= data->time) {
         switch (data->command) {
@@ -1493,7 +1493,7 @@ int MsgInf::Anim()
             if (time3.Get() <= 0)
                 time3 = data->i[0];
             time3--;
-            if ((PAD_ACTION(0,PAD_SHOT|PAD_OK) || time3.Get() <= 0) && state110 <= 0) {
+            if ((PAD_ACTION(0,PAD_CONFIRM) || time3.Get() <= 0) && state110 <= 0) {
                 if (time3.Get() <= 0)
                     state110 = 40;
                 g_Sound.Play(0,0);
@@ -1502,7 +1502,7 @@ int MsgInf::Anim()
                 state10c = 0;
                 break;
             }
-            if (flags.bit0 && flags.bit6 && (PAD_HOLD_FRAMES(0,9) >= 20 || PAD_HOLD_FRAMES(0,0) >= 20)) {
+            if (flags.bit0 && flags.bit6 && (PAD_HOLD_FRAMES(0,PAD_SKIP_BIT) >= 20 || PAD_HOLD_FRAMES(0,PAD_SHOT_BIT) >= 20)) {
                 time3 = 0;
                 state108 = 0;
                 state10c = 0;

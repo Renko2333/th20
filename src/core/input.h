@@ -2,7 +2,6 @@
 #include <dinput.h>
 #include "task.h"
 #include "pad.h"
-#include "mapping.h"
 
 class PadSourceInf {
 public:
