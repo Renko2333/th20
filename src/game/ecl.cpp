@@ -2477,7 +2477,7 @@ int EnemyDataInf::Exec()
     case 1001:
         getStoneEnemy()->New(getID(), getValueI(0));
         flags.weak = 1;
-        flags.stoneColor = getValueI(0);
+        flags.stoneColor = StoneColor(getValueI(0));
         break;
     case 1002:
         slot->getEnemy()->stateE0 = getValueI(0);

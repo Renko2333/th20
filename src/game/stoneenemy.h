@@ -1,6 +1,7 @@
 #pragma once
 #include "../core/sprtlib.h"
 #include "enemyid.h"
+#include "stone.h"
 
 class StoneEnemyInf {
 public:
@@ -8,7 +9,8 @@ public:
     EnemyID enemy;
     SprtID effect;
     CTimer timer;
-    int color, level;
+    StoneColor color;
+    int level;
 
     StoneEnemyInf() { link.InitData(this); }
     EnemyID &GetEnemyID() { return enemy; }
@@ -35,7 +37,7 @@ public:
         return layer == 0 ? 1.f : (3-layer)*.33f;
     }
     float getEchoScale(int layer) const;
-    int getStoneType();
+    StoneColor getStoneType();
     void New(EnemyID id, int color);
 };
 
@@ -43,8 +45,3 @@ extern StoneEnemyCtrlInf *g_StoneEnemy;
 StoneEnemyCtrlInf *getStoneEnemy();
 void startStoneEnemy();
 void endStoneEnemy();
-
-extern const int stoneLife[4][5];
-extern const char *stoneSub[];
-extern const char *stoneAttack[4][5];
-extern DWORD stoneColors[];

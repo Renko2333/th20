@@ -366,7 +366,7 @@ void StoneMenuInf::Show(int action)
 
 int StoneMenuInf::Calc()
 {
-    static constexpr DWORD gaugeColor[] = {
+    static constexpr DWORD gaugeColor[STONE_TYPE_COUNT] = {
         0xffff8080, 0xffff4040, 0xffc0c0ff, 0xff8080ff,
         0xffd0d040, 0xffd0d000, 0xff80ff80, 0xff40ff40, 0xffa0a0a0
     };
@@ -565,7 +565,7 @@ int StoneMenuInf::Calc()
         time = 0;
     case 7:
         {
-            DWORD colors[] = {0xf0ff1010,0xf04040ff,0xf0d0d000,0xf020ff20};
+            DWORD colors[STONE_COLOR_COUNT] = {0xf0ff1010,0xf04040ff,0xf0d0d000,0xf020ff20};
             auto bar = panel.getChild(33);
             float ratio = float(getCharaData(0)->getStrikeGauge()) / getCharaData(0)->getStrikeGaugeLimit();
             bar->setTextureScaleX(ratio);

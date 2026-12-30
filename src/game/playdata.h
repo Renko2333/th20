@@ -1,5 +1,6 @@
 #pragma once
 #include "stagedata.h"
+#include "stone.h"
 #include <algorithm>
 #include <cstdint>
 
@@ -26,6 +27,15 @@ class SmallScoreInf;
     DATA_GET(Name, field, low, high) \
     DATA_SET(Name, field, low, high) \
     DATA_ADD(Name, field, low, high)
+#define DATA_CHARGE(Name, color) \
+    void addCharge##Name(int n) { \
+        stonePower##Name += n; \
+        if (stonePower##Name >= getStoneLimit()) { \
+            stonePower##Name = getStoneLimit(); \
+            if (stoneIndex < 0) \
+                stoneIndex = color; \
+        } \
+    }
 
 class PlayerDataInf {
 public:
@@ -197,51 +207,23 @@ public:
     DATA_VALUE(StonePowerYellow, stonePowerYellow, 0, 1000)
     DATA_VALUE(StonePowerGreen, stonePowerGreen, 0, 1000)
     int getStoneLimit() { return 1000; }
-    void addChargeRed(int n) {
-        stonePowerRed += n;
-        if (stonePowerRed >= getStoneLimit()) {
-            stonePowerRed = getStoneLimit();
-            if (stoneIndex < 0)
-                stoneIndex = 0;
-        }
-    }
-    void addChargeBlue(int n) {
-        stonePowerBlue += n;
-        if (stonePowerBlue >= getStoneLimit()) {
-            stonePowerBlue = getStoneLimit();
-            if (stoneIndex < 0)
-                stoneIndex = 1;
-        }
-    }
-    void addChargeYellow(int n) {
-        stonePowerYellow += n;
-        if (stonePowerYellow >= getStoneLimit()) {
-            stonePowerYellow = getStoneLimit();
-            if (stoneIndex < 0)
-                stoneIndex = 2;
-        }
-    }
-    void addChargeGreen(int n) {
-        stonePowerGreen += n;
-        if (stonePowerGreen >= getStoneLimit()) {
-            stonePowerGreen = getStoneLimit();
-            if (stoneIndex < 0)
-                stoneIndex = 3;
-        }
-    }
+    DATA_CHARGE(Red, STONE_COLOR_RED)
+    DATA_CHARGE(Blue, STONE_COLOR_BLUE)
+    DATA_CHARGE(Yellow, STONE_COLOR_YELLOW)
+    DATA_CHARGE(Green, STONE_COLOR_GREEN)
     void addChargeColor(int stone, int n) {
         switch (stone) {
         default:
-        case 0: case 1: addChargeRed(n); break;
-        case 2: case 3: addChargeBlue(n); break;
-        case 4: case 5: addChargeYellow(n); break;
-        case 6: case 7: addChargeGreen(n); break;
+        case STONE_RED: case STONE_RED2: addChargeRed(n); break;
+        case STONE_BLUE: case STONE_BLUE2: addChargeBlue(n); break;
+        case STONE_YELLOW: case STONE_YELLOW2: addChargeYellow(n); break;
+        case STONE_GREEN: case STONE_GREEN2: addChargeGreen(n); break;
         }
     }
-    DATA_VALUE(StoneRankRed, stoneRankRed, 0, 4)
-    DATA_VALUE(StoneRankBlue, stoneRankBlue, 0, 4)
-    DATA_VALUE(StoneRankYellow, stoneRankYellow, 0, 4)
-    DATA_VALUE(StoneRankGreen, stoneRankGreen, 0, 4)
+    DATA_VALUE(StoneRankRed, stoneRankRed, 0, STONE_RANK_COUNT - 1)
+    DATA_VALUE(StoneRankBlue, stoneRankBlue, 0, STONE_RANK_COUNT - 1)
+    DATA_VALUE(StoneRankYellow, stoneRankYellow, 0, STONE_RANK_COUNT - 1)
+    DATA_VALUE(StoneRankGreen, stoneRankGreen, 0, STONE_RANK_COUNT - 1)
     DATA_VALUE(StoneCountRed, stoneCountRed, 0, 999999)
     DATA_VALUE(StoneCountBlue, stoneCountBlue, 0, 999999)
     DATA_VALUE(StoneCountYellow, stoneCountYellow, 0, 999999)
@@ -352,6 +334,7 @@ public:
 #undef DATA_SET
 #undef DATA_ADD
 #undef DATA_VALUE
+#undef DATA_CHARGE
 
 class PlayerSlotInf {
 public:

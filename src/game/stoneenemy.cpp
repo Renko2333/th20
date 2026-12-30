@@ -1,7 +1,7 @@
 #include "core/stdafx.h"
 #include "enemy.h"
 #include "stoneenemy.h"
-#include "player.h"
+#include "stonedata.h"
 #include "front.h"
 #include "ascii.h"
 #include "scenes.h"
@@ -19,7 +19,7 @@ StoneEnemyCtrlInf::~StoneEnemyCtrlInf()
     }
 }
 
-int StoneEnemyCtrlInf::getStoneType()
+StoneColor StoneEnemyCtrlInf::getStoneType()
 {
     if (isActive() && enemies.getTop())
     {
@@ -28,29 +28,29 @@ int StoneEnemyCtrlInf::getStoneType()
     else
     {
         int high = -1;
-        int result = 0;
+        StoneColor result = STONE_COLOR_RED;
 
         if (getCharaData(0)->getStonePowerRed() > high)
         {
             high = getCharaData(0)->getStonePowerRed();
-            result = 0;
+            result = STONE_COLOR_RED;
         }
 
         if (getCharaData(0)->getStonePowerBlue() > high)
         {
             high = getCharaData(0)->getStonePowerBlue();
-            result = 1;
+            result = STONE_COLOR_BLUE;
         }
 
         if (getCharaData(0)->getStonePowerYellow() > high)
         {
             high = getCharaData(0)->getStonePowerYellow();
-            result = 2;
+            result = STONE_COLOR_YELLOW;
         }
 
         if (getCharaData(0)->getStonePowerGreen() > high)
         {
-            result = 3;
+            result = STONE_COLOR_GREEN;
         }
 
         return result;
@@ -90,39 +90,39 @@ void StoneEnemyCtrlInf::Calc()
     if (!isActive() && getCharaData(0)->getStonePower() >= getCharaData(0)->getStonePowerPool() &&
         !g_Front->isMessage() && !g_StageClear) {
         EnemySpawnInf info;
-        int index = 0;
+        StoneColor index = STONE_COLOR_RED;
         int high = -1;
         int level = 0;
         if (getCharaData(0)->getStoneSelected() >= 0) {
-            index = getCharaData(0)->getStoneSelected();
+            index = StoneColor(getCharaData(0)->getStoneSelected());
             switch (index) {
             default:
-            case 0: level = getCharaData(0)->getStoneRankRed(); break;
-            case 1: level = getCharaData(0)->getStoneRankBlue(); break;
-            case 2: level = getCharaData(0)->getStoneRankYellow(); break;
-            case 3: level = getCharaData(0)->getStoneRankGreen(); break;
+            case STONE_COLOR_RED: level = getCharaData(0)->getStoneRankRed(); break;
+            case STONE_COLOR_BLUE: level = getCharaData(0)->getStoneRankBlue(); break;
+            case STONE_COLOR_YELLOW: level = getCharaData(0)->getStoneRankYellow(); break;
+            case STONE_COLOR_GREEN: level = getCharaData(0)->getStoneRankGreen(); break;
             }
             getCharaData(0)->setStoneSelected(-1);
         } else {
             if (getCharaData(0)->getStonePowerRed() > high) {
                 high = getCharaData(0)->getStonePowerRed();
                 level = getCharaData(0)->getStoneRankRed();
-                index = 0;
+                index = STONE_COLOR_RED;
             }
             if (getCharaData(0)->getStonePowerBlue() > high) {
                 high = getCharaData(0)->getStonePowerBlue();
                 level = getCharaData(0)->getStoneRankBlue();
-                index = 1;
+                index = STONE_COLOR_BLUE;
             }
             if (getCharaData(0)->getStonePowerYellow() > high) {
                 high = getCharaData(0)->getStonePowerYellow();
                 level = getCharaData(0)->getStoneRankYellow();
-                index = 2;
+                index = STONE_COLOR_YELLOW;
             }
             if (getCharaData(0)->getStonePowerGreen() > high) {
                 high = getCharaData(0)->getStonePowerGreen();
                 level = getCharaData(0)->getStoneRankGreen();
-                index = 3;
+                index = STONE_COLOR_GREEN;
             }
         }
         info.position = FVector{g_GameRandom.GetRandSigned()*144,120,0};
@@ -130,10 +130,10 @@ void StoneEnemyCtrlInf::Calc()
         active = true;
         getEnemy(0)->Spawn(stoneSub[index],info);
         switch (index) {
-        case 0: getCharaData(0)->setStonePowerRed(0); break;
-        case 1: getCharaData(0)->setStonePowerBlue(0); break;
-        case 2: getCharaData(0)->setStonePowerYellow(0); break;
-        case 3: getCharaData(0)->setStonePowerGreen(0); break;
+        case STONE_COLOR_RED: getCharaData(0)->setStonePowerRed(0); break;
+        case STONE_COLOR_BLUE: getCharaData(0)->setStonePowerBlue(0); break;
+        case STONE_COLOR_YELLOW: getCharaData(0)->setStonePowerYellow(0); break;
+        case STONE_COLOR_GREEN: getCharaData(0)->setStonePowerGreen(0); break;
         }
         getCharaData(0)->subStonePower(getCharaData(0)->getStonePowerPool()/3);
         timer = 0;
@@ -170,7 +170,7 @@ void StoneEnemyCtrlInf::Draw()
 {
     if (isActive() && enemies.getTop() && timer < 200) {
         auto stone = enemies.getTop()->getData();
-        DWORD colors[] = {0xffff4040,0xff4040ff,0xffffff00,0xff40ff40};
+        DWORD colors[STONE_COLOR_COUNT] = {0xffff4040,0xff4040ff,0xffffff00,0xff40ff40};
         g_Ascii->setAnchor(0,0);
         g_Ascii->setStyle(12);
         if (timer%8 <= 5)
@@ -213,14 +213,14 @@ void StoneEnemyInf::Start(EnemyID id, int index)
 {
     enemy = id;
     timer = 0;
-    color = index;
+    color = StoneColor(index);
     effect = getEnemy(0)->getSprtGroup(2)->sprtNew("enemy",index+319,FVector(0,0,0),0,-1,nullptr);
     EffectParam param;
     param.position = enemy.getPosition();
     param.angle = 0;
     param.turn = .06f;
     param.radius = 128;
-    DWORD colors[] = {0xffff0000,0xff0000ff,0xffffff00,0xff00ff00};
+    DWORD colors[STONE_COLOR_COUNT] = {0xffff0000,0xff0000ff,0xffffff00,0xff00ff00};
     param.color = colors[index];
     getEffect(0)->New(11,&param,nullptr);
     effect.setUserData(this);
@@ -234,7 +234,7 @@ void StoneEnemyInf::Start(EnemyID id, int index)
     if (actor)
         info.params = *actor->getScriptParams();
     info.parent = id;
-    int levels[] = {
+    int levels[STONE_COLOR_COUNT] = {
         getCharaData(0)->getStoneRankRed(),getCharaData(0)->getStoneRankBlue(),
         getCharaData(0)->getStoneRankYellow(),getCharaData(0)->getStoneRankGreen()
     };
@@ -274,20 +274,20 @@ void StoneEnemyInf::Start(EnemyID id, int index)
         break;
     }
     switch (index) {
-    case 0: getCharaData(0)->addStoneCountRed(1); break;
-    case 1: getCharaData(0)->addStoneCountBlue(1); break;
-    case 2: getCharaData(0)->addStoneCountYellow(1); break;
-    case 3: getCharaData(0)->addStoneCountGreen(1); break;
+    case STONE_COLOR_RED: getCharaData(0)->addStoneCountRed(1); break;
+    case STONE_COLOR_BLUE: getCharaData(0)->addStoneCountBlue(1); break;
+    case STONE_COLOR_YELLOW: getCharaData(0)->addStoneCountYellow(1); break;
+    case STONE_COLOR_GREEN: getCharaData(0)->addStoneCountGreen(1); break;
     }
     getCharaData(0)->addStoneCountSum(1);
     actor->setCallback([this](EnemyInf *source) {
         getBullet(0)->BreakArea(source->getPosition(),320,0,99999,0);
         getLaser(0)->BreakCircle(source->getPosition(),320,0,1);
         switch (color) {
-        case 0: getCharaData(0)->addStoneRankRed(1); break;
-        case 1: getCharaData(0)->addStoneRankBlue(1); break;
-        case 2: getCharaData(0)->addStoneRankYellow(1); break;
-        case 3: getCharaData(0)->addStoneRankGreen(1); break;
+        case STONE_COLOR_RED: getCharaData(0)->addStoneRankRed(1); break;
+        case STONE_COLOR_BLUE: getCharaData(0)->addStoneRankBlue(1); break;
+        case STONE_COLOR_YELLOW: getCharaData(0)->addStoneRankYellow(1); break;
+        case STONE_COLOR_GREEN: getCharaData(0)->addStoneRankGreen(1); break;
         }
 
         if (getCharaData(0)->getStonePower() >= getCharaData(0)->getStonePowerPool()/2)

@@ -264,6 +264,7 @@
     <ClInclude Include="game\stagedata.h" />
     <ClInclude Include="game\stagefile.h" />
     <ClInclude Include="game\stone.h" />
+    <ClInclude Include="game\stonedata.h" />
     <ClInclude Include="game\stoneenemy.h" />
     <ClInclude Include="game\stonemenu.h" />
     <ClInclude Include="game\title.h" />

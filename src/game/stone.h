@@ -12,6 +12,13 @@ enum StoneType {
 // STONE_COMMON is available only in the other three slots.
 constexpr int MAIN_STONE_COUNT = STONE_COMMON;
 
+enum StoneColor : unsigned {
+    STONE_COLOR_RED, STONE_COLOR_BLUE, STONE_COLOR_YELLOW, STONE_COLOR_GREEN
+};
+
+constexpr int STONE_COLOR_COUNT = STONE_COLOR_GREEN + 1;
+constexpr int STONE_RANK_COUNT = 5;
+
 enum CharacterType { REIMU, MARISA, CHARACTER_COUNT };
 
 template<class T> constexpr int enumCount = 0;

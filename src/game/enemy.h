@@ -151,7 +151,7 @@ struct EnemyFlags {
     unsigned bit61 : 1;
     unsigned weak : 1;
 
-    unsigned stoneColor : 2;
+    StoneColor stoneColor : 2;
     unsigned linkChildren : 1;
     unsigned followParent : 1;
     unsigned reward : 1;
