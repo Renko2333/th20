@@ -1,5 +1,4 @@
 #pragma once
-#include <cstdint>
 #include <windows.h>
 
 struct MessageTable {
@@ -20,8 +19,3 @@ struct MsgCommand {
 
 int SjisLeadByte(unsigned char c);
 const char *dialogText(const char *text);
-
-inline MsgCommand *MessageAt(int offset, MessageTable *file)
-{
-    return (MsgCommand *)(offset+std::uintptr_t(file));
-}

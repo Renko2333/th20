@@ -1,5 +1,6 @@
 #include "core/stdafx.h"
 #include "player.h"
+
 #include "game.h"
 #include "stonemenu.h"
 #include "bomb.h"
@@ -9,32 +10,29 @@
 #include "pause.h"
 #include "replay.h"
 #include "field.h"
-#include "../core/pad.h"
-#include "../core/log.h"
-#include <format>
-#include <memory_resource>
 #include "ascii.h"
 #include "weaponstone.h"
 #include "card.h"
 #include "front.h"
 #include "enemy.h"
 #include "stoneenemy.h"
+
+#include "../core/pad.h"
+#include "../core/log.h"
 #include "../core/geometry.h"
 #include "../core/random.h"
 #include "../core/sound.h"
 #include "../core/main.h"
 #include "../core/filectrl.h"
 
+#include <format>
+#include <memory_resource>
+
 static PlayerShotDataInf *savedShotData;
 
 template <class T> static int PointerInt(T *p)
 {
     return (int)p;
-}
-
-template <class T> static T *ResolvePointer(T *offset, void *base)
-{
-    return (T *)((char *)offset + (int)base);
 }
 
 PlayerShotCtrlInf *PlayerInf::getShots()
@@ -54,12 +52,14 @@ int PlayerInf::LoadShots(PlayerShotDataInf **out, const char *name)
     {
         return -1;
     }
+
+    // Nonnegative entries are byte offsets until they are resolved in place.
     for (int i = 0; i < (*out)->patternCount; ++i)
     {
         if (PointerInt((*out)->patterns[i]) >= 0)
         {
             (*out)->patterns[i] =
-                ResolvePointer((*out)->patterns[i], *out);
+                ResolvePointer<ShotDefinitionInf>((*out)->patterns[i], *out);
         }
     }
     return 0;
