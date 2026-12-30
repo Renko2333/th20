@@ -1138,6 +1138,7 @@ struct sprtVERTEX
 
 struct sprtVERTEXC
 {
+    static constexpr DWORD FVF = D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_TEX1;
     FVector position;
     float rhw = 0;
     union {
@@ -1149,12 +1150,14 @@ struct sprtVERTEXC
 
 struct sprtVERTEX2
 {
+    static constexpr DWORD FVF = D3DFVF_XYZ | D3DFVF_TEX1;
     FVector position;
     float u = 0, v = 0;
 };
 
 struct sprtVERTEX3
 {
+    static constexpr DWORD FVF = D3DFVF_XYZRHW | D3DFVF_DIFFUSE;
     FVector position;
     float rhw = 0;
     DWORD color = 0xffffffff;
@@ -1162,6 +1165,7 @@ struct sprtVERTEX3
 
 struct sprtVERTEX2C
 {
+    static constexpr DWORD FVF = D3DFVF_XYZ | D3DFVF_DIFFUSE | D3DFVF_TEX1;
     FVector position;
     DWORD color = 0xffffffff;
     float u = 0, v = 0;
@@ -1527,9 +1531,9 @@ class SprtCtrlInf
     int draw3DFog(SprtInf *sprt);
     int draw3DTransformFog(SprtInf *sprt);
     int draw3DWorld(SprtInf *sprt);
-    int drawTriangleStrip(SprtInf *sprt, void *data, int count);
-    int drawTriangleFan(SprtInf *sprt, void *data, int count);
-    int drawMesh(SprtInf *sprt, void *data, int count);
+    int drawTriangleStrip(SprtInf *sprt, sprtVERTEXC *data, int count);
+    int drawTriangleFan(SprtInf *sprt, sprtVERTEXC *data, int count);
+    int drawMesh(SprtInf *sprt, sprtVERTEX2C *data, int count);
     int DrawBox(float x, float y, float w, float h, float angle, DWORD a, DWORD b, int ax, int ay);
     int DrawBoxBlur(float x, float y, float w, float h, float angle, DWORD a, DWORD b, int ax,
                     int ay);

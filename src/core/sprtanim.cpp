@@ -1000,6 +1000,7 @@ handleInterrupt:
             flags.drawMode = 9;
             allocData(sizeof(sprtVERTEXC) * ARG_I(0) * 2);
             break;
+        // Modes 47 and 48 reserve sprtVERTEXC storage and write sprtVERTEX2C vertices.
         case 633:
             flags.drawMode = 47;
             allocData(sizeof(sprtVERTEXC) * ARG_I(0) * 2);

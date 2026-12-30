@@ -3,17 +3,17 @@
 #include "timer.h"
 #include "vector.h"
 
-struct ScreenVertex {
-    FVector position;
-    float rhw = 0;
-    unsigned color = 0;
-};
-
 struct ScreenRect {
     float left, top, right, bottom;
 };
 
 class ScreenInf : public TaskInf {
+    struct ScreenVertex {
+        FVector position;
+        float rhw = 0;
+        unsigned color = 0;
+    };
+
 public:
     int type = 0;
     int state14 = 0;

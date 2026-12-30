@@ -82,7 +82,7 @@ int EffectScreenSwitchInf::Draw()
         g_Mother.GetDevice()->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_SELECTARG1);
         g_Mother.GetDevice()->SetTextureStageState(0, D3DTSS_ALPHAARG1, D3DTA_DIFFUSE);
         g_Mother.GetDevice()->SetTextureStageState(0, D3DTSS_COLORARG1, D3DTA_DIFFUSE);
-        g_Mother.GetDevice()->SetFVF(D3DFVF_XYZRHW | D3DFVF_DIFFUSE);
+        g_Mother.GetDevice()->SetFVF(sprtVERTEX3::FVF);
         g_Mother.GetDevice()->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, v, sizeof(sprtVERTEX3));
 
         g_Mother.GetDevice()->SetRenderState(D3DRS_ALPHATESTENABLE, TRUE);
@@ -120,7 +120,7 @@ int EffectScreenSwitchInf::Draw()
         g_Mother.GetDevice()->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_SELECTARG1);
         g_Mother.GetDevice()->SetTextureStageState(0, D3DTSS_ALPHAARG1, D3DTA_DIFFUSE);
         g_Mother.GetDevice()->SetTextureStageState(0, D3DTSS_COLORARG1, D3DTA_DIFFUSE);
-        g_Mother.GetDevice()->SetFVF(D3DFVF_XYZRHW | D3DFVF_DIFFUSE);
+        g_Mother.GetDevice()->SetFVF(sprtVERTEX3::FVF);
         g_Mother.GetDevice()->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, v, sizeof(sprtVERTEX3));
 
         g_Mother.GetDevice()->SetRenderState(D3DRS_ALPHATESTENABLE, TRUE);

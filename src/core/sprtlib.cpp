@@ -1596,7 +1596,7 @@ void SprtCtrlInf::initVertexBuffer()
     g_Mother.GetDevice()->CreateVertexBuffer(
         sizeof(quad) * 9,
         0,
-        D3DFVF_XYZ | D3DFVF_TEX1,
+        sprtVERTEX2::FVF,
         D3DPOOL_MANAGED,
         &vertexBuffer,
         nullptr);
