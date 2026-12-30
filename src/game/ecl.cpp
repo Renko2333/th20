@@ -16,7 +16,7 @@
 #include "../core/sound.h"
 #include "../core/random.h"
 #include "../core/geometry.h"
-#include "../core/pad.h"
+#include "../core/input.h"
 
 static int sharedValues[4];
 using EnemyUpdate = int (EnemyDataInf::*)();

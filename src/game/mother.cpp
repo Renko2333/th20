@@ -6,7 +6,7 @@
 #include "loading.h"
 #include "score.h"
 #include "scenes.h"
-#include "../core/pad.h"
+#include "../core/input.h"
 #include "../core/random.h"
 #include "../core/sound.h"
 #include "../pack/_ArcMngr.h"

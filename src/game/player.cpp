@@ -17,7 +17,7 @@
 #include "enemy.h"
 #include "stoneenemy.h"
 
-#include "../core/pad.h"
+#include "../core/input.h"
 #include "../core/log.h"
 #include "../core/geometry.h"
 #include "../core/random.h"

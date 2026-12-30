@@ -6,7 +6,7 @@
 #include "front.h"
 #include "enemy.h"
 #include "game.h"
-#include "../core/pad.h"
+#include "../core/input.h"
 #include "../core/geometry.h"
 #include "../core/random.h"
 #include "../core/sound.h"

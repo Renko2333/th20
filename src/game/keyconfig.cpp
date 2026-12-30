@@ -4,7 +4,7 @@
 #include "mother.h"
 #include "ascii.h"
 #include "../core/main.h"
-#include "../core/pad.h"
+#include "../core/input.h"
 #include "../core/sound.h"
 
 KeyConfigTaskInf *g_KeyConfig;

@@ -1,5 +1,5 @@
 #include "core/stdafx.h"
-#include "pad.h"
+#include "input.h"
 #include "memory.h"
 #include "log.h"
 #include "../game/mother.h"

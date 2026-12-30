@@ -196,6 +196,7 @@
     <ClInclude Include="core\func.h" />
     <ClInclude Include="core\geometry.h" />
     <ClInclude Include="core\grpfont.h" />
+    <ClInclude Include="core\input.h" />
     <ClInclude Include="core\interpolate.h" />
     <ClInclude Include="core\link.h" />
     <ClInclude Include="core\log.h" />

@@ -19,7 +19,7 @@
 #include "help.h"
 #include "option.h"
 #include "../core/angle.h"
-#include "../core/pad.h"
+#include "../core/input.h"
 #include "../core/filectrl.h"
 #include "../core/screen.h"
 #include "../core/log.h"
