@@ -1269,6 +1269,11 @@ BYTE colorTint(BYTE a, BYTE b)
     return BYTE(value);
 }
 
+union DrawColor {
+    DWORD color;
+    ColorChannels channels;
+};
+
 #define MODULATE(dst, src, fn) \
     (dst).r = fn((dst).r, (src).r); \
     (dst).g = fn((dst).g, (src).g); \
@@ -1321,7 +1326,7 @@ int SprtCtrlInf::draw2DVertices(SprtInf *sprt, int align)
         alphaMode = 1;
     }
     if (!(align & 2)) {
-        union { DWORD color; ColorChannels channels; } a, b;
+        DrawColor a, b;
         switch (sprt->flags.gradient) {
         default:
             break;
@@ -1474,7 +1479,7 @@ int SprtCtrlInf::draw3DFog(SprtInf *sprt)
     }
     float distance = getLength(rel);
     float fade;
-    union { DWORD color; ColorChannels channels; } a, b;
+    DrawColor a, b;
     switch (sprt->flags.gradient) {
     default:
         break;
@@ -1637,7 +1642,7 @@ int SprtCtrlInf::draw3DWorld(SprtInf *sprt)
                     sprt->anchor.y * sprt->scale.y * sprt->scale2.y;
     sprt->getTargetPosition(*(FVector *)world.m[3]);
     setBlendMode(sprt);
-    union { DWORD color; ColorChannels channels; } source;
+    DrawColor source;
     source.color = sprt->flags.gradient ? sprt->rgba2.value : sprt->rgba.value;
     if (tintEnabled) {
         MODULATE(source.channels, tint, colorTint);
@@ -1910,7 +1915,7 @@ int SprtCtrlInf::draw3DTransformFog(SprtInf *sprt)
     Vector4 vertices[4];
     FVector rel;
     float range = g_Mother.currentCamera->fog.start - g_Mother.currentCamera->fog.end;
-    union { DWORD color; ColorChannels channels; } source;
+    DrawColor source;
     source.color = sprt->flags.gradient ? sprt->rgba2.value : sprt->rgba.value;
     for (int i = 0; i < 4; ++i) {
         D3DXVec3Transform((D3DXVECTOR4 *)&vertices[i], (D3DXVECTOR3 *)&quad[i].position, (D3DXMATRIX *)&matrix);
