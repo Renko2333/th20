@@ -2,50 +2,10 @@
 #include "effect.h"
 #include "../core/camera.h"
 
-struct StageFileHeaderInf {
-    short objects, sprites;
-    int placementOffset, scriptOffset, stateC;
-    char animation[128];
-};
-
-struct StagePrimitive {
-    short type, length;
-    short script, index;
-    float x, y, z;
-    float width, height;
-};
-
-struct StagePlacement {
-    short object;
-    union {
-        unsigned short flags;
-        struct { unsigned short visible : 1; };
-    };
-    float x, y, z;
-};
-
-struct StageObjectInf {
-    short id;
-    signed char layer, flags;
-    int noClip;
-    float turn;
-    float rotation;
-    int state10, state14;
-    FVector origin, size;
-    StagePrimitive first;
-    int checkClip(const FVector &pos, float distance2, CameraInf *camera);
-};
-
-struct StageCommand {
-    int time;
-    short op, length;
-    union {
-        int i[11];
-        float f[11];
-        BYTE bytes[44];
-    };
-};
-
+struct StageFileHeaderInf;
+struct StageObjectInf;
+struct StagePlacement;
+struct StageCommand;
 class BackGroundInf;
 
 struct BackGroundSceneInf {

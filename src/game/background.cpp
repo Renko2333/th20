@@ -1,12 +1,12 @@
 #include "core/stdafx.h"
 #include "background.h"
+#include "stagefile.h"
 #include "field.h"
 #include "../core/angle.h"
 #include "game.h"
 #include "mother.h"
 #include "../core/filectrl.h"
 #include "../core/log.h"
-#include "../core/main.h"
 #include "../core/screen.h"
 #include <cstring>
 #include <crtdbg.h>
