@@ -141,8 +141,8 @@ EnemyID EnemyCtrlInf::getNearest(const FVector &pos, float range)
     for (auto item : live)
     {
         auto enemy = item->getData();
-        if (!enemy->data.flags.bit0 && !enemy->data.flags.bit5 && !enemy->data.flags.bit11 &&
-            !enemy->data.flags.bit10)
+        if (!enemy->data.flags.script.noCollision && !enemy->data.flags.script.hidden && !enemy->data.flags.noTarget &&
+            !enemy->data.flags.untargetable)
         {
             float dist = getDistanceSqPos(pos, enemy->getPosition());
             if (dist < range)
@@ -177,9 +177,9 @@ void EnemyCtrlInf::Break()
     for (auto item : live)
     {
         auto enemy = item->getData();
-        if ((!enemy->data.flags.bit5 && !enemy->data.flags.bit7 && !enemy->data.flags.bit38 &&
-             !enemy->data.flags.boss && !enemy->data.flags.protectedEnemy) ||
-            enemy->data.flags.forceRemove)
+        if ((!enemy->data.flags.script.hidden && !enemy->data.flags.script.keepAlive && !enemy->data.flags.bit38 &&
+             !enemy->data.flags.boss && !enemy->data.flags.script.protectedEnemy) ||
+            enemy->data.flags.script.forceRemove)
         {
             enemy->data.drops.Init();
             enemy->data.offset.x = 0;
@@ -314,9 +314,9 @@ void EnemyHPInf::Init()
 {
     current = 0;
     maximum = 0;
-    state08 = 0;
-    state.bit1 = 0;
-    state14 = 0;
+    lifeToThreshold = 0;
+    state.dead = 0;
+    totalDamage = 0;
 }
 
 EnemyDataInf::BossRenderInf::~BossRenderInf()
@@ -355,7 +355,7 @@ int EnemyDataInf::Init()
     motions.resize(1);
     state268 = 20;
     hitTime = 3;
-    state264 = -1;
+    hitSound = -1;
     deathScript = 0;
     deathScript = 0;
     absolute.Init();
@@ -368,8 +368,8 @@ int EnemyDataInf::Init()
     drops.Init();
     time = 0;
     timer = 0;
-    timer2 = 0;
-    timer3 = 0;
+    damageDelay = 0;
+    contactDelay = 0;
     layer = 1;
     deathSub = -1;
     slowdown = 0;
@@ -377,7 +377,7 @@ int EnemyDataInf::Init()
     life.Init();
     interrupts.clear();
     sprites.resize(1);
-    value4c = 1;
+    bombDamageRate = 1;
     state284 = 0;
     return 0;
 }
@@ -533,8 +533,8 @@ int EnemyInf::Spawn(const EnemySpawnInf &info)
     else
         main.mask = 2;
     data.params = info.params;
-    data.timer2 = 2;
-    data.flags.bit10 = info.state.bit0;
+    data.damageDelay = 2;
+    data.flags.untargetable = info.state.bit0;
     data.state30 = 0;
     data.parent = info.parent;
     if (info.life >= 1000)
@@ -653,7 +653,7 @@ int EnemyDataInf::RunMove()
         } else
             part.move.UpdateVelocity();
         part.move.UpdatePosition();
-        if (flags.bit10)
+        if (flags.untargetable)
             part.move.getPosition() += g_Mother.camera[0].eyeDelta;
     }
     RunMoveSum();
@@ -688,16 +688,16 @@ int EnemyDataInf::RunMove()
         spriteSize.y = fabsf(spr->getSprtWidth());
     }
     if (absolute.GetX()+spriteSize.x/2 < -384.f/2 || absolute.GetX()-spriteSize.x/2 > 384.f/2) {
-        flags.bit70 = 0;
-        if (flags.entered && !flags.keepX)
+        flags.inField = 0;
+        if (flags.entered && !flags.script.keepX)
             return -1;
     } else if (absolute.getPositionY()+spriteSize.y/2 < 0 || absolute.getPositionY()-spriteSize.y/2 > 448) {
-        flags.bit70 = 0;
-        if (flags.entered && !flags.keepY)
+        flags.inField = 0;
+        if (flags.entered && !flags.script.keepY)
             return -1;
     } else {
         flags.entered = 1;
-        flags.bit70 = 1;
+        flags.inField = 1;
     }
     return 0;
 }
@@ -712,7 +712,7 @@ int EnemyDataInf::Simulate()
     if (HitCheck())
         return -1;
     BossDraw();
-    if (!flags.bit10) {
+    if (!flags.untargetable) {
         for (auto &entry : sprites) {
             auto spr = entry.sprite.getSprt();
             if (spr) {
@@ -759,10 +759,10 @@ int EnemyDataInf::Simulate()
             entry.sprite.setPosition(absolute.getPosition());
     }
     drops.CalcDrop();
-    if (timer2 > 0)
-        timer2--;
-    if (timer3 > 0)
-        timer3--;
+    if (damageDelay > 0)
+        damageDelay--;
+    if (contactDelay > 0)
+        contactDelay--;
     timer++;
     time++;
     flags.scriptDone = 0;
@@ -839,10 +839,10 @@ void EnemyDataInf::BossDraw()
 
 int EnemyHPInf::operator-=(int n)
 {
-    state14 += n;
-    if (state.bit0) {
-        stateC -= n;
-        current = (stateC-state10*7)/7+state10;
+    totalDamage += n;
+    if (state.scaled) {
+        scaledLife -= n;
+        current = (scaledLife - threshold * DamageScale) / DamageScale + threshold;
         return current;
     } else
         return current -= n;
@@ -864,7 +864,7 @@ char *EnemyInf::calcLifeInterrupt()
                 data.life = entry.life;
                 entry.life = -1;
                 data.time = 0;
-                data.flags.bit8 = 0;
+                data.flags.timedOut = 0;
                 return entry.lifeSub;
             }
             break;
@@ -884,13 +884,13 @@ char *EnemyInf::calcTimeInterrupt()
                 data.life = entry.life;
                 entry.life = -1;
                 data.time = 0;
-                data.flags.bit8 = 1;
+                data.flags.timedOut = 1;
                 if (!slot->getCard()->isLocked()) {
                     slot->getCard()->setTimeOver();
                     slot->getCard()->ResetBonus();
                     slot->getEnemy()->setField40(0);
                 } else if (slot->getCard()->isLocked() && slot->getCard()->isActive()) {
-                    data.flags.bit8 = 0;
+                    data.flags.timedOut = 0;
                     slot->getData()->addPhaseCount(data.state284);
                 }
                 data.state284 = 0;
@@ -913,35 +913,35 @@ int EnemyDataInf::HitCheck()
     if (!sprites[0].sprite.getSprt())
         return 0;
     flags.reward = 0;
-    if (flags.bit12) {
-        if (slot->getBombInf()->isActive() && !flags.bit13) {
-            if (state54 >= 0) {
-                directionScript = state54;
+    if (flags.reactToBomb) {
+        if (slot->getBombInf()->isActive() && !flags.bombActive) {
+            if (bombScript >= 0) {
+                directionScript = bombScript;
                 sprites[0].sprite.changeScript(directionScript);
             }
-            flags.bit13 = 1;
-            flags.bit0 = 1;
-        } else if (!slot->getBombInf()->isActive() && flags.bit13) {
-            if (state54 >= 0) {
-                directionScript = state58;
+            flags.bombActive = 1;
+            flags.script.noCollision = 1;
+        } else if (!slot->getBombInf()->isActive() && flags.bombActive) {
+            if (bombScript >= 0) {
+                directionScript = savedDirectionScript;
                 sprites[0].sprite.changeScript(directionScript);
             }
-            flags.bit13 = 0;
-            flags.bit0 = 0;
+            flags.bombActive = 0;
+            flags.script.noCollision = 0;
         }
-    } else if (!slot->getBombInf()->isActive() && flags.bit13) {
-        if (state54 >= 0) {
-            directionScript = state58;
+    } else if (!slot->getBombInf()->isActive() && flags.bombActive) {
+        if (bombScript >= 0) {
+            directionScript = savedDirectionScript;
             sprites[0].sprite.changeScript(directionScript);
         }
-        flags.bit13 = 0;
-        flags.bit0 = 0;
+        flags.bombActive = 0;
+        flags.script.noCollision = 0;
     }
-    if (flags.bit11a) {
+    if (flags.script.dieOnBomb) {
         int amount = 0;
         int bomb = 0;
         flags.bit25 = 0;
-        if (!flags.bit12a)
+        if (!flags.script.rectangular)
             amount = slot->getHit()->Damage(absolute.getPosition(),nullptr,0,size.x/2,&bomb,&offset,1,owner->getID());
         else
             amount = slot->getHit()->Damage(absolute.getPosition(),&size,spriteAngle,0,&bomb,&offset,1,owner->getID());
@@ -958,11 +958,11 @@ int EnemyDataInf::HitCheck()
             return -1;
     }
     int bomb = 0;
-    flags.bit37 = 0;
-    if (!flags.bit0 && !flags.bit5) {
+    flags.damaged = 0;
+    if (!flags.script.noCollision && !flags.script.hidden) {
         int damage = 0;
         if (size.x > 0) {
-            if (!flags.bit12a)
+            if (!flags.script.rectangular)
                 damage = slot->getHit()->Damage(absolute.getPosition(),nullptr,0,size.x/2,&bomb,&offset,0,owner->getID());
             else
                 damage = slot->getHit()->Damage(absolute.getPosition(),&size,spriteAngle,0,&bomb,&offset,0,owner->getID());
@@ -990,20 +990,20 @@ int EnemyDataInf::HitCheck()
             } else
                 slot->getEnemy()->stage.stateA0 += damage;
         }
-        if (slot->getBombInf()->isActive() && value4c < 1) {
-            if (damage && value4c <= 0)
+        if (slot->getBombInf()->isActive() && bombDamageRate < 1) {
+            if (damage && bombDamageRate <= 0)
                 g_Sound.Play(36,absolute.getPosition().x);
-            damage = int(damage*value4c);
+            damage = int(damage*bombDamageRate);
         }
         if (damage) {
             getPlayer(0)->getAttackState()->addTime(state268,5);
             if (slot->getCard()->isReduced())
                 damage /= 30;
-            if (!flags.bit4 && timer2 <= 0)
+            if (!flags.script.invulnerable && damageDelay <= 0)
                 life -= damage;
             else
                 life.addTotalDamage(damage);
-            timer4 = 30;
+            hitTimer = 30;
             if (auto next = owner->calcLifeInterrupt()) {
                 if (bomb)
                     drops.OnBomb();
@@ -1014,24 +1014,24 @@ int EnemyDataInf::HitCheck()
                 if (owner->Run(time.getSpeed()))
                     return -1;
             }
-            if (!flags.bit7 && !life.isAlive()) {
+            if (!flags.script.keepAlive && !life.isAlive()) {
                 if (bomb)
                     drops.OnBomb();
                 if (owner->Die())
                     return 1;
             }
-            flags.bit37 = 1;
+            flags.damaged = 1;
         }
     }
     if (life.isDefeated() && owner->Die())
         return 1;
-    if (!flags.bit1 && !flags.bit5 && timer3 <= 0 && !flags.bit10 &&
+    if (!flags.script.noContact && !flags.script.hidden && contactDelay <= 0 && !flags.untargetable &&
         (!slot->getEnemy()->stateC8 || flags.boss)) {
         if (onContact)
             (this->*onContact)();
         else {
             int result;
-            if (!flags.bit12a)
+            if (!flags.script.rectangular)
                 result = slot->getPlayer()->HitCircle(absolute.getPosition(),hitSize.x/2,0);
             else {
                 FVector pos;
@@ -1044,25 +1044,25 @@ int EnemyDataInf::HitCheck()
                 pos += absolute.getPosition();
                 result = slot->getPlayer()->HitRect(pos,spriteAngle,hitSize.y,hitSize.x,0);
             }
-            if (flags.bit9 && result == 2 && !(time%6))
+            if (flags.script.graze && result == 2 && !(time%6))
                 slot->getPlayer()->Graze(slot->getPlayer()->getPosition(),0);
         }
     }
     auto spr = sprites[0].sprite.getSprt();
     if (spr) {
-        if (!state25c) {
-            if (flags.bit15) {
+        if (!flashWait) {
+            if (flags.flashMagenta) {
                 if (!(time%4)) {
                     spr->setColor2(0xffff00ff);
                     spr->flags.gradient = 1;
                 } else
                     spr->flags.gradient = 0;
             }
-            if (flags.bit37 && !flags.noFlash) {
+            if (flags.damaged && !flags.script.noFlash) {
                 spr->setColor2(0xff0000ff);
                 spr->flags.gradient = 1;
-                state25c = 4;
-                if (state264 < 0) {
+                flashWait = 4;
+                if (hitSound < 0) {
                     if ((flags.highLife || flags.boss) &&
                         (!slot->getCard()->isActive() || !slot->getCard()->isLocked()) &&
                         ((slot->getCard()->isActive() && owner->getHP()->GetValue() < 200) ||
@@ -1071,7 +1071,7 @@ int EnemyDataInf::HitCheck()
                     else
                         g_Sound.Play(34,getPosition().x);
                 } else
-                    g_Sound.Play(state264,getPosition().x);
+                    g_Sound.Play(hitSound,getPosition().x);
             } else {
                 if (!(time%4)) {
                     if ((flags.highLife || flags.boss) &&
@@ -1086,11 +1086,11 @@ int EnemyDataInf::HitCheck()
             }
         } else {
             spr->flags.gradient = 0;
-            --state25c;
+            --flashWait;
         }
     }
-    if (timer4 > 0)
-        timer4--;
+    if (hitTimer > 0)
+        hitTimer--;
     return 0;
 }
 
@@ -1098,9 +1098,9 @@ void EnemyCtrlInf::Break(int tag)
 {
     for (auto item : live) {
         auto enemy = item->getData();
-        if ((!enemy->data.flags.bit5 && !enemy->data.flags.bit7 &&
+        if ((!enemy->data.flags.script.hidden && !enemy->data.flags.script.keepAlive &&
              !enemy->data.flags.bit38 && !enemy->data.flags.boss &&
-             !enemy->data.flags.protectedEnemy) || enemy->data.flags.forceRemove) {
+             !enemy->data.flags.script.protectedEnemy) || enemy->data.flags.script.forceRemove) {
             if (enemy->data.state30 == tag) {
                 enemy->data.drops.Init();
                 enemy->data.offset.x = 0;
@@ -1148,9 +1148,9 @@ void EnemyCtrlInf::BreakNoScript()
 {
     for (auto item : live) {
         auto enemy = item->getData();
-        if ((!enemy->data.flags.bit5 && !enemy->data.flags.bit7 &&
+        if ((!enemy->data.flags.script.hidden && !enemy->data.flags.script.keepAlive &&
              !enemy->data.flags.bit38 && !enemy->data.flags.boss &&
-             !enemy->data.flags.protectedEnemy) || enemy->data.flags.forceRemove) {
+             !enemy->data.flags.script.protectedEnemy) || enemy->data.flags.script.forceRemove) {
             enemy->data.drops.Init();
             enemy->data.offset.x = 0;
             enemy->data.offset.y = 192;
@@ -1170,9 +1170,9 @@ void EnemyCtrlInf::BreakNormal()
 {
     for (auto item : live) {
         auto enemy = item->getData();
-        if ((!enemy->data.flags.bit5 && !enemy->data.flags.bit7 &&
+        if ((!enemy->data.flags.script.hidden && !enemy->data.flags.script.keepAlive &&
              !enemy->data.flags.bit38 && !enemy->data.flags.boss &&
-             !enemy->data.flags.protectedEnemy) || enemy->data.flags.forceRemove) {
+             !enemy->data.flags.script.protectedEnemy) || enemy->data.flags.script.forceRemove) {
             if (!enemy->data.isWeak()) {
                 enemy->data.drops.Init();
                 enemy->data.offset.x = 0;

@@ -53,25 +53,28 @@ struct ScriptInterruptInf {
 };
 
 struct EnemyHPInf {
+    static constexpr int DamageScale = 7;
+
     int current = 0, maximum = 0;
-    int state08 = 0, stateC = 0, state10 = 0, state14 = 0;
-    struct { unsigned bit0 : 1, bit1 : 1; } state = {};
+    int lifeToThreshold = 0, scaledLife = 0, threshold = 0;
+    int totalDamage = 0;
+    struct { unsigned scaled : 1, dead : 1; } state = {};
     void Init();
     int getHP() { return current; }
     void SetLife(int n) { current = n; }
     void SetMaxLife(int n) { maximum = n; }
-    void setHitValue(int n) { state08 = n; }
-    void setDamageBase(int n) { stateC = n*7; }
-    void setDamageScale(int n) { state.bit0 = n; }
-    void SetBase(int n) { state10 = n; }
+    void setHitValue(int n) { lifeToThreshold = n; }
+    void setDamageBase(int n) { scaledLife = n * DamageScale; }
+    void setDamageScale(int n) { state.scaled = n; }
+    void SetBase(int n) { threshold = n; }
     int operator-=(int n);
-    void addTotalDamage(int n) { state14 += n; }
+    void addTotalDamage(int n) { totalDamage += n; }
     int isAlive() { return current > 0; }
-    int isDefeated() { return state.bit1; }
-    void setDead() { state.bit1 = 1; }
+    int isDefeated() { return state.dead; }
+    void setDead() { state.dead = 1; }
     int operator=(int n) { return current = n; }
     int GetMaxLife() { return maximum; }
-    int GetValue() { return state08; }
+    int GetValue() { return lifeToThreshold; }
 };
 
 struct EnemyItemInf {
@@ -101,38 +104,42 @@ struct EnemyItemInf {
     void SetItem(int n) { item = n; }
 };
 
-struct EnemyFlags {
-    unsigned bit0 : 1;
-    unsigned bit1 : 1;
+struct EnemyScriptFlags {
+    unsigned noCollision : 1;
+    unsigned noContact : 1;
     unsigned keepX : 1;
     unsigned keepY : 1;
-    unsigned bit4 : 1;
-    unsigned bit5 : 1;
+    unsigned invulnerable : 1;
+    unsigned hidden : 1;
     unsigned bit6 : 1;
-    unsigned bit7 : 1;
+    unsigned keepAlive : 1;
     unsigned forceRemove : 1;
-    unsigned bit9 : 1;
+    unsigned graze : 1;
     unsigned protectedEnemy : 1;
-    unsigned bit11a : 1;
-    unsigned bit12a : 1;
+    unsigned dieOnBomb : 1;
+    unsigned rectangular : 1;
     unsigned noFlash : 1;
-    unsigned bits14 : 18;
+};
+
+struct EnemyFlags {
+    EnemyScriptFlags script;
+
     unsigned entered : 1;
     unsigned limited : 1;
     unsigned updated : 1;
     unsigned mirrored : 1;
     unsigned directional : 1;
-    unsigned bit37 : 1;
+    unsigned damaged : 1;
     unsigned bit38 : 1;
     unsigned boss : 1;
-    unsigned bit8 : 1;
+    unsigned timedOut : 1;
     unsigned parentGone : 1;
-    unsigned bit10 : 1;
-    unsigned bit11 : 1;
-    unsigned bit12 : 1;
-    unsigned bit13 : 1;
+    unsigned untargetable : 1;
+    unsigned noTarget : 1;
+    unsigned reactToBomb : 1;
+    unsigned bombActive : 1;
     unsigned highLife : 1;
-    unsigned bit15 : 1;
+    unsigned flashMagenta : 1;
     unsigned slowed : 1;
     unsigned bit17 : 1;
     unsigned uncounted : 1;
@@ -143,13 +150,13 @@ struct EnemyFlags {
     unsigned bit60 : 1;
     unsigned bit61 : 1;
     unsigned weak : 1;
-    unsigned bit63 : 1;
-    unsigned state2 : 2;
+
+    unsigned stoneColor : 2;
     unsigned linkChildren : 1;
     unsigned followParent : 1;
     unsigned reward : 1;
     unsigned bomb : 1;
-    unsigned bit70 : 1;
+    unsigned inField : 1;
 };
 
 class EnemyDataInf {
@@ -171,8 +178,8 @@ public:
     float spriteAngle = 0, slowdown = 0, value40 = 0;
     unsigned motionIndex = 0;
     int state48 = 0;
-    float value4c = 0;
-    int difficulty = 0, state54 = 0, state58 = 0;
+    float bombDamageRate = 0;
+    int difficulty = 0, bombScript = 0, savedDirectionScript = 0;
     Vector2 size, hitSize;
     FVector offset;
     EnemyParams params;
@@ -189,11 +196,11 @@ public:
     EnemyHPInf life;
     EnemyItemInf drops;
     int deathSound = 0, deathScript = 0, deathGroup = 0;
-    int state25c = 0, state260 = 0, state264 = 0;
+    int flashWait = 0, state260 = 0, hitSound = 0;
     int state268 = 0, hitTime = 0, bossIndex = 0;
     float value274 = 0;
     int points = 10, deathSub = -1, state280 = 0, state284 = 0;
-    CTimer timer2, timer3, timer4;
+    CTimer damageDelay, contactDelay, hitTimer;
     std::pmr::vector<ScriptInterruptInf> interrupts;
     EnemyFlags flags = {};
     BossRenderInf *render = nullptr;
@@ -207,10 +214,10 @@ public:
     int Init();
     int Exec();
     EnemyID getID() { return id; }
-    bool isNoCollision() { return flags.bit0; }
-    bool isNoBarFlag() { return flags.bit5; }
-    bool isUntargetable() { return flags.bit10; }
-    bool isNoTarget() { return flags.bit11; }
+    bool isNoCollision() { return flags.script.noCollision; }
+    bool isNoBarFlag() { return flags.script.hidden; }
+    bool isUntargetable() { return flags.untargetable; }
+    bool isNoTarget() { return flags.noTarget; }
     int ExecEnemy();
     std::pair<EtamaEmitterInf *,EtamaArgInf *> getEtamaRead(unsigned index);
     std::pair<EtamaEmitterInf *,EtamaArgInf *> getEtamaEdit(unsigned index);
@@ -235,7 +242,9 @@ public:
     float getValueF(int i, float value);
     float *findFloatArg(int i);
     int *findIntArg(int i);
-    int isNotTarget() { return flags.bit0 || flags.bit5 || flags.bit11 || flags.bit10; }
+    int isNotTarget() {
+        return flags.script.noCollision || flags.script.hidden || flags.noTarget || flags.untargetable;
+    }
 };
 
 class EnemyInf : public SptInf {
@@ -274,8 +283,8 @@ public:
     EnemyItemInf *getRewards() { return &data.drops; }
     EnemyParams *getScriptParams() { return &data.params; }
     void setCallback(std::function<int(EnemyInf *)> func) { callback = func; }
-    int hasMarker() { return !data.flags.bit5; }
-    int isVisibleBar() { return !data.flags.bit0; }
+    int hasMarker() { return !data.flags.script.hidden; }
+    int isVisibleBar() { return !data.flags.script.noCollision; }
     int Die();
     void setInterrupt(unsigned index, int life, int frames, const char *sub);
     void setInterruptTime(unsigned index, const char *sub);
@@ -286,7 +295,10 @@ public:
     bool isWeak() { return data.flags.weak; }
     char *calcLifeInterrupt();
     char *calcTimeInterrupt();
-    bool isNoBar() { return data.flags.bit5 || data.flags.bit0 || data.flags.bit4 || data.timer2 > 0; }
+    bool isNoBar() {
+        return data.flags.script.hidden || data.flags.script.noCollision ||
+               data.flags.script.invulnerable || data.damageDelay > 0;
+    }
 };
 
 class EclResourceInf : public SptResourceInf {

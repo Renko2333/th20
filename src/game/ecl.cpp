@@ -181,7 +181,7 @@ int EnemyInf::getValueInt(int id)
     case -9991: return int(slot->getPlayer()->getPosition().x);
     case -9990: return int(slot->getPlayer()->getPosition().y);
     case -9988: return data.time.Get();
-    case -9986: return data.flags.bit8;
+    case -9986: return data.flags.timedOut;
     case -9977: return int(data.absolute.GetX() - data.previous.GetX());
     case -9976:
         return int(data.absolute.getPositionY() - data.previous.getPositionY());
@@ -317,7 +317,7 @@ int EnemyInf::getValueInt(int id)
     case -9882: return player;
     case -9881: return getCharaData(0)->getStonePower();
     case -9880: return getCharaData(0)->GetMainStone() / 2;
-    case -9879: return data.flags.bit70;
+    case -9879: return data.flags.inField;
     case -9877: return getBullet(0)->getNumUsed();
     case -9876: return getCard(0)->isActive();
     case -9875: return getEnemy(0)->hasBoss();
@@ -344,7 +344,7 @@ float EnemyInf::getValueFloat(int id)
     case -9990: return slot->getPlayer()->getPosition().y;
     case -9989: return slot->getPlayer()->getAim(getPosition());
     case -9988: return data.time.GetFloat();
-    case -9986: return float(data.flags.bit8);
+    case -9986: return float(data.flags.timedOut);
     case -9985: return float(data.params.i0);
     case -9984: return float(data.params.i1);
     case -9983: return float(data.params.i2);
@@ -477,7 +477,7 @@ float EnemyInf::getValueFloat(int id)
     case -9882: return float(player);
     case -9881: return float(getCharaData(0)->getStonePower());
     case -9880: return float(getCharaData(0)->GetMainStone()) / 2;
-    case -9879: return float(data.flags.bit70);
+    case -9879: return float(data.flags.inField);
     case -9877: return float(getBullet(0)->getNumUsed());
     case -9876: return float(getCard(0)->isActive());
     case -9875: return float(getEnemy(0)->hasBoss());
@@ -509,7 +509,7 @@ int EnemyDataInf::ExecAnim()
             spriteSize.x = spr->getSprtHeight();
             spriteSize.y = spr->getSprtWidth();
         }
-        if (flags.bit5)
+        if (flags.script.hidden)
             sprites[i].sprite.setHidden();
     }
     return 0;
@@ -734,7 +734,7 @@ int EnemyDataInf::Exec()
         layer = getValueI(0);
         break;
     case 547:
-        state264 = getValueI(0);
+        hitSound = getValueI(0);
         break;
     case 630:
         arg0 = getValueI(0);
@@ -869,7 +869,7 @@ int EnemyDataInf::Exec()
             spriteSize.x = spr->getSprtHeight();
             spriteSize.y = spr->getSprtWidth();
         }
-        if (flags.bit5)
+        if (flags.script.hidden)
             sprites[i].sprite.setHidden();
         if (!i)
         {
@@ -907,7 +907,7 @@ int EnemyDataInf::Exec()
             spriteSize.x = spr->getSprtHeight();
             spriteSize.y = spr->getSprtWidth();
         }
-        if (flags.bit5)
+        if (flags.script.hidden)
             sprites[i].sprite.setHidden();
         break;
     }
@@ -934,7 +934,7 @@ int EnemyDataInf::Exec()
             spriteSize.x = spr->getSprtHeight();
             spriteSize.y = spr->getSprtWidth();
         }
-        if (flags.bit5)
+        if (flags.script.hidden)
             sprites[i].sprite.setHidden();
         break;
     }
@@ -1587,52 +1587,52 @@ int EnemyDataInf::Exec()
         }
         break;
     case 557:
-        flags.bit12a = getValueI(0);
+        flags.script.rectangular = getValueI(0);
         break;
     case 558:
         spriteAngle = getValueF(0);
         break;
     case 559:
-        value4c = getValueF(0);
+        bombDamageRate = getValueF(0);
         break;
     case 502: {
         int mask = getValueI(0);
-        flags.bit0 |= mask & 0x1 ? 1 : 0;
-        flags.bit1 |= mask & 0x2 ? 1 : 0;
-        flags.keepX |= mask & 0x4 ? 1 : 0;
-        flags.keepY |= mask & 0x8 ? 1 : 0;
-        flags.bit4 |= mask & 0x10 ? 1 : 0;
-        flags.bit5 |= mask & 0x20 ? 1 : 0;
-        flags.bit6 |= mask & 0x40 ? 1 : 0;
-        flags.bit7 |= mask & 0x80 ? 1 : 0;
-        flags.forceRemove |= mask & 0x100 ? 1 : 0;
-        flags.bit9 |= mask & 0x200 ? 1 : 0;
-        flags.protectedEnemy |= mask & 0x400 ? 1 : 0;
-        flags.bit11a |= mask & 0x800 ? 1 : 0;
-        flags.bit12a |= mask & 0x1000 ? 1 : 0;
-        flags.noFlash |= mask & 0x2000 ? 1 : 0;
-        if (flags.bit5)
+        flags.script.noCollision |= mask & 0x1 ? 1 : 0;
+        flags.script.noContact |= mask & 0x2 ? 1 : 0;
+        flags.script.keepX |= mask & 0x4 ? 1 : 0;
+        flags.script.keepY |= mask & 0x8 ? 1 : 0;
+        flags.script.invulnerable |= mask & 0x10 ? 1 : 0;
+        flags.script.hidden |= mask & 0x20 ? 1 : 0;
+        flags.script.bit6 |= mask & 0x40 ? 1 : 0;
+        flags.script.keepAlive |= mask & 0x80 ? 1 : 0;
+        flags.script.forceRemove |= mask & 0x100 ? 1 : 0;
+        flags.script.graze |= mask & 0x200 ? 1 : 0;
+        flags.script.protectedEnemy |= mask & 0x400 ? 1 : 0;
+        flags.script.dieOnBomb |= mask & 0x800 ? 1 : 0;
+        flags.script.rectangular |= mask & 0x1000 ? 1 : 0;
+        flags.script.noFlash |= mask & 0x2000 ? 1 : 0;
+        if (flags.script.hidden)
             for (auto &entry : sprites)
                 entry.sprite.setHidden();
         break;
     }
     case 503: {
         int mask = getValueI(0);
-        flags.bit0 &= !(mask & 0x1) ? 1 : 0;
-        flags.bit1 &= !(mask & 0x2) ? 1 : 0;
-        flags.keepX &= !(mask & 0x4) ? 1 : 0;
-        flags.keepY &= !(mask & 0x8) ? 1 : 0;
-        flags.bit4 &= !(mask & 0x10) ? 1 : 0;
-        flags.bit5 &= !(mask & 0x20) ? 1 : 0;
-        flags.bit6 &= !(mask & 0x40) ? 1 : 0;
-        flags.bit7 &= !(mask & 0x80) ? 1 : 0;
-        flags.forceRemove &= !(mask & 0x100) ? 1 : 0;
-        flags.bit9 &= !(mask & 0x200) ? 1 : 0;
-        flags.protectedEnemy &= !(mask & 0x400) ? 1 : 0;
-        flags.bit11a &= !(mask & 0x800) ? 1 : 0;
-        flags.bit12a &= !(mask & 0x1000) ? 1 : 0;
-        flags.noFlash &= !(mask & 0x2000) ? 1 : 0;
-        if (!flags.bit5)
+        flags.script.noCollision &= !(mask & 0x1) ? 1 : 0;
+        flags.script.noContact &= !(mask & 0x2) ? 1 : 0;
+        flags.script.keepX &= !(mask & 0x4) ? 1 : 0;
+        flags.script.keepY &= !(mask & 0x8) ? 1 : 0;
+        flags.script.invulnerable &= !(mask & 0x10) ? 1 : 0;
+        flags.script.hidden &= !(mask & 0x20) ? 1 : 0;
+        flags.script.bit6 &= !(mask & 0x40) ? 1 : 0;
+        flags.script.keepAlive &= !(mask & 0x80) ? 1 : 0;
+        flags.script.forceRemove &= !(mask & 0x100) ? 1 : 0;
+        flags.script.graze &= !(mask & 0x200) ? 1 : 0;
+        flags.script.protectedEnemy &= !(mask & 0x400) ? 1 : 0;
+        flags.script.dieOnBomb &= !(mask & 0x800) ? 1 : 0;
+        flags.script.rectangular &= !(mask & 0x1000) ? 1 : 0;
+        flags.script.noFlash &= !(mask & 0x2000) ? 1 : 0;
+        if (!flags.script.hidden)
             for (auto &entry : sprites)
                 entry.sprite.setDraw();
         break;
@@ -1703,10 +1703,10 @@ int EnemyDataInf::Exec()
         break;
     }
     case 515:
-        timer2 = getValueI(0);
+        damageDelay = getValueI(0);
         break;
     case 535:
-        timer3 = getValueI(0);
+        contactDelay = getValueI(0);
         break;
     case 525:
         slot->getEnemy()->Break();
@@ -2132,7 +2132,7 @@ int EnemyDataInf::Exec()
         slot->getCard()->setTextBottom(getValueI(0));
         break;
     case 538:
-        flags.bit11 = getValueI(0);
+        flags.noTarget = getValueI(0);
         break;
     case 702: {
         LaserLineParam laser;
@@ -2354,11 +2354,11 @@ int EnemyDataInf::Exec()
         slot->getLaser()->FinishAll();
         break;
     case 540:
-        flags.bit12 = getValueI(0);
-        state54 = getValueI(1);
-        state58 = directionScript;
-        flags.bit13 = 0;
-        flags.bit0 = 0;
+        flags.reactToBomb = getValueI(0);
+        bombScript = getValueI(1);
+        savedDirectionScript = directionScript;
+        flags.bombActive = 0;
+        flags.script.noCollision = 0;
         break;
     case 553:
         slot->getEnemy()->setEnemyLimit(getValueI(0));
@@ -2408,7 +2408,7 @@ int EnemyDataInf::Exec()
         break;
     }
     case 543:
-        flags.bit15 = getValueI(0);
+        flags.flashMagenta = getValueI(0);
         break;
     case 544:
         state30 = getValueI(0);
@@ -2477,7 +2477,7 @@ int EnemyDataInf::Exec()
     case 1001:
         getStoneEnemy()->New(getID(), getValueI(0));
         flags.weak = 1;
-        flags.state2 = getValueI(0);
+        flags.stoneColor = getValueI(0);
         break;
     case 1002:
         slot->getEnemy()->stateE0 = getValueI(0);
@@ -2486,7 +2486,7 @@ int EnemyDataInf::Exec()
         points = getValueI(0);
         break;
     case 574:
-        if (!flags.bit70)
+        if (!flags.inField)
             owner->subTime(1);
         break;
     }
