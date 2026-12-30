@@ -63,7 +63,7 @@ BYTE SprtInf::getAlpha()
 
 void SprtInf::setRGB(DWORD rgb)
 {
-    color = (color & 0xff000000) | (rgb & 0xffffff);
+    rgba.value = (rgba.value & 0xff000000) | (rgb & 0xffffff);
 }
 
 void SprtInf::setRotateXValue(float x)

@@ -1327,7 +1327,7 @@ int SprtCtrlInf::draw2DVertices(SprtInf *sprt, int align)
             break;
         case 0:
         case 1:
-            a.color = sprt->flags.gradient == 0 ? sprt->color : sprt->color2;
+            a.color = sprt->flags.gradient == 0 ? sprt->rgba.value : sprt->rgba2.value;
             if (sprt->flags.inherited && sprt->root) {
                 b.color = sprt->root->inheritedColor;
                 MODULATE(a.channels, b.channels, colorTint);
@@ -1343,8 +1343,8 @@ int SprtCtrlInf::draw2DVertices(SprtInf *sprt, int align)
             break;
         case 2:
         case 3:
-            a.color = sprt->color;
-            b.color = sprt->color2;
+            a.color = sprt->rgba.value;
+            b.color = sprt->rgba2.value;
             if (tintEnabled) {
                 MODULATE(a.channels, tint, colorTint);
                 MODULATE(b.channels, tint, colorTint);
@@ -1363,8 +1363,8 @@ int SprtCtrlInf::draw2DVertices(SprtInf *sprt, int align)
             }
             break;
         case 4:
-            a.color = sprt->color;
-            b.color = sprt->color2;
+            a.color = sprt->rgba.value;
+            b.color = sprt->rgba2.value;
             MODULATE(a.channels, b.channels, colorMultiply);
             if (sprt->flags.inherited && sprt->root) {
                 b.color = sprt->root->inheritedColor;
@@ -1480,7 +1480,7 @@ int SprtCtrlInf::draw3DFog(SprtInf *sprt)
         break;
     case 0:
     case 1:
-        a.color = sprt->flags.gradient == 0 ? sprt->color : sprt->color2;
+        a.color = sprt->flags.gradient == 0 ? sprt->rgba.value : sprt->rgba2.value;
         if (tintEnabled) {
             MODULATE(a.channels, tint, colorTint);
         }
@@ -1507,8 +1507,8 @@ int SprtCtrlInf::draw3DFog(SprtInf *sprt)
         break;
     case 2:
     case 3:
-        a.color = sprt->color;
-        b.color = sprt->color2;
+        a.color = sprt->rgba.value;
+        b.color = sprt->rgba2.value;
         if (tintEnabled) {
             MODULATE(a.channels, tint, colorTint);
             MODULATE(b.channels, tint, colorTint);
@@ -1536,8 +1536,8 @@ int SprtCtrlInf::draw3DFog(SprtInf *sprt)
         }
         break;
     case 4:
-        a.color = sprt->color;
-        b.color = sprt->color2;
+        a.color = sprt->rgba.value;
+        b.color = sprt->rgba2.value;
         MODULATE(a.channels, b.channels, colorMultiply);
         if (tintEnabled) {
             MODULATE(a.channels, tint, colorTint);
@@ -1638,7 +1638,7 @@ int SprtCtrlInf::draw3DWorld(SprtInf *sprt)
     sprt->getTargetPosition(*(FVector *)world.m[3]);
     setBlendMode(sprt);
     union { DWORD color; ColorChannels channels; } source;
-    source.color = sprt->flags.gradient ? sprt->color2 : sprt->color;
+    source.color = sprt->flags.gradient ? sprt->rgba2.value : sprt->rgba.value;
     if (tintEnabled) {
         MODULATE(source.channels, tint, colorTint);
     }
@@ -1911,7 +1911,7 @@ int SprtCtrlInf::draw3DTransformFog(SprtInf *sprt)
     FVector rel;
     float range = g_Mother.currentCamera->fog.start - g_Mother.currentCamera->fog.end;
     union { DWORD color; ColorChannels channels; } source;
-    source.color = sprt->flags.gradient ? sprt->color2 : sprt->color;
+    source.color = sprt->flags.gradient ? sprt->rgba2.value : sprt->rgba.value;
     for (int i = 0; i < 4; ++i) {
         D3DXVec3Transform((D3DXVECTOR4 *)&vertices[i], (D3DXVECTOR3 *)&quad[i].position, (D3DXMATRIX *)&matrix);
         rel.x = vertices[i].x - g_Mother.currentCamera->eye.x;

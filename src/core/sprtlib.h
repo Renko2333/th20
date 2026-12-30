@@ -384,15 +384,8 @@ class SprtStateInf
     short originalScript = 0;
     SprtVarInf vars;
     FVector offset;
-    union {
-        DWORD color = 0;
-        ColorChannels rgba;
-        SprtTint tint;
-    };
-    union {
-        DWORD color2 = 0;
-        ColorChannels rgba2;
-    };
+    SprtTint rgba{};
+    SprtTint rgba2{};
     SprtFlag flags = {};
     float fadeStart = 0;
     float fadeEnd = 0;
@@ -445,7 +438,7 @@ class SprtInf : public SprtStateInf
         scale2.y = 1;
         uvScale.x = 1;
         uvScale.y = 1;
-        color = 0xffffffff;
+        rgba.value = 0xffffffff;
         matrix = identityMatrix;
         flags = SprtFlag();
         flags.visible = 1;
@@ -507,7 +500,7 @@ class SprtInf : public SprtStateInf
     }
     SprtTint &getRGB()
     {
-        return tint;
+        return rgba;
     }
     void setEraseFlag()
     {
@@ -554,17 +547,24 @@ class SprtInf : public SprtStateInf
             flags.gradient = 1;
         }
     }
+
     void setInterpColor(int frames, int type, const RGBColor &begin, const RGBColor &end);
     void setInterpColor(int frames, int type, const RGBColor &end)
     {
-        RGBInt a(BYTE((color >> 16) & 255), BYTE((color >> 8) & 255), BYTE(color & 255));
+        RGBInt a(BYTE((rgba.value >> 16) & 255),
+                 BYTE((rgba.value >> 8) & 255),
+                 BYTE(rgba.value & 255));
         RGBInt b(end);
         colorChange.start(frames, type, a, b);
     }
     void setInterpColor(int frames, int type, DWORD begin, DWORD end)
     {
-        RGBInt a(BYTE((begin >> 16) & 255), BYTE((begin >> 8) & 255), BYTE(begin & 255));
-        RGBInt b(BYTE((end >> 16) & 255), BYTE((end >> 8) & 255), BYTE(end & 255));
+        RGBInt a(BYTE((begin >> 16) & 255),
+                 BYTE((begin >> 8) & 255),
+                 BYTE(begin & 255));
+        RGBInt b(BYTE((end >> 16) & 255),
+                 BYTE((end >> 8) & 255),
+                 BYTE(end & 255));
         colorChange.start(frames, type, a, b);
     }
     void setInterpColor2(int frames, int type, const RGBColor &begin, const RGBColor &end);
@@ -716,11 +716,11 @@ class SprtInf : public SprtStateInf
     }
     void setColor(DWORD value)
     {
-        color = value;
+        rgba.value = value;
     }
     void setColor2(DWORD value)
     {
-        color2 = value;
+        rgba2.value = value;
     }
     void setRGBA_A2(BYTE value)
     {
@@ -745,11 +745,11 @@ class SprtInf : public SprtStateInf
     }
     DWORD getColor()
     {
-        return color;
+        return rgba.value;
     }
     DWORD getColor2()
     {
-        return color2;
+        return rgba2.value;
     }
     BYTE getAlpha();
     void setRGB(DWORD rgb);

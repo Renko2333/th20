@@ -1372,8 +1372,8 @@ void SprtInf::calcVertices()
         else
             pos = {0, 0, 0};
         flags.verticesOffset = 0;
-        DWORD outerColor = color;
-        DWORD innerColor = flags.gradient ? color2 : color;
+        DWORD outerColor = rgba.value;
+        DWORD innerColor = flags.gradient ? rgba2.value : rgba.value;
         float outer = scale.y + scale.x * 0.5f;
         float inner = scale.y - scale.x * 0.5f;
         if (root && !flags.independent) {
@@ -1424,8 +1424,8 @@ void SprtInf::calcVertices()
         FVector pos;
         pos = {0, 0, 0};
         flags.verticesOffset = 0;
-        DWORD outerColor = color;
-        DWORD innerColor = flags.gradient ? color2 : color;
+        DWORD outerColor = rgba.value;
+        DWORD innerColor = flags.gradient ? rgba2.value : rgba.value;
         float outer = vars.f1 + vars.f0 * 0.5f;
         float inner = vars.f1 - vars.f0 * 0.5f;
         if (root && !flags.independent) {
@@ -1467,8 +1467,8 @@ void SprtInf::calcVertices()
     case 48: {
         auto v = (sprtVERTEX2C *)data;
         flags.verticesOffset = 0;
-        DWORD top = color;
-        DWORD base = flags.gradient ? color2 : color;
+        DWORD top = rgba.value;
+        DWORD base = flags.gradient ? rgba2.value : rgba.value;
         float radius = vars.f0;
         if (root && !flags.independent)
             radius *= root->getSprtScaleW();
@@ -1509,7 +1509,7 @@ void SprtInf::calcVertices()
         flags.verticesOffset = 0;
         if (flags.drawMode == 14)
             angle = normalizeAngle(rotation.z);
-        DWORD col = flags.gradient ? color2 : color;
+        DWORD col = flags.gradient ? rgba2.value : rgba.value;
         float outer = scale.y + scale.x * 0.5f;
         float inner = scale.y - scale.x * 0.5f;
         if (root && !flags.independent) {
@@ -1555,7 +1555,7 @@ void SprtInf::calcVertices()
         float t = 0;
         float dt = float(vars.i1) / (n - 1);
         flags.verticesOffset = 0;
-        DWORD col = flags.gradient ? color2 : color;
+        DWORD col = flags.gradient ? rgba2.value : rgba.value;
         FVector pos;
         float height = vars.f1 / 2;
         float r1 = vars.f2;
