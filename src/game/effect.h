@@ -86,7 +86,7 @@ public:
         int n = getFreeSlot();
         if (n == -1 || n >= 1024)
             return 0;
-        active[n].sprite = groups[group]->sprtNew(nullptr,script,&pos,angle,-1,nullptr);
+        active[n].sprite = groups[group]->sprtNew(nullptr,script,pos,angle,-1,nullptr);
         return n | 0x80000000;
     }
     int addSprite(SprtID id) {

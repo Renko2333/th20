@@ -86,13 +86,13 @@ void endItem(int index)
 int ItemDataInf::NewEffect()
 {
     if (type == 4 || type == 6 || type == 14 || type == 5 || type == 7) {
-        slot->getEffect()->getSprtGroup(0)->sprtNew("effect",94,&position,0,-1,nullptr);
+        slot->getEffect()->getSprtGroup(0)->sprtNew("effect",94,position,0,-1,nullptr);
         if (type == 4 || type == 5)
             g_Sound.Play(74,0);
         else
             g_Sound.Play(48,0);
     } else if (type == 1 || type == 2) {
-        slot->getEffect()->getSprtGroup(0)->sprtNew("effect",94,&position,0,-1,nullptr);
+        slot->getEffect()->getSprtGroup(0)->sprtNew("effect",94,position,0,-1,nullptr);
         if (sound >= 0) {
             g_Sound.Play(sound,0);
         }

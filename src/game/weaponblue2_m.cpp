@@ -59,7 +59,7 @@ void StoneBlueMarisa2Inf::Start()
     sprite.setErase();
     y = 448;
     FVector pos(0,y,0);
-    sprite = getPlayer(0)->getSprtGroup()->sprtNew("pl01",24,&pos,0,-1,nullptr);
+    sprite = getPlayer(0)->getSprtGroup()->sprtNew("pl01",24,pos,0,-1,nullptr);
 }
 
 int StoneBlueMarisa2Inf::OnStoneAttack()

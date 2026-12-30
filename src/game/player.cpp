@@ -208,7 +208,7 @@ void PlayerInf::OptionCalc(int level)
             if (slot->getPlayer()->getSprtGroup())
             {
                 option->secondary =
-                    slot->getPlayer()->getSprtGroup()->startSprtLayer(
+                    slot->getPlayer()->getSprtGroup()->startSprt(
                         nullptr,
                         data->fullPower[getWeaponStone(0)
                                             ->getOptionType()]);
@@ -340,7 +340,7 @@ void PlayerInf::DeathHit()
     } else {
         if (!flags.state3)
             g_Sound.Play(2,0);
-        slot->getEffect()->getSprtGroup(0)->sprtNew("effect",22,&getPosition(),0,-1,nullptr);
+        slot->getEffect()->getSprtGroup(0)->sprtNew("effect",22,getPosition(),0,-1,nullptr);
         slot->getCard()->ResetBonus();
         timer = 0;
         SetState(4);

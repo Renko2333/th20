@@ -619,17 +619,17 @@ int LaserLineInf::BreakAll(int, int mode)
         if (bulletType <= 17 || bulletType == 34 || bulletType == 38)
         {
             slot->getBullet()->getSprtGroup()->sprtNew("bullet", arg.color * 2 + 212,
-                                                       &pos, 0, -1, nullptr);
+                                                       pos, 0, -1, nullptr);
         }
         else if (bulletType <= 31 || bulletType == 27)
         {
             slot->getBullet()->getSprtGroup()->sprtNew("bullet", arg.color * 2 + 260,
-                                                       &pos, 0, -1, nullptr);
+                                                       pos, 0, -1, nullptr);
         }
         else if (bulletType <= 33)
         {
             slot->getBullet()->getSprtGroup()->sprtNew("bullet", arg.color * 2 + 284,
-                                                       &pos, 0, -1, nullptr);
+                                                       pos, 0, -1, nullptr);
         }
         pos += delta;
         dist += 16;
@@ -738,17 +738,17 @@ int LaserLineInf::BreakBox(const FVector &center, const FVector &extent,
             if (bulletType <= 17 || bulletType == 34 || bulletType == 38)
             {
                 slot->getBullet()->getSprtGroup()->sprtNew(
-                    "bullet", arg.color * 2 + 212, &pos, 0, -1, nullptr);
+                    "bullet", arg.color * 2 + 212, pos, 0, -1, nullptr);
             }
             else if (bulletType <= 30)
             {
                 slot->getBullet()->getSprtGroup()->sprtNew(
-                    "bullet", arg.color * 2 + 260, &pos, 0, -1, nullptr);
+                    "bullet", arg.color * 2 + 260, pos, 0, -1, nullptr);
             }
             else if (bulletType <= 33)
             {
                 slot->getBullet()->getSprtGroup()->sprtNew(
-                    "bullet", arg.color * 2 + 284, &pos, 0, -1, nullptr);
+                    "bullet", arg.color * 2 + 284, pos, 0, -1, nullptr);
             }
         }
         pos += delta;
@@ -1294,17 +1294,17 @@ int LaserLineInf::BreakCircle(const FVector &center, float radius, int, int mode
             if (bulletType <= 17 || bulletType == 34 || bulletType == 38)
             {
                 slot->getBullet()->getSprtGroup()->sprtNew(
-                    "bullet", arg.color * 2 + 212, &pos, 0, -1, nullptr);
+                    "bullet", arg.color * 2 + 212, pos, 0, -1, nullptr);
             }
             else if (bulletType <= 31 || bulletType == 27)
             {
                 slot->getBullet()->getSprtGroup()->sprtNew(
-                    "bullet", arg.color * 2 + 260, &pos, 0, -1, nullptr);
+                    "bullet", arg.color * 2 + 260, pos, 0, -1, nullptr);
             }
             else if (bulletType <= 33)
             {
                 slot->getBullet()->getSprtGroup()->sprtNew(
-                    "bullet", arg.color * 2 + 284, &pos, 0, -1, nullptr);
+                    "bullet", arg.color * 2 + 284, pos, 0, -1, nullptr);
             }
         }
         ++effects;
@@ -1354,17 +1354,17 @@ int LaserLineInf::BreakPolygon(const FVector &center, float radius, float rotati
             if (bulletType <= 17 || bulletType == 34 || bulletType == 38)
             {
                 slot->getBullet()->getSprtGroup()->sprtNew(
-                    "bullet", arg.color * 2 + 212, &pos, 0, -1, nullptr);
+                    "bullet", arg.color * 2 + 212, pos, 0, -1, nullptr);
             }
             else if (bulletType <= 31 || bulletType == 27)
             {
                 slot->getBullet()->getSprtGroup()->sprtNew(
-                    "bullet", arg.color * 2 + 260, &pos, 0, -1, nullptr);
+                    "bullet", arg.color * 2 + 260, pos, 0, -1, nullptr);
             }
             else if (bulletType <= 33)
             {
                 slot->getBullet()->getSprtGroup()->sprtNew(
-                    "bullet", arg.color * 2 + 284, &pos, 0, -1, nullptr);
+                    "bullet", arg.color * 2 + 284, pos, 0, -1, nullptr);
             }
         }
         pos += delta;
@@ -1412,17 +1412,17 @@ int LaserLineInf::BreakEllipse(const FVector &center, float rx, float ry,
             if (bulletType <= 17 || bulletType == 34 || bulletType == 38)
             {
                 slot->getBullet()->getSprtGroup()->sprtNew(
-                    "bullet", arg.color * 2 + 212, &pos, 0, -1, nullptr);
+                    "bullet", arg.color * 2 + 212, pos, 0, -1, nullptr);
             }
             else if (bulletType <= 31 || bulletType == 27)
             {
                 slot->getBullet()->getSprtGroup()->sprtNew(
-                    "bullet", arg.color * 2 + 260, &pos, 0, -1, nullptr);
+                    "bullet", arg.color * 2 + 260, pos, 0, -1, nullptr);
             }
             else if (bulletType <= 33)
             {
                 slot->getBullet()->getSprtGroup()->sprtNew(
-                    "bullet", arg.color * 2 + 284, &pos, 0, -1, nullptr);
+                    "bullet", arg.color * 2 + 284, pos, 0, -1, nullptr);
             }
         }
         pos += delta;
@@ -1471,17 +1471,17 @@ int LaserLineInf::BreakStar(const FVector &center, float radius, float inner,
             if (bulletType <= 17 || bulletType == 34 || bulletType == 38)
             {
                 slot->getBullet()->getSprtGroup()->sprtNew(
-                    "bullet", arg.color * 2 + 212, &pos, 0, -1, nullptr);
+                    "bullet", arg.color * 2 + 212, pos, 0, -1, nullptr);
             }
             else if (bulletType <= 31 || bulletType == 27)
             {
                 slot->getBullet()->getSprtGroup()->sprtNew(
-                    "bullet", arg.color * 2 + 260, &pos, 0, -1, nullptr);
+                    "bullet", arg.color * 2 + 260, pos, 0, -1, nullptr);
             }
             else if (bulletType <= 33)
             {
                 slot->getBullet()->getSprtGroup()->sprtNew(
-                    "bullet", arg.color * 2 + 284, &pos, 0, -1, nullptr);
+                    "bullet", arg.color * 2 + 284, pos, 0, -1, nullptr);
             }
         }
         pos += delta;
@@ -1794,7 +1794,7 @@ int LaserInfiniteInf::BreakAll(int, int mode)
             {
                 slot->getBullet()->getSprtGroup()->sprtNew("bullet",
                                                            arg.color * 2 + 212,
-                                                           &pos,
+                                                           pos,
                                                            0,
                                                            -1,
                                                            nullptr);
@@ -1803,7 +1803,7 @@ int LaserInfiniteInf::BreakAll(int, int mode)
             {
                 slot->getBullet()->getSprtGroup()->sprtNew("bullet",
                                                            arg.color * 2 + 260,
-                                                           &pos,
+                                                           pos,
                                                            0,
                                                            -1,
                                                            nullptr);
@@ -1812,7 +1812,7 @@ int LaserInfiniteInf::BreakAll(int, int mode)
             {
                 slot->getBullet()->getSprtGroup()->sprtNew("bullet",
                                                            arg.color * 2 + 284,
-                                                           &pos,
+                                                           pos,
                                                            0,
                                                            -1,
                                                            nullptr);
@@ -1930,7 +1930,7 @@ int LaserInfiniteInf::BreakBox(const FVector &center,
             {
                 slot->getBullet()->getSprtGroup()->sprtNew("bullet",
                                                            arg.color * 2 + 212,
-                                                           &pos,
+                                                           pos,
                                                            0,
                                                            -1,
                                                            nullptr);
@@ -1939,7 +1939,7 @@ int LaserInfiniteInf::BreakBox(const FVector &center,
             {
                 slot->getBullet()->getSprtGroup()->sprtNew("bullet",
                                                            arg.color * 2 + 260,
-                                                           &pos,
+                                                           pos,
                                                            0,
                                                            -1,
                                                            nullptr);
@@ -1948,7 +1948,7 @@ int LaserInfiniteInf::BreakBox(const FVector &center,
             {
                 slot->getBullet()->getSprtGroup()->sprtNew("bullet",
                                                            arg.color * 2 + 284,
-                                                           &pos,
+                                                           pos,
                                                            0,
                                                            -1,
                                                            nullptr);
@@ -2146,17 +2146,17 @@ int LaserInfiniteInf::BreakCircle(const FVector &center, float radius, int,
             if (bulletType <= 17 || bulletType == 34 || bulletType == 38)
             {
                 slot->getBullet()->getSprtGroup()->sprtNew(
-                    "bullet", arg.color * 2 + 212, &pos, 0, -1, nullptr);
+                    "bullet", arg.color * 2 + 212, pos, 0, -1, nullptr);
             }
             else if (bulletType <= 31 || bulletType == 27)
             {
                 slot->getBullet()->getSprtGroup()->sprtNew(
-                    "bullet", arg.color * 2 + 260, &pos, 0, -1, nullptr);
+                    "bullet", arg.color * 2 + 260, pos, 0, -1, nullptr);
             }
             else if (bulletType <= 33)
             {
                 slot->getBullet()->getSprtGroup()->sprtNew(
-                    "bullet", arg.color * 2 + 284, &pos, 0, -1, nullptr);
+                    "bullet", arg.color * 2 + 284, pos, 0, -1, nullptr);
             }
         }
     next:
@@ -2202,17 +2202,17 @@ int LaserInfiniteInf::BreakPolygon(const FVector &center, float radius,
                 if (bulletType <= 17 || bulletType == 34 || bulletType == 38)
                 {
                     slot->getBullet()->getSprtGroup()->sprtNew(
-                        "bullet", arg.color * 2 + 212, &pos, 0, -1, nullptr);
+                        "bullet", arg.color * 2 + 212, pos, 0, -1, nullptr);
                 }
                 else if (bulletType <= 31 || bulletType == 27)
                 {
                     slot->getBullet()->getSprtGroup()->sprtNew(
-                        "bullet", arg.color * 2 + 260, &pos, 0, -1, nullptr);
+                        "bullet", arg.color * 2 + 260, pos, 0, -1, nullptr);
                 }
                 else if (bulletType <= 33)
                 {
                     slot->getBullet()->getSprtGroup()->sprtNew(
-                        "bullet", arg.color * 2 + 284, &pos, 0, -1, nullptr);
+                        "bullet", arg.color * 2 + 284, pos, 0, -1, nullptr);
                 }
             }
         }
@@ -2258,17 +2258,17 @@ int LaserInfiniteInf::BreakEllipse(const FVector &center, float rx, float ry,
                 if (bulletType <= 17 || bulletType == 34 || bulletType == 38)
                 {
                     slot->getBullet()->getSprtGroup()->sprtNew(
-                        "bullet", arg.color * 2 + 212, &pos, 0, -1, nullptr);
+                        "bullet", arg.color * 2 + 212, pos, 0, -1, nullptr);
                 }
                 else if (bulletType <= 31 || bulletType == 27)
                 {
                     slot->getBullet()->getSprtGroup()->sprtNew(
-                        "bullet", arg.color * 2 + 260, &pos, 0, -1, nullptr);
+                        "bullet", arg.color * 2 + 260, pos, 0, -1, nullptr);
                 }
                 else if (bulletType <= 33)
                 {
                     slot->getBullet()->getSprtGroup()->sprtNew(
-                        "bullet", arg.color * 2 + 284, &pos, 0, -1, nullptr);
+                        "bullet", arg.color * 2 + 284, pos, 0, -1, nullptr);
                 }
             }
         }
@@ -2316,17 +2316,17 @@ int LaserInfiniteInf::BreakStar(const FVector &center, float radius,
                 if (bulletType <= 17 || bulletType == 34 || bulletType == 38)
                 {
                     slot->getBullet()->getSprtGroup()->sprtNew(
-                        "bullet", arg.color * 2 + 212, &pos, 0, -1, nullptr);
+                        "bullet", arg.color * 2 + 212, pos, 0, -1, nullptr);
                 }
                 else if (bulletType <= 31 || bulletType == 27)
                 {
                     slot->getBullet()->getSprtGroup()->sprtNew(
-                        "bullet", arg.color * 2 + 260, &pos, 0, -1, nullptr);
+                        "bullet", arg.color * 2 + 260, pos, 0, -1, nullptr);
                 }
                 else if (bulletType <= 33)
                 {
                     slot->getBullet()->getSprtGroup()->sprtNew(
-                        "bullet", arg.color * 2 + 284, &pos, 0, -1, nullptr);
+                        "bullet", arg.color * 2 + 284, pos, 0, -1, nullptr);
                 }
             }
         }
@@ -2784,7 +2784,7 @@ int LaserCurveInf::BreakAll(int, int mode)
         {
             slot->getBullet()
                 ->getSprtGroup()
-                ->sprtNew("bullet", arg.color * 2 + 212, &pos, 0, -1, nullptr);
+                ->sprtNew("bullet", arg.color * 2 + 212, pos, 0, -1, nullptr);
         }
         ++point;
     }
@@ -3645,7 +3645,7 @@ int LaserCurveInf::BreakBox(
         {
             slot->getBullet()
                 ->getSprtGroup()
-                ->sprtNew("bullet", arg.color * 2 + 212, &pos, 0, -1, nullptr);
+                ->sprtNew("bullet", arg.color * 2 + 212, pos, 0, -1, nullptr);
         }
     next:
         ++point;
@@ -3693,7 +3693,7 @@ int LaserCurveInf::BreakCircle(
         {
             slot->getBullet()
                 ->getSprtGroup()
-                ->sprtNew("bullet", arg.color * 2 + 212, &pos, 0, -1, nullptr);
+                ->sprtNew("bullet", arg.color * 2 + 212, pos, 0, -1, nullptr);
         }
     next:
         ++point;
@@ -3747,7 +3747,7 @@ int LaserCurveInf::BreakPolygon(
                 slot->getBullet()->getSprtGroup()->sprtNew(
                     "bullet",
                     arg.color * 2 + 212,
-                    &pos,
+                    pos,
                     0,
                     -1,
                     nullptr);
@@ -3804,7 +3804,7 @@ int LaserCurveInf::BreakEllipse(
                 slot->getBullet()->getSprtGroup()->sprtNew(
                     "bullet",
                     arg.color * 2 + 212,
-                    &pos,
+                    pos,
                     0,
                     -1,
                     nullptr);
@@ -3863,7 +3863,7 @@ int LaserCurveInf::BreakStar(
                 slot->getBullet()->getSprtGroup()->sprtNew(
                     "bullet",
                     arg.color * 2 + 212,
-                    &pos,
+                    pos,
                     0,
                     -1,
                     nullptr);

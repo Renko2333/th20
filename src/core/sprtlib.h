@@ -1014,26 +1014,26 @@ class SprtGroupInf
     SprtID sprtNew(const char *name, int script, int layer = -1, SprtInf **out = nullptr);
     SprtID sprtNew(const char *name, int script, const FVector *pos, float angle, int layer,
                    int flags, SprtInf **out);
-    SprtID sprtNew(const char *expected, int script, const FVector *pos, float angle, int layer,
+    SprtID sprtNew(const char *expected, int script, const FVector &pos, float angle, int layer,
                    SprtInf **out)
     {
-        return sprtNew(expected, script, pos, angle, layer, 0, out);
+        return sprtNew(expected, script, &pos, angle, layer, 0, out);
     }
     SprtID sprtNewChild(int script, SprtInf *owner, int options);
     SprtID sprtNewRelative(int script, SprtInf *owner, int options);
-    SprtID startSprtLayer(const char *expected, int script, int layer = -1, SprtInf **out = nullptr)
+    SprtID startSprt(const char *expected, int script, int layer = -1, SprtInf **out = nullptr)
     {
         return sprtNew(expected, script, nullptr, 0, layer, 2, out);
     }
-    SprtID startSprt(const char *expected, int script, const FVector *pos, float angle, int layer,
+    SprtID startSprt(const char *expected, int script, const FVector &pos, float angle, int layer,
                      SprtInf **out)
     {
-        return sprtNew(expected, script, pos, angle, layer, 2, out);
+        return sprtNew(expected, script, &pos, angle, layer, 2, out);
     }
-    SprtID startBehind(const char *expected, int script, const FVector *pos, float angle, int layer,
+    SprtID startBehind(const char *expected, int script, const FVector &pos, float angle, int layer,
                        SprtInf **out)
     {
-        return sprtNew(expected, script, pos, angle, layer, 8, out);
+        return sprtNew(expected, script, &pos, angle, layer, 8, out);
     }
     SprtID sprtNewFront(const char *expected, int script, SprtInf **out = nullptr)
     {

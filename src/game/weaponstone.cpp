@@ -381,7 +381,7 @@ void WeaponStoneInf::startStoneAttack()
     sprite = group->sprtNew(
         "aura",
         29,
-        &getPlayer(0)->getPosition(),
+        getPlayer(0)->getPosition(),
         0,
         -1,
         nullptr);
@@ -424,7 +424,7 @@ int WeaponStoneInf::Calc()
                 sprite = group->sprtNew(
                     "aura",
                     29,
-                    &getPlayer(0)->getPosition(),
+                    getPlayer(0)->getPosition(),
                     0,
                     -1,
                     nullptr);

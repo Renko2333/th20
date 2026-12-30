@@ -106,7 +106,7 @@ void BombOrb::Launch(int n, const FVector &pos, int damage)
 {
     move.setVelocity(pos);
     sprite = getPlayer(0)->getSprtGroup()->sprtNew(
-        "pl00", 46, &move.getPosition(), 0, -1, nullptr);
+        "pl00", 46, move.getPosition(), 0, -1, nullptr);
     state = 1;
     timer = 0;
     index = n;
@@ -277,7 +277,7 @@ int BombReimuAInf::Init(int)
     getCard(0)->ResetBonus();
     getEnemy(0)->addBomb(1);
     effect = getPlayer(0)->getSprtGroup()->sprtNew(
-        "pl00", 61, &move.getPosition(), 0, -1, nullptr);
+        "pl00", 61, move.getPosition(), 0, -1, nullptr);
     time = 0;
     return 0;
 }

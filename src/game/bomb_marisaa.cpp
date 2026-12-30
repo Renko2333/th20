@@ -135,7 +135,7 @@ int BombMarisaAInf::Init(int)
 
     beam = getPlayer(0)->getSprtGroup()->sprtNew("pl01",
                                                  51,
-                                                 &position,
+                                                 position,
                                                  0,
                                                  -1,
                                                  nullptr);
@@ -144,7 +144,7 @@ int BombMarisaAInf::Init(int)
 
     effect = getPlayer(0)->getSprtGroup()->sprtNew("pl01",
                                                    65,
-                                                   &position,
+                                                   position,
                                                    0,
                                                    -1,
                                                    nullptr);

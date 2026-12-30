@@ -480,7 +480,7 @@ int EnemyInf::Die()
     else
         angle = getRelativeAngle(data.offset,getPosition());
     if (data.deathScript >= 0)
-        slot->getEffect()->addSprite(getSprtGroup(data.deathGroup)->sprtNew(nullptr,data.deathScript,&getPosition(),angle,-1,nullptr));
+        slot->getEffect()->addSprite(getSprtGroup(data.deathGroup)->sprtNew(nullptr,data.deathScript,getPosition(),angle,-1,nullptr));
     slot->getEnemy()->setLastAngle(angle);
     data.drops.Drop(getPosition(),isUnderBomb());
     if (isGivingReward()) {
@@ -679,7 +679,7 @@ int EnemyDataInf::RunMove()
                 pos = spr->getPosition();
                 sprites[0].sprite.setErase();
             }
-            sprites[0].sprite = group->startBehind(nullptr,directionScript+frame,&pos,0,7+layer,nullptr);
+            sprites[0].sprite = group->startBehind(nullptr,directionScript+frame,pos,0,7+layer,nullptr);
             facing = direction;
         }
     }
