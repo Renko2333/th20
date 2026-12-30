@@ -269,7 +269,7 @@ quit:
 int OptionTaskInf::Draw()
 {
     static const char *optionNames[10] = {"Screen","BGM Vol","SE Vol","Key Config","Default","Quit"};
-    static const char *displayNames[] = {
+    static const char *displayNames[DISPLAY_MODE_COUNT] = {
         "フルスクリーン  640 * 480","フルスクリーン  960 * 720","フルスクリーン 1280 * 960",
         "ウィンドウ      640 * 480","ウィンドウ      960 * 720","ウィンドウ     1280 * 960",
         "ウィンドウ     1920 * 1440","ウィンドウ     2560 * 1920",

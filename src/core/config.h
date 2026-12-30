@@ -70,13 +70,13 @@ struct ConfigFlag {
     }
 };
 
-enum DisplayMode {
+enum DisplayMode : int {
     FULL_640, FULL_960, FULL_1280,
     WINDOW_640, WINDOW_960, WINDOW_1280, WINDOW_1920, WINDOW_2560,
-    BORDERLESS_DOT, BORDERLESS_MAX
+    BORDERLESS_DOT, BORDERLESS_MAX, DISPLAY_MODE_COUNT
 };
 
-enum InputMethod {
+enum InputMethod : unsigned char {
     INPUT_SAFE, INPUT_STANDARD, INPUT_AUTO, INPUT_FAST
 };
 
@@ -92,13 +92,13 @@ struct ConfigInf {
     unsigned char colorFormat = 0;
     unsigned char soundMode = 1;
     unsigned char effectsEnabled = 1;
-    int displayMode = BORDERLESS_DOT;
+    DisplayMode displayMode = BORDERLESS_DOT;
     unsigned char frameSkip = 0;
     unsigned char option7d = 2;
     signed char musicVolume = 100;
     signed char effectVolume = 80;
     unsigned char option80 = 0;
-    unsigned char latency = INPUT_AUTO;
+    InputMethod latency = INPUT_AUTO;
     unsigned char sizeIndex = 0;
     unsigned char option83[1] = {};
     ConfigFlag flags;

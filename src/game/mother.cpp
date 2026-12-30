@@ -560,7 +560,7 @@ reset:
         if (g_Mother.config.colorFormat >= 2 ||
             g_Mother.config.soundMode >= 3 ||
             g_Mother.config.effectsEnabled >= 2 ||
-            g_Mother.config.displayMode >= 10 ||
+            g_Mother.config.displayMode >= DISPLAY_MODE_COUNT ||
             g_Mother.config.frameSkip >= 3 ||
             g_Mother.config.option7d >= 3 ||
             g_Mother.config.version != 0x200002 ||

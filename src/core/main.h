@@ -1,4 +1,5 @@
 #pragma once
+#include "config.h"
 #include <windows.h>
 #include <d3d9.h>
 
@@ -17,14 +18,18 @@
 // Release logging keeps the call sites and returns without writing.
 inline void DebugPrint(const char *, ...) {}
 
+enum DisplayDialogState : unsigned {
+    DISPLAY_PLAY, DISPLAY_CANCEL, DISPLAY_SELECT
+};
+
 struct mainFlag {
-    unsigned bit0 : 1 = 0;
-    unsigned bit1 : 1 = 0;
-    unsigned bit2 : 1 = 0;
-    unsigned mode : 2 = 0;
+    unsigned running : 1 = 0;
+    unsigned displayChanged : 1 = 0;
+    unsigned autoPresent : 1 = 0;
+    DisplayDialogState dialogState : 2 = DISPLAY_PLAY;
     unsigned bit5 : 1 = 0;
-    unsigned bit6 : 1 = 0;
-    unsigned bit7 : 1 = 0;
+    unsigned disableCapture : 1 = 0;
+    unsigned painted : 1 = 0;
 };
 
 struct FrameWaitInf {
@@ -64,7 +69,7 @@ public:
     bool active = false;
     bool inactive = false;
     int state6c = 0;
-    signed char state70 = 0;
+    signed char calcCount = 0;
     LARGE_INTEGER frequency = {};
     LARGE_INTEGER start = {};
     bool state88 = false;
@@ -73,9 +78,9 @@ public:
     unsigned char screensaver = 0;
     unsigned char lowPower = 0;
     unsigned char powerOff = 0;
-    int display = 2;
+    DisplayMode display = FULL_1280;
     mainFlag flags;
-    int state2094 = 0;
+    int displayWait = 0;
     double time2098 = 0;
     int width = 0;
     int height = 0;
@@ -90,8 +95,8 @@ public:
     double previousFrame = 0;
     double updateTime = 0;
     double timeOffset = 0;
-    double time20e8 = 0;
-    double time20f0 = 0;
+    double presentEnd = 0;
+    double presentStart = 0;
     int state20f8 = 0;
     int remaining = 0;
     int waitIndex = 0;
@@ -104,17 +109,17 @@ public:
     void setDialog(HWND handle) { dialog = handle; }
     HINSTANCE getInstance() { return instance; }
     void setAbort() { quit = -2; }
-    int isDisplayChanged() { return flags.bit1; }
-    void setDisplayChanged(int value) { flags.bit1 = value; }
-    void setCalcCount(signed char value) { state70 = value; }
-    void setDisplayWait(int value) { state2094 = value; }
-    int getDisplayWait() { return state2094; }
-    void addDisplayWait(int value) { state2094 += value; }
+    int isDisplayChanged() { return flags.displayChanged; }
+    void setDisplayChanged(int value) { flags.displayChanged = value; }
+    void setCalcCount(signed char value) { calcCount = value; }
+    void setDisplayWait(int value) { displayWait = value; }
+    int getDisplayWait() { return displayWait; }
+    void addDisplayWait(int value) { displayWait += value; }
     int SystemInit();
     void SystemFinish();
     int initWindow(HINSTANCE instance);
     int d3dInitDevice();
-    int MainLoopFast();
+    int MainLoopAuto();
     int MainLoopVSync();
     int MainLoopTimer();
     void BeforePresent();
@@ -123,8 +128,8 @@ public:
     void AutoPresent();
     int EndFrame() { return 0; }
     FrameWaitInf &getActiveWait() { return waits[waitIndex]; }
-    void setWindowMode(int mode) { display = mode; }
-    int getWindowMode() { return display; }
+    void setWindowMode(DisplayMode mode) { display = mode; }
+    DisplayMode getWindowMode() { return display; }
     void setWindowSize(int autoScale);
     void setWidth(int x) { baseWidth = x; }
     void setHeight(int y) { baseHeight = y; }

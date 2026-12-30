@@ -20,7 +20,7 @@
 MainInf g_Main;
 static HANDLE instanceMutex;
 
-static int displayControls[] = {
+static int displayControls[DISPLAY_MODE_COUNT] = {
     IDC_FULL640,
     IDC_FULL960,
     IDC_FULL1280,
@@ -52,9 +52,9 @@ static int deviceSizes[][2] = {
     {3840, 2160}
 };
 
-static int displaySizes[] = {0, 1, 2, 0, 1, 2, 3, 4, 5, 5};
+static int displaySizes[DISPLAY_MODE_COUNT] = {0, 1, 2, 0, 1, 2, 3, 4, 5, 5};
 
-static int dialogOrder[] = {
+static int dialogOrder[DISPLAY_MODE_COUNT] = {
     IDC_DOT,
     IDC_BORDERLESS,
     IDC_FULL1280,
@@ -89,11 +89,11 @@ void SaveDisplaySettings()
         g_Mother.config.flags.askOnStartup = 0;
     }
 
-    for (int i = 0; i < 10; i++)
+    for (int i = 0; i < DISPLAY_MODE_COUNT; i++)
     {
         if (IsDlgButtonChecked(g_Main.getDialog(), displayControls[i]) == BST_CHECKED)
         {
-            g_Mother.config.displayMode = i;
+            g_Mother.config.displayMode = DisplayMode(i);
             g_Mother.config.sizeIndex = static_cast<unsigned char>(displaySizes[i]);
             break;
         }
@@ -148,7 +148,7 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE, LPSTR, int)
     InitJoystick();
     InitKeyboard();
     ShowDisplayDialog(instance);
-    if (g_Main.flags.mode)
+    if (g_Main.flags.dialogState)
     {
         goto shutdown;
     }
@@ -180,8 +180,8 @@ restart:
     g_Main.updateTime = g_Main.getTime();
     g_Main.frameTime = g_Main.updateTime;
     g_Main.previousFrame = g_Main.frameTime;
-    g_Main.time20f0 = g_Main.getTime();
-    g_Main.time20e8 = g_Main.time20f0;
+    g_Main.presentStart = g_Main.getTime();
+    g_Main.presentEnd = g_Main.presentStart;
     SwitchToGameWindow(g_Main.window);
     result = startMother();
     if (result) {
@@ -195,7 +195,7 @@ restart:
 
     result = 0;
     g_Main.setCalcCount(-4);
-    g_Main.flags.bit0 = 1;
+    g_Main.flags.running = 1;
     while (!g_Main.quit) {
         if (PeekMessage(&message, nullptr, 0, 0, PM_REMOVE)) {
             TranslateMessage(&message);
@@ -207,8 +207,8 @@ restart:
             if (hr == D3D_OK) {
                 if (g_Main.isDisplayChanged())
                     goto reset;
-                if (g_Main.flags.bit2) {
-                    result = g_Main.MainLoopFast();
+                if (g_Main.flags.autoPresent) {
+                    result = g_Main.MainLoopAuto();
                     if (result)
                         goto finish;
                 } else if (g_Mother.present.PresentationInterval == D3DPRESENT_INTERVAL_ONE &&
@@ -539,7 +539,7 @@ void MainInf::setWindowSize(int autoScale)
 void MainInf::BeforePresent()
 {
     g_Sprt->checkCopyRequests();
-    if (PAD_PRESS(2, PAD_CAPTURE) && !g_Main.flags.bit6) {
+    if (PAD_PRESS(2, PAD_CAPTURE) && !g_Main.flags.disableCapture) {
         char name[256];
         std::filesystem::path output(g_Main.dataPath);
         output /= "snapshot";
@@ -590,12 +590,12 @@ void MainInf::Blit()
 void MainInf::BlitSync()
 {
     frameTime = getTime();
-    if (g_Mother.config.latency == INPUT_STANDARD && frameTime - time20e8 < 1.0 / 60.0 && frameTime - time20e8 > 0) {
-        int wait = int((time20e8 + 1.0 / 60.0 - frameTime) * 1000.0 - 3.5);
+    if (g_Mother.config.latency == INPUT_STANDARD && frameTime - presentEnd < 1.0 / 60.0 && frameTime - presentEnd > 0) {
+        int wait = int((presentEnd + 1.0 / 60.0 - frameTime) * 1000.0 - 3.5);
         if (wait > 0)
             Sleep(wait);
     }
-    time20f0 = getTime();
+    presentStart = getTime();
     BeforePresent();
     if (FAILED(g_Mother.GetDevice()->Present(nullptr, nullptr, nullptr, nullptr))) {
         g_Mother.releaseSurfaces();
@@ -606,14 +606,14 @@ void MainInf::BlitSync()
         ResetRenderState();
         g_Mother.stateB2c = 2;
     }
-    time20e8 = getTime();
+    presentEnd = getTime();
     AfterPresent();
 }
 
 void MainInf::AutoPresent()
 {
     frameTime = getTime();
-    remaining = int((time20e8 + 1.0 / 60.0 - frameTime) * 1000.0 - 2.5);
+    remaining = int((presentEnd + 1.0 / 60.0 - frameTime) * 1000.0 - 2.5);
     if (getActiveWait().wait >= remaining) {
         if (remaining >= 0)
             getActiveWait().wait = remaining;
@@ -633,12 +633,12 @@ void MainInf::AutoPresent()
     D3DRASTER_STATUS status = {};
     status.ScanLine = 0;
     double now = getTime();
-    if (time20f0 > now)
-        time20f0 = now;
-    if (now - time20f0 < 0.019) {
+    if (presentStart > now)
+        presentStart = now;
+    if (now - presentStart < 0.019) {
         if (!g_Mother.IsWindowed()) {
             int scan = 0;
-            while (getTime() - time20f0 < 0.013)
+            while (getTime() - presentStart < 0.013)
                 Sleep(1);
             status.InVBlank = FALSE;
             while (1) {
@@ -653,7 +653,7 @@ void MainInf::AutoPresent()
         if (getActiveWait().wait > 0)
             getActiveWait().wait--;
     }
-    time20f0 = getTime();
+    presentStart = getTime();
     BeforePresent();
     if (FAILED(g_Mother.GetDevice()->Present(nullptr, nullptr, nullptr, nullptr))) {
         g_Mother.releaseSurfaces();
@@ -672,12 +672,12 @@ void MainInf::AutoPresent()
         Sleep(getActiveWait().wait);
         timeEndPeriod(1);
     }
-    time20e8 = getTime();
+    presentEnd = getTime();
 }
 
-int MainInf::MainLoopFast()
+int MainInf::MainLoopAuto()
 {
-    if (g_Main.flags.bit2) {
+    if (g_Main.flags.autoPresent) {
         while (frameTime > updateTime)
             updateTime += 1.0 / 60.0;
     }
@@ -692,8 +692,8 @@ int MainInf::MainLoopFast()
             g_Mother.SyncCloseSubThread();
             return 2;
         }
-        state70++;
-        if (g_Mother.config.frameSkip + 1 <= state70) {
+        calcCount++;
+        if (g_Mother.config.frameSkip + 1 <= calcCount) {
             g_Mother.GetDevice()->BeginScene();
             g_Sprt->initDraw();
             g_Mother.fogEnabled = 255;
@@ -702,7 +702,7 @@ int MainInf::MainLoopFast()
             g_Sprt->flush();
             g_Mother.GetDevice()->SetTexture(0, nullptr);
             g_Mother.GetDevice()->EndScene();
-            state70 = 0;
+            calcCount = 0;
             AutoPresent();
         }
         g_Mother.frameTime = getTime() - frameTime;
@@ -732,8 +732,8 @@ int MainInf::MainLoopTimer()
             g_Mother.SyncCloseSubThread();
             return 2;
         }
-        state70++;
-        if (g_Mother.config.frameSkip + 1 <= state70) {
+        calcCount++;
+        if (g_Mother.config.frameSkip + 1 <= calcCount) {
             g_Mother.GetDevice()->BeginScene();
             g_Sprt->initDraw();
             g_Mother.fogEnabled = 255;
@@ -742,7 +742,7 @@ int MainInf::MainLoopTimer()
             g_Sprt->flush();
             g_Mother.GetDevice()->SetTexture(0, nullptr);
             g_Mother.GetDevice()->EndScene();
-            state70 = 0;
+            calcCount = 0;
             Blit();
         }
         g_Mother.frameTime = getTime() - frameTime;
@@ -764,8 +764,8 @@ int MainInf::MainLoopVSync()
             g_Mother.SyncCloseSubThread();
             return 2;
         }
-        state70++;
-        if (g_Mother.config.frameSkip + 1 <= state70) {
+        calcCount++;
+        if (g_Mother.config.frameSkip + 1 <= calcCount) {
             g_Mother.GetDevice()->BeginScene();
             g_Sprt->initDraw();
             g_Mother.fogEnabled = 255;
@@ -774,7 +774,7 @@ int MainInf::MainLoopVSync()
             g_Sprt->flush();
             g_Mother.GetDevice()->SetTexture(0, nullptr);
             g_Mother.GetDevice()->EndScene();
-            state70 = 0;
+            calcCount = 0;
             BlitSync();
         }
         g_Mother.frameTime = getTime() - frameTime;
@@ -872,9 +872,9 @@ int MainInf::initWindow(HINSTANCE app)
     setWindowMode(g_Mother.config.displayMode);
     g_Mother.present.Windowed = getWindowMode() >= WINDOW_640;
     if (g_Mother.config.frameSkip == 0 && g_Mother.config.latency == INPUT_AUTO)
-        flags.bit2 = 1;
+        flags.autoPresent = 1;
     else
-        flags.bit2 = 0;
+        flags.autoPresent = 0;
     waits[0].init(15);
     waits[1].init(12);
     waits[2].init(12);
@@ -917,14 +917,14 @@ LRESULT CALLBACK procWindow(HWND window, UINT message, WPARAM wParam, LPARAM lPa
     case WM_ERASEBKGND:
         return 1;
     case WM_PAINT:
-        if (!g_Main.flags.bit7) {
+        if (!g_Main.flags.painted) {
             PAINTSTRUCT ps;
             HDC dc = BeginPaint(window, &ps);
             HBRUSH brush = CreateSolidBrush(RGB(0, 0, 0));
             FillRect(dc, &ps.rcPaint, brush);
             DeleteObject(brush);
             EndPaint(window, &ps);
-            g_Main.flags.bit7 = 1;
+            g_Main.flags.painted = 1;
         }
         break;
         break;
@@ -953,7 +953,7 @@ LRESULT CALLBACK procWindow(HWND window, UINT message, WPARAM wParam, LPARAM lPa
         }
         break;
     case WM_SIZE:
-        if (g_Main.flags.bit0) {
+        if (g_Main.flags.running) {
             switch (wParam) {
             case SIZE_MINIMIZED:
                 break;
@@ -1056,7 +1056,7 @@ int d3dResetDevice(int reset)
     int retry = 0;
     D3DPRESENT_PARAMETERS params = g_Mother.present;
     if (g_Mother.config.latency == INPUT_FAST) {
-        g_Main.flags.bit2 = 0;
+        g_Main.flags.autoPresent = 0;
         params.PresentationInterval = D3DPRESENT_INTERVAL_IMMEDIATE;
     } else
         params.PresentationInterval = D3DPRESENT_INTERVAL_ONE;
@@ -1109,7 +1109,7 @@ create:
     int refresh = GetDeviceCaps(dc, VREFRESH);
     ReleaseDC(g_Main.getWindow(), dc);
     if (refresh != 60) {
-        g_Main.flags.bit2 = 0;
+        g_Main.flags.autoPresent = 0;
         params.PresentationInterval = D3DPRESENT_INTERVAL_IMMEDIATE;
     }
     g_Mother.present = params;
@@ -1130,7 +1130,7 @@ int MainInf::d3dInitDevice()
         mode.Format = D3DFMT_A8R8G8B8;
     g_Mother.desktopMode = mode;
     if (g_Mother.IsWindowed() && mode.RefreshRate != 60)
-        g_Main.flags.bit2 = 0;
+        g_Main.flags.autoPresent = 0;
     if (g_Main.state88)
         g_Mother.stateB34 = 1;
     if (!g_Mother.IsWindowed()) {
@@ -1147,7 +1147,7 @@ int MainInf::d3dInitDevice()
             params.BackBufferFormat = D3DFMT_R5G6B5;
 
         if (!g_Mother.stateB34) {
-            if (g_Main.flags.bit2)
+            if (g_Main.flags.autoPresent)
                 params.PresentationInterval = D3DPRESENT_INTERVAL_ONE;
             else if (g_Mother.config.latency == INPUT_FAST)
                 params.PresentationInterval = D3DPRESENT_INTERVAL_IMMEDIATE;
@@ -1166,8 +1166,8 @@ int MainInf::d3dInitDevice()
         params.SwapEffect = D3DSWAPEFFECT_DISCARD;
         if (g_Mother.config.latency == INPUT_FAST || mode.RefreshRate != 60) {
             params.PresentationInterval = D3DPRESENT_INTERVAL_IMMEDIATE;
-            g_Main.flags.bit2 = 0;
-        } else if (g_Main.flags.bit2)
+            g_Main.flags.autoPresent = 0;
+        } else if (g_Main.flags.autoPresent)
             params.PresentationInterval = D3DPRESENT_INTERVAL_ONE;
         params.Windowed = TRUE;
     }
@@ -1227,7 +1227,7 @@ INT_PTR CALLBACK SelectDisplayProc(HWND window, UINT msg, WPARAM wParam, LPARAM 
         if (g_Mother.config.flags.askOnStartup)
             SendMessage(GetDlgItem(window, IDC_ASK_STARTUP), BM_SETCHECK, BST_CHECKED, 0);
         SendMessage(GetDlgItem(window, displayControls[g_Mother.config.displayMode]), BM_SETCHECK, BST_CHECKED, 0);
-        g_Main.flags.mode = 2;
+        g_Main.flags.dialogState = DISPLAY_SELECT;
         RegisterJoystick(window);
         return FALSE;
     case WM_INPUT: {
@@ -1254,7 +1254,7 @@ INT_PTR CALLBACK SelectDisplayProc(HWND window, UINT msg, WPARAM wParam, LPARAM 
         case IDC_PLAY:
 play:
             SaveDisplaySettings();
-            g_Main.flags.mode = 0;
+            g_Main.flags.dialogState = DISPLAY_PLAY;
             if (IsWindow(g_Main.getDialog()))
                 DestroyWindow(g_Main.getDialog());
             g_Main.setDialog(nullptr);
@@ -1264,8 +1264,8 @@ play:
             return FALSE;
         }
     case WM_CLOSE:
-        if (g_Main.flags.mode == 2)
-            g_Main.flags.mode = 1;
+        if (g_Main.flags.dialogState == DISPLAY_SELECT)
+            g_Main.flags.dialogState = DISPLAY_CANCEL;
         DestroyWindow(g_Main.getDialog());
         g_Main.setDialog(nullptr);
         break;
@@ -1277,7 +1277,7 @@ play:
 
 void ShowDisplayDialog(HINSTANCE)
 {
-    int disabled[10] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+    int disabled[DISPLAY_MODE_COUNT] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
     if (g_Mother.config.flags.askOnStartup || (GetKeyState(VK_SHIFT) & 0x80) ||
         (GetKeyState(VK_CONTROL) & 0x80)) {
         int selected = 0;
@@ -1309,7 +1309,7 @@ void ShowDisplayDialog(HINSTANCE)
             disabled[3] = 1;
             EnableWindow(GetDlgItem(g_Main.getDialog(), IDC_FULL960), FALSE);
         }
-        for (int i = 0; i < 10; i++) {
+        for (int i = 0; i < DISPLAY_MODE_COUNT; i++) {
             if (IsDlgButtonChecked(g_Main.getDialog(), dialogOrder[i]) == BST_CHECKED) {
                 selected = i;
                 break;
@@ -1331,12 +1331,12 @@ void ShowDisplayDialog(HINSTANCE)
             }
             if (PAD_PRESS(2, PAD_OK | PAD_SHOT)) {
                 SaveDisplaySettings();
-                g_Main.flags.mode = 0;
+                g_Main.flags.dialogState = DISPLAY_PLAY;
                 DestroyWindow(g_Main.getDialog());
                 g_Main.setDialog(nullptr);
                 return;
             }
-            if (PAD_REPEAT(2, PAD_DOWN) && selected < 9) {
+            if (PAD_REPEAT(2, PAD_DOWN) && selected < DISPLAY_MODE_COUNT - 1) {
                 selected++;
                 while (disabled[selected])
                     selected++;
