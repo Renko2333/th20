@@ -261,8 +261,8 @@ void PlayerOptionInf::calcWaveR()
     if (timer == 0)
         angle = g_GameRandom.GetRandAngle();
     FVector v;
-    v.x = sine(angle)*40;
-    v.y = sine(angle*2.f)*8;
+    v.x = std::sin(angle)*40;
+    v.y = std::sin(angle*2.f)*8;
     point.x = slot->getPlayer()->getPoint().x + int(v.x*128);
     point.y = slot->getPlayer()->getPoint().y + int(v.y*128);
     if (!getPlayer(0)->getFocus()) {

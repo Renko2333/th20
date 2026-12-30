@@ -318,8 +318,8 @@ float getPolarAngle(const FVector &v)
 
 void setPolar(FVector *v, float angle, float x, float y)
 {
-    v->x = cosine(angle) * x;
-    v->y = sine(angle) * y;
+    v->x = std::cos(angle) * x;
+    v->y = std::sin(angle) * y;
 }
 
 int getLineEquation(float *slope, float *intercept, float x1, float y1, float x2, float y2)

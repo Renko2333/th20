@@ -266,8 +266,8 @@ void PlayerOptionInf::calcWaveM()
     else
         axis = trail[1].getVector();
     FVector v;
-    v.y = sine(angle)*25;
-    v.x = sine(angle*2.f)*8;
+    v.y = std::sin(angle)*25;
+    v.x = std::sin(angle*2.f)*8;
     v *= axis;
     point.x = slot->getPlayer()->getPoint().x + int(v.x*128);
     point.y = slot->getPlayer()->getPoint().y + int(v.y*128);

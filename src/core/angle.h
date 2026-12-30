@@ -28,8 +28,6 @@ inline void GetNormal(Vector2 *dst, const Vector2 *src)
     }
 }
 
-inline float cosine(float angle) { return cosf(angle); }
-
 inline void Cross(FVector *dst, const FVector *a, const FVector *b)
 {
     dst->x = a->y*b->z - a->z*b->y;
@@ -66,7 +64,6 @@ inline void GetNormalScale(FVector *dst, const FVector *src, float size)
     else
         *dst = *src / length * size;
 }
-inline float sine(float angle) { return sinf(angle); }
 
 inline float normalizeAngle(float angle)
 {
@@ -148,20 +145,20 @@ inline Radian::Radian(float angle)
 
 inline void setSpeedXY(FVector &out, float angle, float radius)
 {
-    out.x = cosine(angle) * radius;
-    out.y = sine(angle) * radius;
+    out.x = std::cos(angle) * radius;
+    out.y = std::sin(angle) * radius;
 }
 
 inline void setSpeedXY(Vector2 &out, float angle, float radius)
 {
-    out.x = cosine(angle) * radius;
-    out.y = sine(angle) * radius;
+    out.x = std::cos(angle) * radius;
+    out.y = std::sin(angle) * radius;
 }
 
 inline void setSpeedXY(float &x, float &y, float angle, float radius)
 {
-    x = cosine(angle) * radius;
-    y = sine(angle) * radius;
+    x = std::cos(angle) * radius;
+    y = std::sin(angle) * radius;
 }
 
 inline void Radian::getVector(FVector &out, const FVector *base, float radius)
