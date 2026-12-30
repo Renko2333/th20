@@ -829,12 +829,12 @@ jump:
         }
         case 91:
         {
-            int index = getValueI(0);
-            if (interpolations.size() < unsigned(index+1))
+            unsigned index = getValueI(0);
+            if (interpolations.size() < index+1)
                 interpolations.resize(index+1);
             if (getValueI(2) <= 0) {
                 interpolations[index].change.Init();
-                if (interpolations.size() == unsigned(index+1))
+                if (interpolations.size() == index+1)
                     interpolations.pop_back();
             } else {
                 interpolations[index].pc = pc;
@@ -857,8 +857,8 @@ jump:
         }
         case 92:
         {
-            int index = getValueI(0);
-            if (interpolations.size() < unsigned(index+1))
+            unsigned index = getValueI(0);
+            if (interpolations.size() < index+1)
                 interpolations.resize(index+1);
             interpolations[index].pc = pc;
             interpolations[index].change.Update();

@@ -487,9 +487,9 @@ float EnemyInf::getValueFloat(int id)
 
 int EnemyDataInf::ExecAnim()
 {
-    int i = getValueI(0);
+    unsigned i = getValueI(0);
     int script = getValueI(1);
-    if (sprites.size() < unsigned(i + 1))
+    if (sprites.size() < i + 1)
         sprites.resize(i + 1);
     sprites[i].sprite.setErase();
     if (script >= 0)
@@ -518,8 +518,8 @@ int EnemyDataInf::ExecAnim()
 void EnemyDataInf::ExecAnimCommand()
 {
     auto cmd = owner->getOp();
-    int i = getValueI(0);
-    if (sprites.size() < unsigned(i + 1))
+    unsigned i = getValueI(0);
+    if (sprites.size() < i + 1)
         sprites.resize(i + 1);
     auto spr = sprites[i].sprite.getSprt();
     if (!spr)
@@ -654,7 +654,7 @@ std::pair<EtamaEmitterInf *, EtamaArgInf *> EnemyDataInf::getEtamaEdit(
 {
     DebugAllocator<EtamaArgInf> allocator;
     if (unsigned(std::distance(emitters.begin(), emitters.end())) <
-        unsigned(index + 1))
+        index + 1)
         emitters.resize(index + 1);
     auto it = emitters.begin();
     std::advance(it, index);
@@ -676,7 +676,7 @@ std::pair<EtamaEmitterInf *, EtamaArgInf *> EnemyDataInf::getEtamaRead(
 {
     DebugAllocator<EtamaArgInf> allocator;
     if (unsigned(std::distance(emitters.begin(), emitters.end())) <
-        unsigned(index + 1))
+        index + 1)
         emitters.resize(index + 1);
     auto it = emitters.begin();
     std::advance(it, index);
@@ -855,9 +855,9 @@ int EnemyDataInf::Exec()
                                           nullptr);
         break;
     case 306: {
-        int i = getValueI(0);
+        unsigned i = getValueI(0);
         int script = getValueI(1);
-        if (sprites.size() < unsigned(i + 1))
+        if (sprites.size() < i + 1)
             sprites.resize(i + 1);
         sprites[i].sprite.setErase();
         sprites[i].sprite = slot->getEnemy()
@@ -893,8 +893,8 @@ int EnemyDataInf::Exec()
         flags.directional = 0;
         break;
     case 313: {
-        int i = getValueI(0);
-        if (sprites.size() < unsigned(i + 1))
+        unsigned i = getValueI(0);
+        if (sprites.size() < i + 1)
             sprites.resize(i + 1);
         sprites[i].sprite.setErase();
         sprites[i].sprite =
@@ -912,9 +912,9 @@ int EnemyDataInf::Exec()
         break;
     }
     case 316: {
-        int i = getValueI(0);
+        unsigned i = getValueI(0);
         int shift = getValueI(1);
-        if (sprites.size() < unsigned(i + 1))
+        if (sprites.size() < i + 1)
             sprites.resize(i + 1);
         sprites[i].sprite.setErase();
         if (shift >= 0)
@@ -939,7 +939,7 @@ int EnemyDataInf::Exec()
         break;
     }
     case 317: {
-        int index = getValueI(0);
+        unsigned index = getValueI(0);
         sprites[index].sprite.sendInterrupt(short(getValueI(1)));
         break;
     }
@@ -957,8 +957,8 @@ int EnemyDataInf::Exec()
         break;
     case 400:
     case 402: {
-        int index = cmd->code == 400 ? motionIndex : 1;
-        if (unsigned(index) >= motions.size())
+        unsigned index = cmd->code == 400 ? motionIndex : 1;
+        if (index >= motions.size())
             motions.resize(index + 1);
         auto &move = motions[index].move;
         float x = getValueF(0);
@@ -973,8 +973,8 @@ int EnemyDataInf::Exec()
     }
     case 416:
     case 417: {
-        int index = cmd->code == 416 ? motionIndex : 1;
-        if (unsigned(index) >= motions.size())
+        unsigned index = cmd->code == 416 ? motionIndex : 1;
+        if (index >= motions.size())
             motions.resize(index + 1);
         auto &move = motions[index].move;
         move.getPosition().x += getValueF(0);
@@ -987,8 +987,8 @@ int EnemyDataInf::Exec()
     case 403:
     case 436:
     case 437: {
-        int index = cmd->code != 401 && cmd->code != 436 ? 1 : motionIndex;
-        if (unsigned(index) >= motions.size())
+        unsigned index = cmd->code != 401 && cmd->code != 436 ? 1 : motionIndex;
+        if (index >= motions.size())
             motions.resize(index + 1);
         auto &move = motions[index].move;
         auto &change = motions[index].motion;
@@ -1023,8 +1023,8 @@ int EnemyDataInf::Exec()
     case 435:
     case 438:
     case 439: {
-        int index = cmd->code != 434 && cmd->code != 438 ? 1 : motionIndex;
-        if (unsigned(index) >= motions.size())
+        unsigned index = cmd->code != 434 && cmd->code != 438 ? 1 : motionIndex;
+        if (index >= motions.size())
             motions.resize(index + 1);
         auto &move = motions[index].move;
         auto &change = motions[index].motion;
@@ -1058,8 +1058,8 @@ int EnemyDataInf::Exec()
     }
     case 425:
     case 426: {
-        int index = cmd->code == 425 ? motionIndex : 1;
-        if (unsigned(index) >= motions.size())
+        unsigned index = cmd->code == 425 ? motionIndex : 1;
+        if (index >= motions.size())
             motions.resize(index + 1);
         auto &move = motions[index].move;
         auto &change = motions[index].motion;
@@ -1088,8 +1088,8 @@ int EnemyDataInf::Exec()
     case 406:
     case 428:
     case 430: {
-        int index = cmd->code != 404 && cmd->code != 428 ? 1 : motionIndex;
-        if (unsigned(index) >= motions.size())
+        unsigned index = cmd->code != 404 && cmd->code != 428 ? 1 : motionIndex;
+        if (index >= motions.size())
             motions.resize(index + 1);
         auto &move = motions[index].move;
         float angle = getValueF(0);
@@ -1110,8 +1110,8 @@ int EnemyDataInf::Exec()
     case 407:
     case 429:
     case 431: {
-        int index = cmd->code != 405 && cmd->code != 429 ? 1 : motionIndex;
-        if (unsigned(index) >= motions.size())
+        unsigned index = cmd->code != 405 && cmd->code != 429 ? 1 : motionIndex;
+        if (index >= motions.size())
             motions.resize(index + 1);
         auto &move = motions[index].move;
         auto &angle = motions[index].angle;
@@ -1161,8 +1161,8 @@ int EnemyDataInf::Exec()
     }
     case 440:
     case 442: {
-        int index = cmd->code == 440 ? motionIndex : 1;
-        if (unsigned(index) >= motions.size())
+        unsigned index = cmd->code == 440 ? motionIndex : 1;
+        if (index >= motions.size())
             motions.resize(index + 1);
         auto &move = motions[index].move;
         float angle = getValueF(0);
@@ -1174,8 +1174,8 @@ int EnemyDataInf::Exec()
     }
     case 441:
     case 443: {
-        int index = cmd->code == 441 ? motionIndex : 1;
-        if (unsigned(index) >= motions.size())
+        unsigned index = cmd->code == 441 ? motionIndex : 1;
+        if (index >= motions.size())
             motions.resize(index + 1);
         auto &move = motions[index].move;
         auto &change = motions[index].angle;
@@ -1207,8 +1207,8 @@ int EnemyDataInf::Exec()
     }
     case 444:
     case 446: {
-        int index = cmd->code == 444 ? motionIndex : 1;
-        if (unsigned(index) >= motions.size())
+        unsigned index = cmd->code == 444 ? motionIndex : 1;
+        if (index >= motions.size())
             motions.resize(index + 1);
         auto &move = motions[index].move;
         float speed = getValueF(0);
@@ -1219,8 +1219,8 @@ int EnemyDataInf::Exec()
     }
     case 445:
     case 447: {
-        int index = cmd->code == 445 ? motionIndex : 1;
-        if (unsigned(index) >= motions.size())
+        unsigned index = cmd->code == 445 ? motionIndex : 1;
+        if (index >= motions.size())
             motions.resize(index + 1);
         auto &move = motions[index].move;
         auto &change = motions[index].speed;
@@ -1242,8 +1242,8 @@ int EnemyDataInf::Exec()
     }
     case 408:
     case 410: {
-        int index = cmd->code == 408 ? motionIndex : 1;
-        if (unsigned(index) >= motions.size())
+        unsigned index = cmd->code == 408 ? motionIndex : 1;
+        if (index >= motions.size())
             motions.resize(index + 1);
         auto &move = motions[index].move;
         float angle = getValueF(0);
@@ -1267,8 +1267,8 @@ int EnemyDataInf::Exec()
     }
     case 409:
     case 411: {
-        int index = cmd->code == 409 ? motionIndex : 1;
-        if (unsigned(index) >= motions.size())
+        unsigned index = cmd->code == 409 ? motionIndex : 1;
+        if (index >= motions.size())
             motions.resize(index + 1);
         auto &move = motions[index].move;
         auto &speed = motions[index].speed;
@@ -1310,8 +1310,8 @@ int EnemyDataInf::Exec()
     }
     case 418:
     case 419: {
-        int index = cmd->code == 418 ? 0 : 1;
-        if (unsigned(index) >= motions.size())
+        unsigned index = cmd->code == 418 ? 0 : 1;
+        if (index >= motions.size())
             motions.resize(index + 1);
         auto &move = motions[index].move;
         float x = getValueF(0);
@@ -1326,8 +1326,8 @@ int EnemyDataInf::Exec()
     }
     case 420:
     case 422: {
-        int index = cmd->code == 420 ? motionIndex : 1;
-        if (unsigned(index) >= motions.size())
+        unsigned index = cmd->code == 420 ? motionIndex : 1;
+        if (index >= motions.size())
             motions.resize(index + 1);
         auto &move = motions[index].move;
         float angle = getValueF(0);
@@ -1358,8 +1358,8 @@ int EnemyDataInf::Exec()
     }
     case 421:
     case 423: {
-        int index = cmd->code == 421 ? motionIndex : 1;
-        if (unsigned(index) >= motions.size())
+        unsigned index = cmd->code == 421 ? motionIndex : 1;
+        if (index >= motions.size())
             motions.resize(index + 1);
         auto &move = motions[index].move;
         auto &speed = motions[index].speed;
@@ -1417,8 +1417,8 @@ int EnemyDataInf::Exec()
     }
     case 412:
     case 413: {
-        int index = cmd->code == 412 ? motionIndex : 1;
-        if (unsigned(index) >= motions.size())
+        unsigned index = cmd->code == 412 ? motionIndex : 1;
+        if (index >= motions.size())
             motions.resize(index + 1);
         auto &move = motions[index].move;
         auto &angle = motions[index].angle;
@@ -1833,10 +1833,10 @@ int EnemyDataInf::Exec()
         unsigned dest = getValueI(0);
         unsigned src = getValueI(1);
         if (unsigned(std::distance(emitters.begin(), emitters.end())) <
-            unsigned(dest + 1))
+            dest + 1)
             emitters.resize(dest + 1);
         if (unsigned(std::distance(emitters.begin(), emitters.end())) <
-            unsigned(src + 1))
+            src + 1)
             emitters.resize(src + 1);
         auto it = emitters.begin();
         std::advance(it, dest);
@@ -1946,9 +1946,9 @@ int EnemyDataInf::Exec()
         int emitterIndex = getValueI(0);
         auto [emitter, arg] = getEtamaEdit(emitterIndex);
         int i = cmd->code == 611 || cmd->code == 612 ? 1 : 2;
-        int index = cmd->code == 611 || cmd->code == 612 ? emitter->nextStep
-                                                         : getValueI(1);
-        if (arg->steps.size() < unsigned(index + 1))
+        unsigned index = cmd->code == 611 || cmd->code == 612
+                             ? emitter->nextStep : getValueI(1);
+        if (arg->steps.size() < index + 1)
             arg->steps.resize(index + 1);
         arg->steps[index].flags = getValueI(i++);
         arg->steps[index].type = EtamaCommand(getValueI(i++));
@@ -1982,9 +1982,9 @@ int EnemyDataInf::Exec()
     }
     case 632: {
         int index = getValueI(0);
-        int step = getValueI(1);
+        unsigned step = getValueI(1);
         auto [emitter, arg] = getEtamaEdit(index);
-        if (arg->steps.size() < unsigned(step + 1))
+        if (arg->steps.size() < step + 1)
             arg->steps.resize(step + 1);
         arg->steps[step].script = (char *)&cmd->i[3];
         break;
@@ -2423,7 +2423,7 @@ int EnemyDataInf::Exec()
         break;
     }
     case 802: {
-        int index = getValueI(0);
+        unsigned index = getValueI(0);
         for (int i = 0; i < 3; ++i)
         {
             auto boss = slot->getEnemy()->getBoss(i);

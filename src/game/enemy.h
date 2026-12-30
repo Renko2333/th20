@@ -169,7 +169,8 @@ public:
     int spriteGroup = 0, mainGroup = 0, mainScript = 0, directionScript = 0;
     int facing = 0, state30 = 0, layer = 0;
     float spriteAngle = 0, slowdown = 0, value40 = 0;
-    int motionIndex = 0, state48 = 0;
+    unsigned motionIndex = 0;
+    int state48 = 0;
     float value4c = 0;
     int difficulty = 0, state54 = 0, state58 = 0;
     Vector2 size, hitSize;
@@ -276,8 +277,8 @@ public:
     int hasMarker() { return !data.flags.bit5; }
     int isVisibleBar() { return !data.flags.bit0; }
     int Die();
-    void setInterrupt(int index, int life, int frames, const char *sub);
-    void setInterruptTime(int index, const char *sub);
+    void setInterrupt(unsigned index, int life, int frames, const char *sub);
+    void setInterruptTime(unsigned index, const char *sub);
     SprtGroupInf *getSprtGroup(int index);
     bool isUnderBomb() { return data.flags.bomb; }
     bool isGivingReward() { return data.flags.reward; }

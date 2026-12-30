@@ -1117,9 +1117,9 @@ void EnemyCtrlInf::Break(int tag)
     stage.timer++;
 }
 
-void EnemyInf::setInterrupt(int index, int life, int frames, const char *sub)
+void EnemyInf::setInterrupt(unsigned index, int life, int frames, const char *sub)
 {
-    if (data.interrupts.size() < unsigned(index+1))
+    if (data.interrupts.size() < index+1)
         data.interrupts.resize(index+1);
     data.interrupts[index].life = life;
     if (life >= 0) {
@@ -1134,9 +1134,9 @@ void EnemyInf::setInterrupt(int index, int life, int frames, const char *sub)
     }
 }
 
-void EnemyInf::setInterruptTime(int index, const char *sub)
+void EnemyInf::setInterruptTime(unsigned index, const char *sub)
 {
-    if (data.interrupts.size() < unsigned(index+1))
+    if (data.interrupts.size() < index+1)
         data.interrupts.resize(index+1);
     if (sub)
         strcpy_s(data.interrupts.at(index).timeSub,64,sub);
