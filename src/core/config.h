@@ -100,7 +100,7 @@ struct ConfigInf {
     unsigned char option80 = 0;
     unsigned char latency = INPUT_AUTO;
     unsigned char sizeIndex = 0;
-    struct { unsigned char value; } option83 = {};
+    unsigned char option83[1] = {};
     ConfigFlag flags;
     int windowX = (-2147483647 - 1);
     int windowY = (-2147483647 - 1);
