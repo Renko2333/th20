@@ -193,7 +193,7 @@ EndingMsgInf::EndingMsgInf(MsgCommand *source, int id)
             s = g_Ascii->getScreenGroup()->sprtNew("text",76+i);
             s.getSprt()->state578 = 16;
             s.getSprt()->state579 = 16;
-            s.getSprt()->flags.stateBit10 = 0;
+            s.getSprt()->flags.noTextOutline = 0;
             ++i;
         }
     }
@@ -203,7 +203,7 @@ EndingMsgInf::EndingMsgInf(MsgCommand *source, int id)
             s = g_Ascii->getScreenGroup()->sprtNew("text",81+i);
             s.getSprt()->state578 = 16;
             s.getSprt()->state579 = 16;
-            s.getSprt()->flags.stateBit10 = 0;
+            s.getSprt()->flags.noTextOutline = 0;
             ++i;
         }
     }

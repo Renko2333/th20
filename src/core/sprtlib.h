@@ -275,8 +275,7 @@ struct SprtFlag
     unsigned char drawMode;
     unsigned char blendMode;
     unsigned char visible : 1;
-    unsigned char state2 : 7;
-    unsigned char state3;
+
     unsigned active : 1;
     unsigned rotationDirty : 1;
     unsigned scaleDirty : 1;
@@ -287,7 +286,7 @@ struct SprtFlag
     unsigned stateBit7 : 1;
     unsigned ignoreSpeed : 1;
     unsigned linked : 1;
-    unsigned stateBit10 : 1;
+    unsigned noTextOutline : 1;
     unsigned screenUV : 1;
     unsigned independent : 1;
     unsigned stateBit13 : 5;
@@ -300,31 +299,32 @@ struct SprtFlag
     unsigned inherited : 1;
     unsigned scriptPaused : 1;
     unsigned fixedTransform : 1;
-    unsigned state7 : 5;
+
     unsigned char mode : 2;
     unsigned char filter : 2;
     unsigned char textureMode : 2;
     unsigned char anchor : 2;
+
     unsigned char waiting : 1;
     unsigned char followShake : 1;
     unsigned char gradient : 3;
     unsigned char addressV : 2;
-    unsigned char state9high : 1;
+
     unsigned char addressU : 2;
     unsigned char rotationOrder : 3;
     unsigned char state10 : 3;
+
     unsigned char origin : 2;
-    unsigned char state11 : 6;
+
     unsigned char scaleMode : 8;
-    unsigned char state13, state14, state15;
+
     int anchorX;
     int anchorY;
+
     unsigned char state24 : 1;
     unsigned char keep : 1;
-    unsigned char state24high : 6;
-    unsigned char state25, state26, state27;
+
     unsigned disabled : 1;
-    unsigned state28 : 31;
 };
 
 union SprtTint {

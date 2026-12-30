@@ -313,10 +313,10 @@ MsgInf::MsgInf(MsgCommand *source)
     id60.getSprt()->state579 = 21;
     id64.getSprt()->state578 = 21;
     id64.getSprt()->state579 = 21;
-    id58.getSprt()->flags.stateBit10 = 0;
-    id5c.getSprt()->flags.stateBit10 = 0;
-    id60.getSprt()->flags.stateBit10 = 0;
-    id64.getSprt()->flags.stateBit10 = 0;
+    id58.getSprt()->flags.noTextOutline = 0;
+    id5c.getSprt()->flags.noTextOutline = 0;
+    id60.getSprt()->flags.noTextOutline = 0;
+    id64.getSprt()->flags.noTextOutline = 0;
     SprtCalcFunc follow = [](SprtInf *sprite) {
         g_Front->getLastMessage()->setLinePosition(sprite);
         return 0;
