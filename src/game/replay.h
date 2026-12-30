@@ -44,8 +44,8 @@ struct ReplayDataHeaderInf {
     ConfigInf config;
     float slow = 0;
     int stageCount = 0, character = 0;
-    int stones[int(StoneSlot::COUNT)] = {0,8,8,8};
-    bool enabled[int(StoneSlot::COUNT)] = {false,false,false,false};
+    int stones[STONE_SLOT_COUNT] = {0,8,8,8};
+    bool enabled[STONE_SLOT_COUNT] = {false,false,false,false};
     int difficulty = 1, lastStage = 0, continues = 0, card = 0;
 };
 

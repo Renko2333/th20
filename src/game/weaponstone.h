@@ -105,7 +105,7 @@ StoneBaseInf *startStoneYellowMarisa2();
 StoneBaseInf *startStoneYellowMarisa();
 
 using StoneFactory = StoneBaseInf *(*)();
-extern StoneFactory g_StoneTable[int(CharacterType::COUNT)][int(StoneType::COUNT)];
+extern StoneFactory g_StoneTable[CHARACTER_COUNT][STONE_TYPE_COUNT];
 
 class WeaponStoneInf : public TaskInf {
 public:

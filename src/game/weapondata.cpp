@@ -1,7 +1,7 @@
 #include "core/stdafx.h"
 #include "weaponstone.h"
 
-StoneFactory g_StoneTable[int(CharacterType::COUNT)][int(StoneType::COUNT)] =
+StoneFactory g_StoneTable[CHARACTER_COUNT][STONE_TYPE_COUNT] =
 {
     {startStoneRedReimu, startStoneRedReimu2,
      startStoneBlueReimu, startStoneBlueReimu2,

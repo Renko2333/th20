@@ -141,7 +141,7 @@ void WeaponStoneInf::setNarrow(int character, int type)
 {
     DELETE_OBJECT(focused);
     getCharaData(0)->setNarrowEnabled(false);
-    if (type == int(StoneType::STONE_COMMON))
+    if (type == STONE_COMMON)
     {
         type = getCharaData(0)->getWeapon(0);
         getCharaData(0)->setNarrowEnabled(true);
@@ -156,7 +156,7 @@ void WeaponStoneInf::setSpecial(int character, int type)
 {
     DELETE_OBJECT(attack);
     getCharaData(0)->setSpecialEnabled(false);
-    if (type == int(StoneType::STONE_COMMON))
+    if (type == STONE_COMMON)
     {
         type = getCharaData(0)->getWeapon(0);
         getCharaData(0)->setSpecialEnabled(true);
@@ -171,7 +171,7 @@ void WeaponStoneInf::setWide(int character, int type)
 {
     DELETE_OBJECT(normal);
     getCharaData(0)->setWideEnabled(false);
-    if (type == int(StoneType::STONE_COMMON))
+    if (type == STONE_COMMON)
     {
         type = getCharaData(0)->getWeapon(0);
         getCharaData(0)->setWideEnabled(true);

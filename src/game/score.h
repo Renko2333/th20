@@ -20,7 +20,7 @@ struct HighScoreEntry {
     std::uint64_t score = 0;
     signed char stage = 0, continues = 0;
     char name[10] = {};
-    BYTE stones[int(StoneSlot::COUNT)];
+    BYTE stones[STONE_SLOT_COUNT];
     std::time_t date = 0;
     float slow = 0;
 };
@@ -69,10 +69,10 @@ struct ScoreSystemInf : public ScoreChunkInf {
     std::uint64_t playTime = 0;
     std::array<BYTE,128> trophies = {};
     std::array<BYTE,64> notices = {};
-    int stones[int(CharacterType::COUNT)][int(StoneSlot::COUNT)] = {{0,8,8,8},{1,8,8,8}};
-    int extraStones[int(CharacterType::COUNT)][int(StoneSlot::COUNT)] = {{0,8,8,8},{1,8,8,8}};
-    std::array<unsigned, int(StoneType::COUNT)> acquired = {0,0,0,0,0,0,0,0,9};
-    std::array<unsigned, int(StoneType::COUNT)> used = {};
+    int stones[CHARACTER_COUNT][STONE_SLOT_COUNT] = {{0,8,8,8},{1,8,8,8}};
+    int extraStones[CHARACTER_COUNT][STONE_SLOT_COUNT] = {{0,8,8,8},{1,8,8,8}};
+    std::array<unsigned, STONE_TYPE_COUNT> acquired = {0,0,0,0,0,0,0,0,9};
+    std::array<unsigned, STONE_TYPE_COUNT> used = {};
     BYTE change[32] = {};
     BYTE revision = 0;
     BYTE checksum = 0;
@@ -131,7 +131,7 @@ struct ScoreDataInf {
     unsigned fileSize = 0;
     ScoreFileHeaderInf *file = nullptr;
     ScoreChunkInf *data = nullptr;
-    CharaScoreInf scores[int(CharacterType::COUNT)][int(StoneType::COUNT)];
+    CharaScoreInf scores[CHARACTER_COUNT][STONE_TYPE_COUNT];
     CharaScoreInf current;
     ScoreSystemInf system;
 };
@@ -176,8 +176,8 @@ public:
         setUpdated();
     }
     CharaScoreInf *getCharaTable(int player, int index) {
-        if (player < 0 || player >= int(CharacterType::COUNT) ||
-            index < 0 || index >= int(StoneType::COUNT))
+        if (player < 0 || player >= CHARACTER_COUNT ||
+            index < 0 || index >= STONE_TYPE_COUNT)
             return nullptr;
         return &data.scores[player][index];
     }
@@ -269,9 +269,9 @@ public:
     }
     void setStone(int slot, int player, int stone) {
         std::lock_guard lock(g_Mutex.getMutex(LOCK_SCORE));
-        if (slot < 0 || slot >= int(StoneSlot::COUNT) ||
-            player < 0 || player >= int(CharacterType::COUNT) ||
-            stone < 0 || stone >= int(StoneType::COUNT))
+        if (slot < 0 || slot >= STONE_SLOT_COUNT ||
+            player < 0 || player >= CHARACTER_COUNT ||
+            stone < 0 || stone >= STONE_TYPE_COUNT)
             return;
         if (g_GameData.getDifficulty() == 4)
             getScoreSystem()->extraStones[player][slot] = stone;

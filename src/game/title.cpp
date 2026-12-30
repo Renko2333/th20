@@ -342,8 +342,8 @@ int TitleInf::Calc()
 
             if (g_TitleMode == 3)
             {
-                select.SetCount(10);
-                select = 0;
+                select.SetCount(TITLE_COUNT);
+                select = TITLE_START;
                 select.push();
                 setState(15);
                 g_TitleMode = 1;
@@ -382,7 +382,7 @@ int TitleInf::Calc()
             {
                 if (g_GameData.getDifficulty() == 4)
                 {
-                    select = 1;
+                    select = TITLE_EXTRA;
                 }
 
                 setState(1);
@@ -391,8 +391,8 @@ int TitleInf::Calc()
             else if (g_TitleMode == 2)
             {
                 g_GameData.setMode(0);
-                select.SetCount(10);
-                select = 4;
+                select.SetCount(TITLE_COUNT);
+                select = TITLE_REPLAY;
                 select.push();
                 setState(12);
                 g_TitleMode = 1;
@@ -402,8 +402,8 @@ int TitleInf::Calc()
             else if (g_TitleMode == 6)
             {
                 g_GameData.setMode(0);
-                select.SetCount(10);
-                select = 5;
+                select.SetCount(TITLE_COUNT);
+                select = TITLE_PLAYER_DATA;
                 select.push();
                 select.SetCount(10);
                 select = 2;
@@ -722,7 +722,7 @@ int TitleInf::SelectHelp()
 
 int TitleInf::SelectTitleDraw()
 {
-    static const char *const mainMenuNames[] = {
+    static const char *const mainMenuNames[TITLE_COUNT] = {
         "Game Start",
         "Extra Start",
         "Practice",
@@ -746,7 +746,7 @@ int TitleInf::SelectTitleDraw()
             g_Ascii->setAnchor(0, 1);
             g_Ascii->setShadow(0);
 
-            for (int i = 0; i < 10; ++i)
+            for (int i = 0; i < TITLE_COUNT; ++i)
             {
                 saved = pos;
                 ApplyMenuColor(pos, i, select, timer3.Get(), timer2.Get());
@@ -850,22 +850,22 @@ int TitleInf::SelectTitle()
         {
             logo.sendInterrupt1();
             logo = 0;
-            select.SetCount(10);
+            select.SetCount(TITLE_COUNT);
             select.setLoop(1);
 
             if (!g_Score->isExtra())
             {
-                select.addDisabled(1u);
+                select.addDisabled(TITLE_EXTRA);
             }
 
             if (g_GameData.isSpellPractice())
             {
-                select = 3;
+                select = TITLE_SPELL_PRACTICE;
                 g_GameData.setMode(0);
             }
             else if (g_GameData.isPractice())
             {
-                select = 2;
+                select = TITLE_PRACTICE;
                 g_GameData.setMode(0);
             }
 
@@ -958,14 +958,14 @@ int TitleInf::SelectTitle()
 
             if (PAD_PRESS(0, 0x106))
             {
-                if (select.Get() == 9)
+                if (select.Get() == TITLE_QUIT)
                 {
                     goto quit;
                 }
                 else
                 {
                     g_Sound.Play(9, 0);
-                    select = 9;
+                    select = TITLE_QUIT;
                 }
             }
 
@@ -975,10 +975,10 @@ int TitleInf::SelectTitle()
 
                 switch (select.Get())
                 {
-                    case 0:
-                    case 1:
-                    case 2:
-                    case 3:
+                    case TITLE_START:
+                    case TITLE_EXTRA:
+                    case TITLE_PRACTICE:
+                    case TITLE_SPELL_PRACTICE:
                     {
                         g_Sound.Play(7, 0);
                         sendInterrupt1(31);
@@ -987,7 +987,7 @@ int TitleInf::SelectTitle()
                         break;
                     }
 
-                    case 4:
+                    case TITLE_REPLAY:
                     {
                         g_Sound.Play(7, 0);
                         sendInterrupt1(31);
@@ -996,7 +996,7 @@ int TitleInf::SelectTitle()
                         break;
                     }
 
-                    case 5:
+                    case TITLE_PLAYER_DATA:
                     {
                         g_Sound.Play(7, 0);
                         sendInterrupt1(31);
@@ -1005,7 +1005,7 @@ int TitleInf::SelectTitle()
                         break;
                     }
 
-                    case 6:
+                    case TITLE_MUSIC:
                     {
                         g_Sound.Play(7, 0);
                         sendInterrupt1(31);
@@ -1014,7 +1014,7 @@ int TitleInf::SelectTitle()
                         break;
                     }
 
-                    case 8:
+                    case TITLE_MANUAL:
                     {
                         g_Sound.Play(7, 0);
                         sendInterrupt1(31);
@@ -1023,7 +1023,7 @@ int TitleInf::SelectTitle()
                         break;
                     }
 
-                    case 7:
+                    case TITLE_OPTION:
                     {
                         g_Sound.Play(7, 0);
                         sendInterrupt1(31);
@@ -1032,7 +1032,7 @@ int TitleInf::SelectTitle()
                         break;
                     }
 
-                    case 9:
+                    case TITLE_QUIT:
                     {
                     quit:
                         g_Sound.Play(9, 0);
@@ -1050,7 +1050,7 @@ int TitleInf::SelectTitle()
             {
                 switch (select.Get())
                 {
-                    case 0:
+                    case TITLE_START:
                     {
                         g_GameData.setMode(0);
                         sendInterrupt3(0);
@@ -1061,7 +1061,7 @@ int TitleInf::SelectTitle()
                         break;
                     }
 
-                    case 1:
+                    case TITLE_EXTRA:
                     {
                         g_GameData.setMode(0);
                         sendInterrupt3(0);
@@ -1072,7 +1072,7 @@ int TitleInf::SelectTitle()
                         break;
                     }
 
-                    case 2:
+                    case TITLE_PRACTICE:
                     {
                         g_GameData.setMode(1);
                         sendInterrupt3(0);
@@ -1083,7 +1083,7 @@ int TitleInf::SelectTitle()
                         break;
                     }
 
-                    case 3:
+                    case TITLE_SPELL_PRACTICE:
                     {
                         g_GameData.setMode(2);
                         sendInterrupt3(0);
@@ -1094,7 +1094,7 @@ int TitleInf::SelectTitle()
                         break;
                     }
 
-                    case 4:
+                    case TITLE_REPLAY:
                     {
                         sendInterrupt3(0);
                         setState(12);
@@ -1102,7 +1102,7 @@ int TitleInf::SelectTitle()
                         break;
                     }
 
-                    case 5:
+                    case TITLE_PLAYER_DATA:
                     {
                         sendInterrupt3(0);
                         setState(10);
@@ -1111,7 +1111,7 @@ int TitleInf::SelectTitle()
                         break;
                     }
 
-                    case 6:
+                    case TITLE_MUSIC:
                     {
                         sendInterrupt3(0);
                         setState(14);
@@ -1119,7 +1119,7 @@ int TitleInf::SelectTitle()
                         break;
                     }
 
-                    case 7:
+                    case TITLE_OPTION:
                     {
                         sendInterrupt3(0);
                         setState(3);
@@ -1127,7 +1127,7 @@ int TitleInf::SelectTitle()
                         break;
                     }
 
-                    case 8:
+                    case TITLE_MANUAL:
                     {
                         sendInterrupt3(0);
                         setState(17);
@@ -1135,7 +1135,7 @@ int TitleInf::SelectTitle()
                         break;
                     }
 
-                    case 9:
+                    case TITLE_QUIT:
                     {
                         setState(2);
                     }
@@ -1674,7 +1674,7 @@ int TitleInf::SelectPlayer()
     {
         case 0:
         {
-            select.SetCount(2);
+            select.SetCount(CHARACTER_COUNT);
 
             if (g_GameData.getDifficulty() == 4)
             {
@@ -1690,7 +1690,7 @@ int TitleInf::SelectPlayer()
                     }
                 }
 
-                for (unsigned i : CharacterType{})
+                for (auto i : CharacterType{})
                 {
                     if (!g_Score->isExtraOpen(i))
                     {

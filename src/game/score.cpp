@@ -73,7 +73,7 @@ void ScoreSystemInf::Init()
         change[i] = BYTE(g_EffectRandom.Rand() & 255);
     for (int i = 0; i < 32; ++i)
         history[i] = BYTE(g_EffectRandom.Rand() & 255);
-    acquired.at(int(StoneType::STONE_COMMON)) = 9;
+    acquired.at(STONE_COMMON) = 9;
     setUpdated();
 }
 

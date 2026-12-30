@@ -750,7 +750,7 @@ int StoneMenuInf::Draw()
                     count = 9;
                 if (selected == i)
                     g_Ascii->setColor(0xffffffa0);
-                else if (count != 0 || slot == 1 || i == int(StoneType::STONE_COMMON))
+                else if (count != 0 || slot == 1 || i == STONE_COMMON)
                     g_Ascii->setColor(0xffffffff);
                 else
                     g_Ascii->setColor(0xff606060);
@@ -763,7 +763,7 @@ int StoneMenuInf::Draw()
                 pos.x += 224;
                 if (slot == 1)
                     g_Ascii->JPrintf(pos,"ー");
-                else if (i == int(StoneType::STONE_COMMON))
+                else if (i == STONE_COMMON)
                     g_Ascii->JPrintf(pos,"∞");
                 else
                     g_Ascii->JPrintf(pos,stoneDigits[count]);

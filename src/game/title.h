@@ -17,6 +17,11 @@ struct TitleColor {
 };
 
 class TitleInf : public TaskInf {
+    enum TitleItem {
+        TITLE_START, TITLE_EXTRA, TITLE_PRACTICE, TITLE_SPELL_PRACTICE, TITLE_REPLAY,
+        TITLE_PLAYER_DATA, TITLE_MUSIC, TITLE_OPTION, TITLE_MANUAL, TITLE_QUIT, TITLE_COUNT
+    };
+
     struct Selection {
         int character, stone;
         BYTE keys[256];

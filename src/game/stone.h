@@ -1,28 +1,33 @@
 #pragma once
-#include <type_traits>
 
-enum class StoneSlot {
-    STONE_MAIN, STONE_NORMAL, STONE_FOCUSED, STONE_ATTACK, COUNT
+enum StoneSlot {
+    STONE_MAIN, STONE_NORMAL, STONE_FOCUSED, STONE_ATTACK, STONE_SLOT_COUNT
 };
 
-enum class StoneType {
+enum StoneType {
     STONE_RED, STONE_RED2, STONE_BLUE, STONE_BLUE2, STONE_YELLOW, STONE_YELLOW2,
-    STONE_GREEN, STONE_GREEN2, STONE_COMMON, COUNT
+    STONE_GREEN, STONE_GREEN2, STONE_COMMON, STONE_TYPE_COUNT
 };
 
-enum class CharacterType { REIMU, MARISA, COUNT };
+enum CharacterType { REIMU, MARISA, CHARACTER_COUNT };
 
+template<class T> constexpr int enumCount = 0;
+template<> constexpr int enumCount<StoneSlot> = STONE_SLOT_COUNT;
+template<> constexpr int enumCount<StoneType> = STONE_TYPE_COUNT;
+template<> constexpr int enumCount<CharacterType> = CHARACTER_COUNT;
+
+template<class T>
 class StoneIterator {
     int index;
 public:
     StoneIterator(int i) : index(i) {}
-    int operator*() const { return index; }
+    T operator*() const { return T(index); }
     StoneIterator &operator++() { ++index; return *this; }
     bool operator!=(const StoneIterator &other) const { return index != other.index; }
 };
 
-template<class T> requires std::is_enum_v<T>
-inline StoneIterator begin(T) { return StoneIterator(0); }
+template<class T> requires (enumCount<T> > 0)
+inline StoneIterator<T> begin(T) { return StoneIterator<T>(0); }
 
-template<class T> requires std::is_enum_v<T>
-inline StoneIterator end(T) { return StoneIterator(int(T::COUNT)); }
+template<class T> requires (enumCount<T> > 0)
+inline StoneIterator<T> end(T) { return StoneIterator<T>(enumCount<T>); }
