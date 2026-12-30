@@ -1026,9 +1026,9 @@ int BackGroundSceneInf::runScript()
                     if (stateC0[i] > 0)
                     {
                         if (meshMode == 1)
-                            meshes[i] = NEW_WITH(RenderMeshInf, 17, 7, 0, i);
+                            meshes[i] = NEW_OBJECT(RenderMeshInf, 17, 7, 0, i);
                         else
-                            meshes[i] = NEW_WITH(RenderMeshInf, 17, 17, 0, i);
+                            meshes[i] = NEW_OBJECT(RenderMeshInf, 17, 17, 0, i);
                     }
                 }
                 break;

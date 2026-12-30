@@ -34,7 +34,7 @@ int EffectScreenSwitchInf::Init(EffectParam *, int)
 
 int NewScreenSwitch(SprtInf *sprite, void *arg, int player)
 {
-    auto effect = NEW_WITH(EffectScreenSwitchInf, sprite);
+    auto effect = NEW_OBJECT(EffectScreenSwitchInf, sprite);
     sprite->setPriority(LAYER_OVERLAY_MENU1);
     return effect->Init((EffectParam *)arg, player);
 }

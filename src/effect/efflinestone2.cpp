@@ -142,6 +142,6 @@ int EffectLineStone2Inf::Draw()
 
 int NewLineStone2(SprtInf *sprite, void *arg, int player)
 {
-    auto effect = NEW_WITH(EffectLineStone2Inf, sprite);
+    auto effect = NEW_OBJECT(EffectLineStone2Inf, sprite);
     return effect->Init((EffectParam *)arg, player);
 }

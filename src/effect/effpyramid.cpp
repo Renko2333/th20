@@ -376,6 +376,6 @@ int EffectPyramidInf::ReceiveEvent(int code)
 
 int NewPyramid(SprtInf *sprite, void *arg, int player)
 {
-    auto effect = NEW_WITH(EffectPyramidInf, sprite);
+    auto effect = NEW_OBJECT(EffectPyramidInf, sprite);
     return effect->Init((EffectParam *)arg, player);
 }

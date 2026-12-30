@@ -80,6 +80,6 @@ int EffectShortLineEffect3Inf::Draw()
 
 int NewShortLine3(SprtInf *sprite, void *arg, int player)
 {
-    auto effect = NEW_WITH(EffectShortLineEffect3Inf, sprite);
+    auto effect = NEW_OBJECT(EffectShortLineEffect3Inf, sprite);
     return effect->Init((EffectParam *)arg, player);
 }

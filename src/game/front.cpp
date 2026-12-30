@@ -1196,7 +1196,7 @@ void FrontInf::startMessage(int index)
             DELETE_OBJECT(message);
             message = nullptr;
         }
-        message = NEW_WITH(MsgInf, (MsgCommand *)(messageData->entries[index].offset + std::uintptr_t(messageData)));
+        message = NEW_OBJECT(MsgInf, (MsgCommand *)(messageData->entries[index].offset + std::uintptr_t(messageData)));
         message->state = index;
     }
 }

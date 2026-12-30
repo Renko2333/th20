@@ -37,7 +37,7 @@ int EffectChargePointInf::ReceiveEvent(int n)
 
 int NewChargePoint(SprtInf *sprite, void *arg, int player)
 {
-    auto effect = NEW_WITH(EffectChargePointInf, sprite);
+    auto effect = NEW_OBJECT(EffectChargePointInf, sprite);
     return effect->Init((EffectParam *)arg, player);
 }
 

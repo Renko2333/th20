@@ -128,6 +128,6 @@ int EffectFanSparkInf::Draw()
 
 int NewFanSpark(SprtInf *sprite, void *arg, int player)
 {
-    auto effect = NEW_WITH(EffectFanSparkInf, sprite);
+    auto effect = NEW_OBJECT(EffectFanSparkInf, sprite);
     return effect->Init((EffectParam *)arg, player);
 }

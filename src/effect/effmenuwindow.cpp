@@ -90,6 +90,6 @@ int EffectMenuWindowInf::ReceiveEvent(int code)
 
 int NewMenuWindow(SprtInf *sprite, void *arg, int player)
 {
-    auto effect = NEW_WITH(EffectMenuWindowInf, sprite);
+    auto effect = NEW_OBJECT(EffectMenuWindowInf, sprite);
     return effect->Init((EffectParam *)arg, player);
 }

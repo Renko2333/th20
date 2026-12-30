@@ -479,7 +479,7 @@ int WeaponStoneInf::Calc()
 void WeaponStoneInf::startEffect()
 {
     DELETE_OBJECT(mesh);
-    mesh = NEW_WITH(RenderMeshInf, 12, 12, 0, player);
+    mesh = NEW_OBJECT(RenderMeshInf, 12, 12, 0, player);
     timer2 = 0;
 
     mesh->setCalcFunc([](SprtInf *) {
@@ -649,7 +649,7 @@ void WeaponStoneInf::startEffectEnd()
                       ? getPlayer(0)->getPosition()
                       : *main->getPosition();
     DELETE_OBJECT(mesh);
-    mesh = NEW_WITH(RenderMeshInf, 12, 12, 0, player);
+    mesh = NEW_OBJECT(RenderMeshInf, 12, 12, 0, player);
     timer2 = 0;
 
     mesh->setCalcFunc([](SprtInf *) {

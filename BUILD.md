@@ -76,6 +76,8 @@ fc.exe /b .\original\th20.exe .\bin\Matched\th20.exe
 
 ## 工程约定
 
-- 源文件采用 UTF-8，执行字符集为代码页 932。项目映射发布目录以复现 `__FILE__` 和 PDB 路径。分配记录还包含实际行号，修改换行位置会影响产物。
+- 源文件采用 UTF-8，执行字符集为代码页 932。CL 用 `/pathmap` 映射 `__FILE__`，LINK 用 `/PDBALTPATH` 写入发布时的 PDB 路径。在固定的 CL 版本中，关掉 `/experimental:deterministic` 会产生 D9007 警告，路径映射也会被忽略。
+- 分配记录包含实际行号和类型名，移动调用会影响产物。`NEW_OBJECT` 共用一个按值接收构造参数的模板。省略构造参数时，工程使用的 [MSVC 传统预处理器](https://learn.microsoft.com/en-us/cpp/preprocessor/variadic-macros?view=msvc-170)会去掉 `__VA_ARGS__` 前的逗号。
+- LINK 会提示 `/LTCG` 没有需要生成的代码。工程关闭了编译器的全程序优化，但保留链接器的 `/LTCG:incremental`。在这版工具链上，移除该选项会丢失原版调试目录中的类型 14 记录。
 - 目标为 32 位 x86。`FrontInf::startMessage` 开头用 MSVC 内联汇编直接表达 `FINIT`，保留原版的浮点初始化行为。原作者是否使用相同的源码写法仍未确定。
 - 本仓库只构建主程序。外部游戏资源、存档和回放均不参与构建或逐字节验收。

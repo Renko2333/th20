@@ -2392,7 +2392,7 @@ int EnemyDataInf::Exec()
         render->angle = 0;
         render->angle2 = 0;
         if (render->size > 0)
-            render->mesh = NEW_WITH(RenderMeshInf, 17, 17, 0, player);
+            render->mesh = NEW_OBJECT(RenderMeshInf, 17, 17, 0, player);
         break;
     case 622:
         g_BackGround->scriptJump(getValueI(0));

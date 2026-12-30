@@ -5299,7 +5299,7 @@ void TitleInf::SetMesh()
     std::lock_guard lock(g_Mutex.getMutex(LOCK_SPRITE));
     DELETE_OBJECT(mesh);
     mesh = nullptr;
-    mesh = NEW_WITH(RenderMeshInf, 64, 48, 1, 0);
+    mesh = NEW_OBJECT(RenderMeshInf, 64, 48, 1, 0);
     mesh->FitScreen(0, 0, float(g_Main.width), float(g_Main.height));
     angle = 0;
     mesh->setCalcFunc([](SprtInf *) {

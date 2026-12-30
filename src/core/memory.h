@@ -21,11 +21,6 @@ public:
     void *debug_alloc(size_t size, const char *);
     void debug_free(void *p);
 
-    template<class T>
-    T *debug_new_object(const char *) {
-        return new T();
-    }
-
     template<class T, class... Args>
     T *debug_new_object(const char *, Args... args) {
         return new T(std::forward<Args>(args)...);
@@ -77,8 +72,7 @@ struct DebugAllocator {
 
 #define STRINGIZE_DETAIL(x) #x
 #define STRINGIZE(x) STRINGIZE_DETAIL(x)
-#define NEW_OBJECT(T) g_Memory->debug_new_object<T>(__FILE__ ":" STRINGIZE(__LINE__) " " #T)
-#define NEW_WITH(T, ...) g_Memory->debug_new_object<T>(__FILE__ ":" STRINGIZE(__LINE__) " " #T, __VA_ARGS__)
+#define NEW_OBJECT(T, ...) g_Memory->debug_new_object<T>(__FILE__ ":" STRINGIZE(__LINE__) " " #T, __VA_ARGS__)
 #define NEW_ARRAY(T, n) g_Memory->debug_new_array<T>(__FILE__ ":" STRINGIZE(__LINE__) " " #T, n)
 #define DELETE_ARRAY(p) g_Memory->debug_delete_array(p); (p) = nullptr
 #define DELETE_OBJECT(p) g_Memory->debug_delete_object<decltype(p)>(p); (p) = nullptr

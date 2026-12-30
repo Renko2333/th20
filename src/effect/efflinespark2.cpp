@@ -132,6 +132,6 @@ int EffectLineSpark2Inf::Draw()
 
 int NewLineSpark2(SprtInf *sprite, void *arg, int player)
 {
-    auto effect = NEW_WITH(EffectLineSpark2Inf, sprite);
+    auto effect = NEW_OBJECT(EffectLineSpark2Inf, sprite);
     return effect->Init((EffectParam *)arg, player);
 }

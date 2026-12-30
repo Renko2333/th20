@@ -125,7 +125,7 @@ int EndingInf::Init()
         g_Log.addLog("データが壊れています\r\n");
         return -1;
     }
-    message = NEW_WITH(EndingMsgInf, ResolvePointer<MsgCommand>(file->entries[0].offset, file), number);
+    message = NEW_OBJECT(EndingMsgInf, ResolvePointer<MsgCommand>(file->entries[0].offset, file), number);
 
     if (number >= 18)
     {

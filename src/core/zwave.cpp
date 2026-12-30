@@ -170,7 +170,7 @@ HRESULT CSoundManager::CreateStreaming(CStreamingSound **out,
     SAFE_RELEASE(notify);
     SAFE_DELETE(positions);
 
-    *out = NEW_WITH(CStreamingSound, buffer, total, file, size);
+    *out = NEW_OBJECT(CStreamingSound, buffer, total, file, size);
     (*out)->desc = desc;
     (*out)->manager = this;
     (*out)->event = event;
@@ -253,7 +253,7 @@ HRESULT CSoundManager::CreateStreamingFromMemory(
     SAFE_RELEASE(notify);
     SAFE_DELETE(positions);
 
-    *out = NEW_WITH(CStreamingSound, buffer, total, file, size);
+    *out = NEW_OBJECT(CStreamingSound, buffer, total, file, size);
     (*out)->desc = desc;
     (*out)->manager = this;
     (*out)->event = event;

@@ -127,6 +127,6 @@ int EffectStoneGaugeLineInf::Draw()
 
 int NewStoneGaugeLine(SprtInf *sprite, void *arg, int player)
 {
-    auto effect = NEW_WITH(EffectStoneGaugeLineInf, sprite);
+    auto effect = NEW_OBJECT(EffectStoneGaugeLineInf, sprite);
     return effect->Init((EffectParam *)arg, player);
 }

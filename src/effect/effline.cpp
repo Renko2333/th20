@@ -67,7 +67,7 @@ int EffectLineEffectInf::Init(EffectParam *param, int index)
 
 int NewLine(SprtInf *sprite, void *arg, int player)
 {
-    auto effect = NEW_WITH(EffectLineEffectInf, sprite);
+    auto effect = NEW_OBJECT(EffectLineEffectInf, sprite);
     effect->Init((EffectParam *)arg, player);
     return 0;
 }
@@ -151,6 +151,6 @@ int EffectLineEffectInf::Init2(EffectParam *param, int)
 
 int NewLine2(SprtInf *sprite, void *arg, int player)
 {
-    auto effect = NEW_WITH(EffectLineEffectInf, sprite);
+    auto effect = NEW_OBJECT(EffectLineEffectInf, sprite);
     return effect->Init2((EffectParam *)arg, player);
 }
