@@ -15,7 +15,6 @@ public:
     virtual ~TaskInf() {}
     virtual void Play() { PlayFunc(); }
     virtual void Stop() { StopFunc(); }
-    int isActive() { return calc && calc->isActive(); }
     void PlayFunc() {
         if (calc)
             calc->setFuncActive();

@@ -6,7 +6,6 @@
 
 class GameInf : TaskInf {
 public:
-    using TaskInf::isActive;
     CTimer time;
     CTimer stageTime;
     int state30 = 0;
@@ -72,6 +71,7 @@ public:
     bool isBlocked() { return state.bit7; }
     bool hasClearFlag() { return state.bit6; }
     int isFlag19() { return state.bit19; }
+    int isActive() { return calc && calc->isActive(); }
     int isStageEmpty();
 };
 
