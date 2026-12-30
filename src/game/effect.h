@@ -125,24 +125,12 @@ public:
     RenderMeshInf(int width, int height, int field, int index);
     ~RenderMeshInf() {
         root.setErase();
-        if (vertices) {
-            g_Memory->debug_free(vertices);
-            vertices = nullptr;
-        }
-        if (points) {
-            g_Memory->debug_free(points);
-            points = nullptr;
-        }
+        FREE_OBJECT(vertices);
+        FREE_OBJECT(points);
         for (int i = 0; i < cols - 1; ++i)
             strips[i].setErase();
-        if (strips) {
-            g_Memory->debug_free(strips);
-            strips = nullptr;
-        }
-        if (sprites) {
-            g_Memory->debug_free(sprites);
-            sprites = nullptr;
-        }
+        FREE_OBJECT(strips);
+        FREE_OBJECT(sprites);
     }
     void setSlot(int index);
     void InitRect(float x, float y, float width, float height);

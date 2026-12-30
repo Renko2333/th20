@@ -152,11 +152,7 @@ void SprtInf::freeData()
 {
     if (data)
     {
-        if (data)
-        {
-            g_Memory->debug_free(data);
-            data = nullptr;
-        }
+        FREE_OBJECT(data);
         dataSize = 0;
     }
 }
@@ -165,14 +161,17 @@ FVector &SprtID::getOffset()
 {
     return getSprtSafe()->getOffset();
 }
+
 FVector &SprtID::getPosition()
 {
     return getSprtSafe()->getPosition();
 }
+
 float SprtID::getScaleW()
 {
     return getSprtSafe()->getSprtScaleW();
 }
+
 float SprtID::getScaleH()
 {
     return getSprtSafe()->getSprtScaleH();
@@ -279,6 +278,7 @@ void SprtID::sendInterruptNow(int event)
 {
     g_Sprt->sendInterruptNow(*this, event);
 }
+
 void SprtID::setCalcFunc(SprtCalcFunc fn)
 {
     getSprtSafe()->setCalcFunc(fn);
@@ -1700,17 +1700,8 @@ void SprtGroupInf::Release()
         DELETE_ARRAY(sprites);
         DELETE_ARRAY(scripts);
 
-        if (data)
-        {
-            g_Memory->debug_free(data);
-            data = nullptr;
-        }
-
-        if (file)
-        {
-            g_Memory->debug_free(file);
-            file = nullptr;
-        }
+        FREE_OBJECT(data);
+        FREE_OBJECT(file);
 
         DELETE_ARRAY(templates);
     }
@@ -1782,11 +1773,7 @@ void SprtCtrlInf::deleteTexture(SprtGroupTexInf *info)
 
     if (info->data)
     {
-        if (info->data)
-        {
-            g_Memory->debug_free(info->data);
-            info->data = nullptr;
-        }
+        FREE_OBJECT(info->data);
     }
 }
 
@@ -1877,7 +1864,10 @@ void SprtCtrlInf::copySurface(
     if (noise == 1)
     {
         D3DLOCKED_RECT rect;
-        HRESULT result = surface->LockRect(&rect, dstRect, 0);
+        HRESULT result = surface->LockRect(
+            &rect,
+            dstRect,
+            0);
 
         if (result)
         {
@@ -2029,7 +2019,14 @@ SprtID SprtGroupInf::sprtNew(
     int layer,
     SprtInf **out)
 {
-    return sprtNew(expected, script, nullptr, 0, layer, 0, out);
+    return sprtNew(
+        expected,
+        script,
+        nullptr,
+        0,
+        layer,
+        0,
+        out);
 }
 
 SprtID SprtGroupInf::sprtNew(
@@ -2639,7 +2636,10 @@ void SprtGroupTexInf::Clear()
     D3DSURFACE_DESC desc;
     surface->GetDesc(&desc);
     D3DLOCKED_RECT rect;
-    surface->LockRect(&rect, nullptr, 0);
+    surface->LockRect(
+        &rect,
+        nullptr,
+        0);
     std::memset(rect.pBits, 0, rect.Pitch * desc.Height);
     surface->UnlockRect();
 

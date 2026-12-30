@@ -187,10 +187,12 @@ void SoundCtrlInf::Play(int id, int pan)
         }
         ++i;
     }
+
     if (i >= 12)
     {
         return;
     }
+
     requests.at(i).id = id;
     requests[i].pan[0] = pan;
     requests[i].count = 1;
@@ -232,21 +234,19 @@ void SoundCtrlInf::Stop(int id)
         }
         ++i;
     }
+
     if (i >= 12)
     {
         return;
     }
+
     requests[i].id = id;
     requests[i].count = -1;
 }
 
 void SoundCtrlInf::deleteData(int index)
 {
-    if (files[index].data)
-    {
-        g_Memory->debug_free(files[index].data);
-        files[index].data = nullptr;
-    }
+    FREE_OBJECT(files[index].data);
 }
 
 int SoundCtrlInf::Init(HWND hwnd)

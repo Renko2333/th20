@@ -244,15 +244,15 @@ int motherEnd(MotherInf *)
 {
     DebugPrint("shutdown MotherInf\n");
     while (g_Sound.Process()) {}
+
     g_Mother.saveThread.Join();
     g_Mother.SyncCloseSubThread();
+
     if (g_Mother.fileData) {
-        if (g_Mother.fileData) {
-            g_Memory->debug_free(g_Mother.fileData);
-            g_Mother.fileData = nullptr;
-        }
+        FREE_OBJECT(g_Mother.fileData);
         g_Mother.fileData = nullptr;
     }
+
     g_Mother.motherStop();
     DeleteFPS(g_FPS);
     deleteInput(g_Input);
@@ -530,14 +530,8 @@ int CaptureThread(void *)
     }
     SavePNG(bitmap, g_Mother.snapshotPath);
     DeleteObject(bitmap);
-    if (info) {
-        g_Memory->debug_free(info);
-        info = nullptr;
-    }
-    if (g_Mother.snapshotPixels) {
-        g_Memory->debug_free(g_Mother.snapshotPixels);
-        g_Mother.snapshotPixels = nullptr;
-    }
+    FREE_OBJECT(info);
+    FREE_OBJECT(g_Mother.snapshotPixels);
     ReleaseDC(nullptr, dc);
     return 0;
 }
@@ -558,17 +552,11 @@ reset:
     } else {
         if (loaded->size != sizeof(ConfigInf)) {
             DebugPrint("Attention : コンフィグファイルのバージョンが変わりました\n");
-            if (loaded) {
-                g_Memory->debug_free(loaded);
-                loaded = nullptr;
-            }
+            FREE_OBJECT(loaded);
             goto reset;
         }
         g_Mother.config = *loaded;
-        if (loaded) {
-            g_Memory->debug_free(loaded);
-            loaded = nullptr;
-        }
+        FREE_OBJECT(loaded);
         if (g_Mother.config.colorFormat >= 2 ||
             g_Mother.config.soundMode >= 3 ||
             g_Mother.config.effectsEnabled >= 2 ||
