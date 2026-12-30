@@ -4,7 +4,6 @@
 #include <cstdint>
 
 class PlayerInf;
-class TaskInf;
 class EffectInf;
 class WeaponStoneInf;
 class CardInf;
@@ -364,10 +363,10 @@ public:
     LaserInf *laser = nullptr;
     BombInf *bomb = nullptr;
     SmallScoreInf *smallScore = nullptr;
-    TaskInf *effect = nullptr;
+    EffectInf *effect = nullptr;
     PlayerDataInf *data = nullptr;
-    TaskInf *hit = nullptr;
-    TaskInf *weaponStone = nullptr;
+    HitCtrlInf *hit = nullptr;
+    WeaponStoneInf *weaponStone = nullptr;
 
     PlayerDataInf *getData() { return data; }
     void SetData(PlayerDataInf *p) { data = p; }
@@ -395,15 +394,15 @@ public:
     void deleteBomb();
     CardInf *getCard() { return card; }
     void SetCard(CardInf *p) { card = p; }
-    HitCtrlInf *getHit() { return (HitCtrlInf *)hit; }
-    void SetHit(TaskInf *p) { hit = p; }
+    HitCtrlInf *getHit() { return hit; }
+    void SetHit(HitCtrlInf *p) { hit = p; }
     void deleteHit();
-    EffectInf *getEffect() { return (EffectInf *)effect; }
-    void SetEffect(TaskInf *p) { effect = p; }
+    EffectInf *getEffect() { return effect; }
+    void SetEffect(EffectInf *p) { effect = p; }
     void deleteEffect();
-    void setWeaponStone(TaskInf *p) { weaponStone = p; }
+    void setWeaponStone(WeaponStoneInf *p) { weaponStone = p; }
     void deleteWeaponStone();
-    WeaponStoneInf *getWeaponStone() { return (WeaponStoneInf *)weaponStone; }
+    WeaponStoneInf *getWeaponStone() { return weaponStone; }
 };
 
 class GameDataInf {
