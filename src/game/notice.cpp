@@ -204,6 +204,7 @@ show:
             timer = 0;
             sprintf_s(file,"notice_%.2d.png",select.Get());
             break;
+        case 2:
             break;
         case 3:
             g_Sprt->loadTexture(group->getTexData(1),data,size,1,0,0);
