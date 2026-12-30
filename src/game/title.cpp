@@ -9,7 +9,7 @@
 #include "enemy.h"
 #include "carddata.h"
 #include "replay.h"
-#include "pause.h"
+#include "scoretext.h"
 #include "stonemenu.h"
 #include "weaponstone.h"
 #include "score.h"
@@ -2654,7 +2654,7 @@ int TitleInf::SelectResult()
                 select4.setLoop(1);
             }
 
-            select.SetCount(16);
+            select.SetCount(CHARACTER_COUNT * MAIN_STONE_COUNT);
             select = 0;
             select3.SetCount(5);
             select3 = 1;
@@ -2730,7 +2730,7 @@ int TitleInf::SelectResult()
             if (select.Passed())
             {
                 g_Sound.Play(10, 0);
-                getUpgradeMenu()->setMenuMarker(select % 8);
+                getUpgradeMenu()->setMenuMarker(select % MAIN_STONE_COUNT);
                 sendInterruptNow(72, select / 2 + 37);
                 timer = 0;
 
@@ -2903,16 +2903,16 @@ int TitleInf::SelectResultDraw()
                 g_Ascii->setAnchor(0, 1);
                 g_Ascii->JPrintf(
                     FVector(320, 80, 0),
-                    g_CharacterNamesJ[select / 8]);
+                    g_CharacterNamesJ[select / MAIN_STONE_COUNT]);
                 g_Ascii->JPrintf(
                     FVector(320, 96, 0),
-                    getUpgradeMenu()->getName(select % 8));
+                    getUpgradeMenu()->getName(select % MAIN_STONE_COUNT));
                 g_Ascii->reset();
             }
 
             FVector pos(48, 176, 0);
             int difficulty = select3.Get();
-            auto table = g_Score->getCharaTable(select / 8, select % 8);
+            auto table = g_Score->getCharaTable(select / MAIN_STONE_COUNT, select % MAIN_STONE_COUNT);
 
             if (recordMode == 0)
             {
@@ -3821,7 +3821,7 @@ int TitleInf::SelectSaveDraw()
                 date.tm_mday,
                 date.tm_hour,
                 date.tm_min,
-                g_CharacterNames[header->character * 9 + header->stones[0]],
+                g_CharacterNames[header->character * STONE_TYPE_COUNT + header->stones[STONE_MAIN]],
                 g_DifficultyNames[header->difficulty],
                 g_ReplayStageNames[8],
                 header->slow);
@@ -5086,8 +5086,8 @@ int TitleInf::SelectTrophy()
                 g_TitleMode = 6;
                 galleryPlayer = g_GameData.getCharacter();
                 galleryStone = g_GameData.getWeaponType();
-                g_GameData.setCharacter((select - 18) / 8);
-                g_GameData.setWeaponType((select - 18) % 8);
+                g_GameData.setCharacter((select - 18) / MAIN_STONE_COUNT);
+                g_GameData.setWeaponType((select - 18) % MAIN_STONE_COUNT);
                 g_Score->setStone(
                     0,
                     getCharaData(0)->getCharacter(),

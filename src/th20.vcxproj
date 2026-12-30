@@ -256,6 +256,7 @@
     <ClInclude Include="game\replay.h" />
     <ClInclude Include="game\scenes.h" />
     <ClInclude Include="game\score.h" />
+    <ClInclude Include="game\scoretext.h" />
     <ClInclude Include="game\select.h" />
     <ClInclude Include="game\smallscore.h" />
     <ClInclude Include="game\stageclear.h" />

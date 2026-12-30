@@ -12,7 +12,7 @@
 #include "pause.h"
 #include "mother.h"
 #include "ascii.h"
-#include "stone.h"
+#include "scoretext.h"
 #include "weaponstone.h"
 
 ReplayInf *g_Replay;
@@ -598,7 +598,7 @@ int ReplayInf::Save(
                       date.tm_hour, date.tm_min);
     text +=
         sprintf_s(text, 60000, "Chara %s\r\n",
-                  g_CharacterNames[header->character * 9 + header->stones[0]]);
+                  g_CharacterNames[header->character * STONE_TYPE_COUNT + header->stones[STONE_MAIN]]);
     text += sprintf_s(text, 60000, "Rank %s\r\n",
                       g_DifficultyNames[header->difficulty]);
     if (header->lastStage > 7)

@@ -18,7 +18,7 @@
 
 static StoneMenuInf *g_StoneMenu;
 
-static constexpr std::string_view stoneKeys[] =
+static constexpr std::string_view stoneKeys[StoneMenuInf::TextEntries] =
 {
     "REIMU_MAIN_RED",
     "REIMU_WIDE_RED",
@@ -175,7 +175,7 @@ int StoneMenuInf::Init(int index)
                 auto keys = std::to_array(stoneKeys);
                 auto iter = std::ranges::find(keys, line.substr(1));
                 int number = std::distance(keys.begin(), iter);
-                if (number % 4 == 0 && number < 72)
+                if (number % STONE_SLOT_COUNT == 0 && number < StandardEntries)
                 {
                     std::getline(stream, line);
                     strcpy_s(names[number], 256, line.c_str());
@@ -183,7 +183,7 @@ int StoneMenuInf::Init(int index)
                     strcpy_s(names[number + 2], 256, line.c_str());
                     strcpy_s(names[number + 3], 256, line.c_str());
                 }
-                if (number >= 72)
+                if (number >= StandardEntries)
                 {
                     std::getline(stream, line);
                     strcpy_s(names[number], 256, line.c_str());
@@ -323,7 +323,7 @@ void StoneMenuInf::Show(int action)
             while (!g_Score->isCleared(getCharaData(0)->getCharacter(),
                                       g_Score->getSelectedStone(0,getCharaData(0)->getCharacter()))) {
                 g_Score->setStone(0,getCharaData(0)->getCharacter(),
-                    (g_Score->getUserStone(0,getCharaData(0)->getCharacter()) + 1) % 8);
+                    (g_Score->getUserStone(0,getCharaData(0)->getCharacter()) + 1) % MAIN_STONE_COUNT);
             }
         }
         for (auto i : StoneSlot{})
@@ -450,7 +450,7 @@ int StoneMenuInf::Calc()
                 if (slot == 1)
                     pos.y += 20;
                 label = group->sprtNew("stone",26,pos,0,-1,nullptr);
-                choice.SetCount(slot == 1 ? 8 : 9);
+                choice.SetCount(slot == 1 ? MAIN_STONE_COUNT : STONE_TYPE_COUNT);
                 choice.setLoop(1);
                 selected = g_Score->getUserStone(slot-1,getCharaData(0)->getCharacter());
                 choice = selected;
@@ -639,8 +639,8 @@ int StoneMenuInf::Draw()
                 g_Ascii->setColor2(stoneColor[g_Score->getUserStone(i,getCharaData(0)->getCharacter())]);
                 g_Ascii->setBackColor(0xff000000);
                 g_Ascii->setColor(0xffffffff);
-                int index = getCharaData(0)->getCharacter() * 9 * 4 + i +
-                            g_Score->getUserStone(i,getCharaData(0)->getCharacter()) * 4;
+                int index = getCharaData(0)->getCharacter() * STONE_TYPE_COUNT * STONE_SLOT_COUNT + i +
+                            g_Score->getUserStone(i,getCharaData(0)->getCharacter()) * STONE_SLOT_COUNT;
                 if (i == 3)
                     g_Ascii->setAnchor(1,1);
                 g_Ascii->JPrintf(pos[i],names[index]);
@@ -648,10 +648,10 @@ int StoneMenuInf::Draw()
             g_Ascii->Reset();
         } else {
             g_Ascii->setAnchor(0,1);
-            int index = getCharaData(0)->getCharacter() * 9 * 4 + slot.Get() - 1 +
-                        g_Score->getUserStone(slot.Get()-1,getCharaData(0)->getCharacter()) * 4;
+            int index = getCharaData(0)->getCharacter() * STONE_TYPE_COUNT * STONE_SLOT_COUNT + slot.Get() - 1 +
+                        g_Score->getUserStone(slot.Get()-1,getCharaData(0)->getCharacter()) * STONE_SLOT_COUNT;
             if (g_GameData.getDifficulty() == 4 && slot.Get() == 1)
-                index = 72 + getCharaData(0)->getCharacter() * 8 +
+                index = StandardEntries + getCharaData(0)->getCharacter() * MAIN_STONE_COUNT +
                         g_Score->getUserStone(slot.Get()-1,getCharaData(0)->getCharacter());
             g_Ascii->setFont(16);
             g_Ascii->setColor(0xffffffff);
@@ -676,7 +676,7 @@ int StoneMenuInf::Draw()
             g_Ascii->setColor2(0xffffffff);
             g_Ascii->setBackColor(0xff000000);
             pos.y += 40;
-            if (g_Score->getSelectedStone(slot.Get()-1,getCharaData(0)->getCharacter()) != 8) {
+            if (g_Score->getSelectedStone(slot.Get()-1,getCharaData(0)->getCharacter()) != STONE_COMMON) {
                 for (int i = 0; i < 5; ++i) {
                     if (time > i) {
                         if (description[index][i][0]) {
@@ -687,8 +687,8 @@ int StoneMenuInf::Draw()
                     }
                 }
             } else {
-                int main = getCharaData(0)->getCharacter() * 9 * 4 + slot.Get() - 1 +
-                           g_Score->getUserStone(0,getCharaData(0)->getCharacter()) * 4;
+                int main = getCharaData(0)->getCharacter() * STONE_TYPE_COUNT * STONE_SLOT_COUNT + slot.Get() - 1 +
+                           g_Score->getUserStone(0,getCharaData(0)->getCharacter()) * STONE_SLOT_COUNT;
                 if (description[main][0][0])
                     g_Ascii->JPrintf(pos,description[main][0]);
                 pos.y += 20;
@@ -741,8 +741,8 @@ int StoneMenuInf::Draw()
             pos.x -= 240;
             pos.y -= 210 - (slot == 1 ? 20 : 0);
             pos /= 2.0f;
-            int index = getCharaData(0)->getCharacter() * 9 * 4;
-            for (int i = 0; i < (slot == 1 ? 8 : 9); ++i) {
+            int index = getCharaData(0)->getCharacter() * STONE_TYPE_COUNT * STONE_SLOT_COUNT;
+            for (int i = 0; i < (slot == 1 ? MAIN_STONE_COUNT : STONE_TYPE_COUNT); ++i) {
                 int count = g_Score->getStoneCount(i) - g_Score->getUsedCount(i);
                 g_Ascii->setAnchor(1,1);
                 g_Ascii->setFont(5);
@@ -769,7 +769,7 @@ int StoneMenuInf::Draw()
                     g_Ascii->JPrintf(pos,stoneDigits[count]);
                 pos.x -= 224;
                 pos.y += 24;
-                index += 4;
+                index += STONE_SLOT_COUNT;
             }
             g_Ascii->setFont(2);
             g_Ascii->setAnchor(1,1);

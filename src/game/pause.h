@@ -57,12 +57,3 @@ extern PauseInf *g_Pause;
 inline PauseInf *getPause() { return g_Pause; }
 
 PauseInf *startPause();
-
-extern const char *g_NameChars;
-extern const char *g_CharacterNames[];
-extern const char *g_CharacterNamesJ[];
-extern const char *g_DifficultyNames[];
-extern const char *g_StageNames[];
-extern const char *g_ReplayStageNames[];
-extern const char *g_StoneNames[];
-extern const char *g_ReplayDifficulty[];

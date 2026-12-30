@@ -7,11 +7,11 @@
 #include "ascii.h"
 #include "replay.h"
 #include "score.h"
+#include "scoretext.h"
 #include "help.h"
 #include "option.h"
 #include "enemy.h"
 #include "../core/pad.h"
-#include "../core/main.h"
 
 PauseInf *g_Pause;
 
@@ -35,7 +35,7 @@ const char *g_StoneNames[] =
 const char *g_DifficultyNames[] =
     {"Easy   ", "Normal ", "Hard   ", "Lunatic", "Extra  ", "O.D.   "};
 
-const char *g_ReplayDifficulty[] = {"E ", "N ", "H ", "L ", "EX", "OD"};
+static const char *g_ReplayDifficulty[] = {"E ", "N ", "H ", "L ", "EX", "OD"};
 
 const char *g_StageNames[] =
 {
