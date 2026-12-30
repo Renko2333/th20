@@ -1,6 +1,9 @@
 #pragma once
-#include "hit.h"
-#include "enemyid.h"
+#include "playdata.h"
+#include "hitid.h"
+#include "../core/move.h"
+#include "../core/sprtlib.h"
+#include "../core/task.h"
 
 class BombBaseInf {
 public:

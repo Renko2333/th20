@@ -2,7 +2,7 @@
 #include "bomb.h"
 #include "card.h"
 #include "enemy.h"
-#include "bullet.h"
+#include "hit.h"
 #include "laser.h"
 #include "player.h"
 #include "../core/geometry.h"

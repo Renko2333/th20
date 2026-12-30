@@ -5,7 +5,7 @@
 #include "stonemenu.h"
 #include "bomb.h"
 #include "item.h"
-#include "bullet.h"
+#include "hit.h"
 #include "laser.h"
 #include "pause.h"
 #include "replay.h"

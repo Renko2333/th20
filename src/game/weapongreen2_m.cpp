@@ -1,6 +1,6 @@
 #include "core/stdafx.h"
 #include "weaponstone.h"
-#include "bullet.h"
+#include "hit.h"
 #include "laser.h"
 
 class StoneGreenMarisa2Inf : public StoneBaseInf

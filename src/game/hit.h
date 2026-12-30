@@ -4,23 +4,9 @@
 #include "../core/task.h"
 #include "playdata.h"
 #include "enemyid.h"
+#include "hitid.h"
 
-class HitInf;
 class ShotInf;
-
-class HitID {
-    int number = 0;
-public:
-    HitID() noexcept {}
-    HitID(int n) noexcept : number(n) {}
-    int getID() { return number; }
-    void operator=(int n) { number = n; }
-    int operator==(const HitID &other) const { return number == other.number; }
-    HitInf *getHit();
-    HitID setBomb();
-    void setPosition(const FVector &pos);
-    void setFree();
-};
 
 class HitInf {
 public:

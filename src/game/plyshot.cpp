@@ -1,5 +1,6 @@
 #include "core/stdafx.h"
 #include "player.h"
+#include "hit.h"
 #include "field.h"
 #include "laser.h"
 #include "weaponstone.h"
@@ -10,7 +11,6 @@
 #include "../core/geometry.h"
 #include "../core/random.h"
 #include "../core/sound.h"
-#include "../core/main.h"
 
 // Index zero selects no callback. The last null in each populated table is
 // inferred from the indexing code and the adjacent tables.

@@ -4,7 +4,8 @@
 #include "../core/sprtlib.h"
 #include "../core/move.h"
 #include "effect.h"
-#include "hit.h"
+#include "enemyid.h"
+#include "hitid.h"
 
 struct PlayerPoint {
     int x = 0, y = 0;

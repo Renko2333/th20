@@ -3,7 +3,7 @@
 #include "card.h"
 #include "enemy.h"
 #include "player.h"
-#include "bullet.h"
+#include "hit.h"
 #include "laser.h"
 #include "../core/geometry.h"
 #include "../core/screen.h"

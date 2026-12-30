@@ -11,7 +11,7 @@
 #include "pause.h"
 #include "ascii.h"
 #include "background.h"
-#include "bullet.h"
+#include "hit.h"
 #include "laser.h"
 #include "item.h"
 #include "card.h"

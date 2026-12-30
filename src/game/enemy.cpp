@@ -11,12 +11,12 @@
 #include "bullet.h"
 #include "item.h"
 #include "player.h"
+#include "hit.h"
 #include "stoneenemy.h"
 #include "weaponstone.h"
 #include "../core/sound.h"
 #include "../core/random.h"
 #include "../core/geometry.h"
-#include "../core/main.h"
 
 unsigned g_LastEnemyID;
 
