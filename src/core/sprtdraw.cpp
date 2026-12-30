@@ -1475,7 +1475,7 @@ int SprtCtrlInf::draw3DFog(SprtInf *sprt)
     rel = sprt->position + sprt->world + sprt->offset - g_Mother.currentCamera->eye;
     if (sprt->flags.origin && !sprt->root) {
         rel.x += float(g_Main.width) / 2;
-        rel.y += (float(g_Main.height) - 448.0f) / 2;
+        rel.y += (float(g_Main.height) - FIELD_HEIGHT) / 2;
     }
     float distance = getLength(rel);
     float fade;
@@ -1719,7 +1719,7 @@ int SprtCtrlInf::draw3DTransformCalc(SprtInf *sprt)
     world.m[3][0] += sprt->world.x + sprt->position.x + sprt->offset.x;
     if (sprt->flags.origin && !sprt->root) {
         world.m[3][0] += float(g_Main.width) / 2;
-        world.m[3][1] += (float(g_Main.height) - 448.0f) / 2;
+        world.m[3][1] += (float(g_Main.height) - FIELD_HEIGHT) / 2;
     }
     world.m[3][1] += sprt->world.y + sprt->position.y + sprt->offset.y;
     world.m[3][2] = sprt->position.z + sprt->world.z + sprt->offset.z;

@@ -2,6 +2,18 @@
 #include <windows.h>
 #include <d3d9.h>
 
+#define SCREEN_WIDTH 640.0f
+#define SCREEN_HEIGHT 480.0f
+#define FIELD_WIDTH 384.0f
+#define FIELD_HEIGHT 448.0f
+#define FIELD_LEFT ((SCREEN_WIDTH - FIELD_WIDTH) / 2)
+#define FIELD_CENTER_X (FIELD_LEFT + FIELD_WIDTH / 2)
+
+// The render offset and the game-over capture use a fixed left edge.
+#define FIELD_OFFSET_X 32
+#define FIELD_TOP 16
+#define FIELD_MARGIN 32.0f
+
 // Release logging keeps the call sites and returns without writing.
 inline void DebugPrint(const char *, ...) {}
 

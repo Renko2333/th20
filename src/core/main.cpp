@@ -457,8 +457,8 @@ void MainInf::setWindowSize(int autoScale)
                 g_Main.scale = 1.0f;
             }
         }
-        g_Main.width = int(640.0f * g_Main.scale);
-        g_Main.height = int(480.0f * g_Main.scale);
+        g_Main.width = int(SCREEN_WIDTH * g_Main.scale);
+        g_Main.height = int(SCREEN_HEIGHT * g_Main.scale);
         if (g_Main.getWindowMode() == BORDERLESS_MAX) {
             if (float(g_Main.windowWidth) / g_Main.windowHeight >= float(g_Main.width) / g_Main.height) {
                 float aspect = float(g_Main.windowWidth) / g_Main.windowHeight;
@@ -510,30 +510,30 @@ void MainInf::setWindowSize(int autoScale)
         g_Main.windowWidth = 640;
         g_Main.windowHeight = 480;
     }
-    g_Main.width = int(640.0f * g_Main.scale);
-    g_Main.height = int(480.0f * g_Main.scale);
-    setWidth(640);
-    setHeight(480);
-    setMainWidth(384);
-    setMainHeight(448);
+    g_Main.width = int(SCREEN_WIDTH * g_Main.scale);
+    g_Main.height = int(SCREEN_HEIGHT * g_Main.scale);
+    setWidth(int(SCREEN_WIDTH));
+    setHeight(int(SCREEN_HEIGHT));
+    setMainWidth(int(FIELD_WIDTH));
+    setMainHeight(int(FIELD_HEIGHT));
     setOffsetX((g_Main.width - getWidth()) / 2);
     setOffsetY((g_Main.height - getHeight()) / 2);
-    setMainXBase(0, getOffsetX() + 32);
-    setMainXBase(1, getOffsetX() + 32);
-    setMainYBase(0, getOffsetX() + 16);
-    setMainYBase(1, getOffsetX() + 16);
-    setMainX(0, int(32.0f * g_Main.scale));
-    setMainX(1, int(32.0f * g_Main.scale));
-    setMainY(0, int(16.0f * g_Main.scale));
-    setMainY(1, int(16.0f * g_Main.scale));
-    setPlayCenterX(0, getOffsetX() + int((640.0f - 384.0f) / 2 + 384.0f / 2));
-    setPlayCenterX(1, getOffsetX() + int((640.0f - 384.0f) / 2 + 384.0f / 2));
-    setPlayCenterY(0, getOffsetY() + 16);
-    setPlayCenterY(1, getOffsetY() + 16);
+    setMainXBase(0, getOffsetX() + FIELD_OFFSET_X);
+    setMainXBase(1, getOffsetX() + FIELD_OFFSET_X);
+    setMainYBase(0, getOffsetX() + FIELD_TOP);
+    setMainYBase(1, getOffsetX() + FIELD_TOP);
+    setMainX(0, int(FIELD_OFFSET_X * g_Main.scale));
+    setMainX(1, int(FIELD_OFFSET_X * g_Main.scale));
+    setMainY(0, int(FIELD_TOP * g_Main.scale));
+    setMainY(1, int(FIELD_TOP * g_Main.scale));
+    setPlayCenterX(0, getOffsetX() + int(FIELD_CENTER_X));
+    setPlayCenterX(1, getOffsetX() + int(FIELD_CENTER_X));
+    setPlayCenterY(0, getOffsetY() + FIELD_TOP);
+    setPlayCenterY(1, getOffsetY() + FIELD_TOP);
     setScreenCenter(g_Main.width / 2);
-    setScreenTop((g_Main.height - 448) / 2);
+    setScreenTop((g_Main.height - int(FIELD_HEIGHT)) / 2);
     setScreenCenterScaled(g_Main.width / 2);
-    setScreenTopScaled(int(16.0f * g_Main.scale));
+    setScreenTopScaled(int(FIELD_TOP * g_Main.scale));
 }
 
 void MainInf::BeforePresent()

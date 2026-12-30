@@ -500,8 +500,10 @@ void PauseInf::OpenGameOver()
         setMenuSub(5);
     if (!g_GameData.isPractice() && !g_GameData.isSpellPractice()) {
         cursor = g_Ascii->getScreenGroup()->sprtNewFront("text",87);
-        g_Sprt->copyRequest(cursor,int(32*g_Main.scale),int(16*g_Main.scale),
-                            int(384*g_Main.scale),int(448*g_Main.scale));
+        g_Sprt->copyRequest(cursor, int(FIELD_OFFSET_X * g_Main.scale),
+                            int(FIELD_TOP * g_Main.scale),
+                            int(FIELD_WIDTH * g_Main.scale),
+                            int(FIELD_HEIGHT * g_Main.scale));
     }
     group = g_Front->getSprtGroup();
     stateE0 = 1;

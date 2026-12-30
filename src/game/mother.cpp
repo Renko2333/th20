@@ -386,9 +386,9 @@ void MotherInf::setRenderOffset(int x, int y)
     cam->bottomRight.y = float(cam->deviceViewport.Y) + float(cam->deviceViewport.Height);
 
     cam = &camera[5];
-    cam->offsetX = x + int(32.0f * g_Main.scale) + int(FIELD_WIDTH * g_Main.scale) / 2;
+    cam->offsetX = x + int(FIELD_OFFSET_X * g_Main.scale) + int(FIELD_WIDTH * g_Main.scale) / 2;
     cam->offsetY = y + int(FIELD_TOP * g_Main.scale);
-    cam->viewport.X = x + int(32.0f * g_Main.scale);
+    cam->viewport.X = x + int(FIELD_OFFSET_X * g_Main.scale);
     cam->viewport.Y = y + int(FIELD_TOP * g_Main.scale);
     cam->viewport.Width = int(FIELD_WIDTH * g_Main.scale);
     cam->viewport.Height = int(FIELD_HEIGHT * g_Main.scale);

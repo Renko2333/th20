@@ -2083,9 +2083,9 @@ SprtID SprtGroupInf::sprtNew(
         {
             if (pos)
             {
-                sprt->world.x = (640.0f - 384.0f) / 2.0f +
-                                384.0f / 2.0f + pos->x;
-                sprt->world.y = pos->y + 16.0f;
+                sprt->world.x =
+                    FIELD_CENTER_X + pos->x;
+                sprt->world.y = pos->y + FIELD_TOP;
                 sprt->world.z = pos->z;
             }
         }
