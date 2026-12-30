@@ -10,35 +10,41 @@ class ShotInf;
 
 class HitInf {
 public:
+    using HitFunc = int (*)(HitInf *, const FVector &, const Vector2 *, float, float);
+    enum Callback { NoCallback, ShotCallback, BeamCallback, CallbackCount };
+    enum Shape : unsigned { Box, Circle, Ellipse, Polygon, Star };
+    static constexpr int DamageGroups = 4;
+
     HitInf() noexcept {}
     LinkInf<HitInf *> link{this};
     struct {
         unsigned active : 1;
-        unsigned shape : 3;
-        unsigned bit4 : 1;
-        unsigned bit5 : 1;
-        unsigned bit6 : 1;
+        Shape shape : 3;
+        unsigned bomb : 1;
+        unsigned kill : 1;
+        unsigned itemReward : 1;
     } flags = {};
-    float radius = 0, value1c = 0, growth = 0;
+    float radius = 0, innerRadius = 0, growth = 0;
     Radian angle;
     float turn = 0;
     Vector2 size;
     MoveInf move;
     CTimer timer;
     HitID id;
-    int state90 = 0, damage = 0, state98 = 0, limit = 0, stateA0 = 0;
+    int shotID = 0, damage = 0, totalDamage = 0, limit = 0, hitInterval = 0;
     EnemyID last;
-    int interval = 0, stateAc = 0;
+    int delay = 0, damageGroup = 0;
     EnemyID target;
-    int stateB4 = 0, stateB8 = 0;
+    Callback callback = NoCallback;
+    int outerVertexCount = 0;
     int player = 0;
     PlayerSlotInf *slot = nullptr;
 
     void setSlot(int index) { player = index; slot = g_GameData.GetSlot(player); }
     bool isExtra() { return id.getID() & 0x1000000 ? true : false; }
     void setPosition(const FVector &pos) { move.SetPosition(pos); }
-    void setBomb() { flags.bit4 = 1; }
-    void setInterval(int n) { stateA0 = n; }
+    void setBomb() { flags.bomb = 1; }
+    void setInterval(int n) { hitInterval = n; }
     void SetLimit(int n) { limit = n; }
     void SetWidth(float w) { size.x = w; }
     void setAngle(float a) { angle = a; }
@@ -49,10 +55,10 @@ public:
     void setSpeed(float n) { move.setSpeed(n); }
     int getDamagePower() { return damage; }
     float getSizeY() { return size.y; }
-    void setHitCallback(int n) { stateB4 = n; }
-    void setShotID(int n) { state90 = n; }
-    void setShotFlag(int value) { flags.bit6 = value; }
-    int GetDamage() { return state98; }
+    void setHitCallback(Callback n) { callback = n; }
+    void setShotID(int n) { shotID = n; }
+    void setShotFlag(int value) { flags.itemReward = value; }
+    int GetDamage() { return totalDamage; }
     PlayerSlotInf *getSlot() { return slot; }
     FVector &getPosition() { return move.getPosition(); }
     ShotInf *getShot();
@@ -88,9 +94,6 @@ public:
     HitID newBox(const FVector &pos, float w, float h, float angle, int duration, int power);
     HitID newCircle(const FVector &pos, float r, float growth, int duration, int power);
 };
-
-using HitCallback = int (*)(HitInf *, const FVector &, const Vector2 *, float, float);
-extern HitCallback const g_HitCallbacks[3];
 
 HitCtrlInf *startHit(int index);
 void endHit(int index);

@@ -78,7 +78,7 @@ public:
     using CalcFunc = int (ShotInf::*)();
     using HitFunc = int (ShotInf::*)(const FVector &, const Vector2 *, float, float);
     LinkInf<ShotInf *> link;
-    int state = 0;
+    int instanceID = 0;
     SprtID sprite;
     CTimer timer, timer2;
     struct { unsigned bit0 : 1, focused : 1, mode : 4; } flags = {};
@@ -87,22 +87,22 @@ public:
     HitFunc onHit = nullptr;
     MoveInf move;
     Radian angle;
-    int state9c = 0;
+    int state = 0;
     EnemyID target;
     int stateA4 = 1, stateA8 = 0, damage = 0;
     Vector2 size;
     std::array<float,8> vars = {};
-    int shotID = 0;
+    int definitionID = 0;
     HitID hit = 0;
     float values[8] = {};
     FVector offset;
     SprtGroupInf *group = nullptr;
     PlayerOptionInf *option = nullptr;
-    char state114 = 0;
+    char pierce = 0;
     int player = 0;
     PlayerShotCtrlInf *owner = nullptr;
     PlayerSlotInf *slot = nullptr;
-    bool hasExtra() { return state & 0x1000000 ? true : false; }
+    bool hasExtra() { return instanceID & 0x1000000 ? true : false; }
     void setSlot(int index);
     void Init(int index) { setSlot(index); }
     int New(int id, int t, const FVector &pos, PlayerOptionInf *opt, int player);

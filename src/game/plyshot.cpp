@@ -177,14 +177,14 @@ ShotInf *PlayerShotCtrlInf::getNewShot()
     if (item) {
         item->Cut();
         live.InsertFirst(item);
-        item->getData()->state = nextID;
+        item->getData()->instanceID = nextID;
         addID();
         return item->getData();
     }
     auto shot = NEW_OBJECT(ShotInf);
     shot->link.InitData(shot);
     live.InsertFirst(&shot->link);
-    shot->state = nextID|0x1000000;
+    shot->instanceID = nextID|0x1000000;
     shot->setSlot(0);
     addID();
     return shot;
@@ -201,7 +201,7 @@ ShotInf *PlayerShotCtrlInf::getShot(int id)
     if (!id)
         return nullptr;
     for (auto item : live)
-        if ((**item)->state == id)
+        if ((**item)->instanceID == id)
             return **item;
     return nullptr;
 }
@@ -210,7 +210,7 @@ int PlayerShotCtrlInf::ShootOne(int id, int t, const FVector &pos, PlayerOptionI
 {
     auto def = slot->getPlayer()->getShotType(id);
     if (def->type == 2 && getFireLaserState(def->group,0)) {
-        getFireLaser(def->group)->shotID = id;
+        getFireLaser(def->group)->definitionID = id;
         return 0;
     }
     auto shot = getNewShot();
@@ -264,14 +264,14 @@ int ShotInf::New(int id, int t, const FVector &pos, PlayerOptionInf *opt, int in
 {
     setSlot(index);
     auto def = slot->getPlayer()->getShotType(id);
-    state9c = 1;
-    shotID = id;
+    state = 1;
+    definitionID = id;
     timer = 0;
     damage = def->damage;
     size.x = def->width;
     size.y = def->height;
     option = opt;
-    state114 = 0;
+    pierce = 0;
     flags.focused = slot->getPlayer()->getFocus();
     if (def->option&15) {
         if (flags.focused)
@@ -364,8 +364,8 @@ int ShotInf::New(int id, int t, const FVector &pos, PlayerOptionInf *opt, int in
     hit = slot->getHit()->newBox(move.getPosition(),size.x,size.y,move.GetAngle(),9999999,damage);
     auto area = hit.getHit();
     if (area) {
-        area->setHitCallback(1);
-        area->setShotID(state);
+        area->setHitCallback(HitInf::ShotCallback);
+        area->setShotID(instanceID);
         area->setShotFlag(1);
     }
     flags.bit0 = 1;
@@ -393,7 +393,7 @@ static int hasLeftField(const FVector *v, int)
 
 int ShotInf::Calc()
 {
-    auto def = slot->getPlayer()->getShotType(shotID);
+    auto def = slot->getPlayer()->getShotType(definitionID);
     if (def->duration > 0 && timer >= def->duration) {
         sprite.sendInterrupt1();
         timer = -999;
@@ -402,7 +402,7 @@ int ShotInf::Calc()
         setFree();
         return -1;
     }
-    if (state9c != 2) {
+    if (state != 2) {
         move.addRotation(def->value18);
         move.addSpeed(def->value20);
     }
@@ -459,7 +459,7 @@ int ShotInf::Calc()
 
 void ShotInf::setFree()
 {
-    state9c = 0;
+    state = 0;
     sprite.setErase();
     if (slot->getHit()) {
         if (auto area = hit.getHit())
@@ -467,19 +467,19 @@ void ShotInf::setFree()
     }
     link.Cut();
     owner->setFree(this);
-    int old = state;
-    state = 0;
+    int old = instanceID;
+    instanceID = 0;
     if (old & 0x1000000)
         DELETE_OBJECT_NO_CLEAR(this);
 }
 
 int ShotInf::Hit()
 {
-    if (!state114) {
+    if (!pierce) {
         auto spr = sprite.getSprt();
         move.getPosition().z = .1f;
         spr->sendInterrupt1();
-        state9c = 2;
+        state = 2;
         move.setSpeed(move.getSpeed()/8);
         spr->world = move.getPosition();
         hit.setFree();
@@ -508,7 +508,7 @@ int ShotInf::NoInit(int)
 
 int ShotInf::InitOscillate(int)
 {
-    auto def = slot->getPlayer()->getShotType(shotID);
+    auto def = slot->getPlayer()->getShotType(definitionID);
     Radian turn;
     turn = (PI*2/120)*(getPlayer(0)->getShots()->getCycle()%120);
     turn = def->value24*sinf(turn);
@@ -577,7 +577,7 @@ int ShotInf::InitAimHighest(int)
             !(**node)->getData()->isNoTarget() && !(**node)->getData()->isUntargetable() &&
             (**node)->getPosition().y-move.getPosition().y < distance) {
             distance = (**node)->getPosition().y-move.getPosition().y;
-            auto def = slot->getPlayer()->getShotType(shotID);
+            auto def = slot->getPlayer()->getShotType(definitionID);
             move.setRotation(getRelativeAngle(move.getPosition(),(**node)->getPosition())+g_GameRandom.GetRandSigned()*def->f0);
         }
     }
@@ -625,14 +625,14 @@ int ShotInf::InitScatterFour(int)
 
 int ShotInf::InitScatterByData(int)
 {
-    auto def = slot->getPlayer()->getShotType(shotID);
+    auto def = slot->getPlayer()->getShotType(definitionID);
     move.setRotation(move.GetAngle()+g_GameRandom.GetRandSigned()*def->f0);
     return 0;
 }
 
 int ShotInf::InitOption(int)
 {
-    auto def = slot->getPlayer()->getShotType(shotID);
+    auto def = slot->getPlayer()->getShotType(definitionID);
     FVector p;
     option->getNext().convert(p);
     move.SetPosition(p);
@@ -728,13 +728,13 @@ end:
 
 int ShotInf::InitPierce(int)
 {
-    state114 = 1;
+    pierce = 1;
     return 0;
 }
 
 int ShotInf::InitDrift(int)
 {
-    state114 = 1;
+    pierce = 1;
     move.setRotation(g_GameRandom.GetRandSigned()*(PI/18)+(-PI/2));
     vars[0] = 0;
     vars[1] = 0;
@@ -743,7 +743,7 @@ int ShotInf::InitDrift(int)
 
 int ShotInf::InitFollowInput(int)
 {
-    state114 = 1;
+    pierce = 1;
     flags.bit0 = 0;
     move.setRotation(slot->getPlayer()->getPositionInput().x < -.1f ? -(PI/180)*6+(-PI/2) :
                   slot->getPlayer()->getPositionInput().x > .1f ? PI/180*6+(-PI/2) : -PI/2);
@@ -758,7 +758,7 @@ int ShotInf::InitDriftAngle(int)
 
 int ShotInf::CalcGuide()
 {
-    if (state9c == 2)
+    if (state == 2)
         return 0;
     if (!slot->getEnemy()) {
         target = 0;
@@ -806,14 +806,14 @@ int ShotInf::CalcGuide()
 
 int ShotInf::CalcRunAccel()
 {
-    if (state9c == 1)
+    if (state == 1)
         move.addSpeed(.3f);
     return 0;
 }
 
 int ShotInf::CalcSeekRow()
 {
-    if (state9c == 2)
+    if (state == 2)
         return 0;
     if (flags.mode == 0) {
         if (!slot->getEnemy())
@@ -850,14 +850,14 @@ int ShotInf::CalcSeekRow()
 
 int ShotInf::CalcStraight()
 {
-    if (state9c == 2)
+    if (state == 2)
         return 0;
     return 0;
 }
 
 int ShotInf::CalcReflect()
 {
-    if (state9c != 1)
+    if (state != 1)
         return 0;
     if (move.GetX() < -192 || move.GetX() > 192)
         move.setRotation((-PI/2)*2-move.GetAngle());
@@ -866,14 +866,14 @@ int ShotInf::CalcReflect()
 
 int ShotInf::CalcAccelerateSlow()
 {
-    if (state9c == 1)
+    if (state == 1)
         move.addSpeed(.1f);
     return 0;
 }
 
 int ShotInf::CalcDecelerate()
 {
-    if (state9c == 1)
+    if (state == 1)
         move.addSpeed(-.22f);
     if (GetTimer() >= 20)
         return -1;
@@ -882,7 +882,7 @@ int ShotInf::CalcDecelerate()
 
 int ShotInf::CalcSlowStart()
 {
-    if (state9c != 1)
+    if (state != 1)
         return 0;
     if (GetTimer() < 120) {
         if (move.getSpeed() > 0) {
@@ -935,7 +935,7 @@ int ShotInf::CalcTrail()
 
 int ShotInf::CalcClearPath()
 {
-    auto def = slot->getPlayer()->getShotType(shotID);
+    auto def = slot->getPlayer()->getShotType(definitionID);
     if (timer == def->value40) {
         move.setSpeed(0);
         move.setVelocityFixed(1);
@@ -956,7 +956,7 @@ int ShotInf::CalcClearPath()
 
 int ShotInf::CalcCurveUp()
 {
-    if (state9c == 1) {
+    if (state == 1) {
         move.addSpeed(.1f);
         move.addRotation((-PI/2-move.GetAngle())*.05f);
     }
@@ -976,7 +976,7 @@ static bool isBeam(PlayerShotDataInf *data, int option, int index)
 
 int ShotInf::CalcBeam()
 {
-    auto def = slot->getPlayer()->getShotType(shotID);
+    auto def = slot->getPlayer()->getShotType(definitionID);
     FVector pos, delta;
     if (option)
         option->getNext().convert(pos);
@@ -990,7 +990,7 @@ int ShotInf::CalcBeam()
         move.setRotation((to-from)*.4f+from);
     else
         move.setRotation(to);
-    if (state9c == 2)
+    if (state == 2)
         return 0;
     g_Sound.setPan(20,slot->getPlayer()->getPosition().x);
     if (size.x < 512) {
@@ -1013,11 +1013,11 @@ int ShotInf::CalcBeam()
         area->setDamage(def->damage);
         area->setRotation(move.GetAngle());
     }
-    if (!stateA4 && state9c == 1 && stateA8 == 1) {
+    if (!stateA4 && state == 1 && stateA8 == 1) {
         getShotVisual().sendInterrupt3();
         stateA8 = 0;
     }
-    if (state9c == 1) {
+    if (state == 1) {
         if (!def->value3c && owner->getShotClock() < 0)
             goto stop;
         if (slot->getPlayer()->GetState() == 2)
@@ -1043,7 +1043,7 @@ int ShotInf::CalcBeam()
         auto box = hit.getHit();
         if (box)
             box->setFree();
-        state9c = 2;
+        state = 2;
         getShotVisual().sendInterrupt1();
         owner->setLaserState(def->group,0,0);
         g_Sound.Stop(20);
@@ -1055,7 +1055,7 @@ end:
 
 int ShotInf::CalcWideBeam()
 {
-    auto def = slot->getPlayer()->getShotType(shotID);
+    auto def = slot->getPlayer()->getShotType(definitionID);
     FVector pos, delta;
     if (option)
         option->getNext().convert(pos);
@@ -1070,7 +1070,7 @@ int ShotInf::CalcWideBeam()
         move.setRotation((to-from)*.1f+from);
     else
         move.setRotation(to);
-    if (state9c == 2)
+    if (state == 2)
         return 0;
     g_Sound.setPan(20,slot->getPlayer()->getPosition().x);
     if (size.x < 512) {
@@ -1091,11 +1091,11 @@ int ShotInf::CalcWideBeam()
     if (area) {
         area->setPosition(pos);
     }
-    if (!stateA4 && state9c == 1 && stateA8 == 1) {
+    if (!stateA4 && state == 1 && stateA8 == 1) {
         getShotVisual().sendInterrupt3();
         stateA8 = 0;
     }
-    if (state9c == 1) {
+    if (state == 1) {
         if (!def->value3c && owner->getShotClock() < 0)
             goto stop;
         if (g_Front && g_Front->isMessage())
@@ -1109,7 +1109,7 @@ int ShotInf::CalcWideBeam()
         auto box = hit.getHit();
         if (box)
             box->setFree();
-        state9c = 2;
+        state = 2;
         getShotVisual().sendInterrupt1();
         owner->setLaserState(def->group,0,0);
         g_Sound.Stop(20);
@@ -1168,7 +1168,7 @@ int ShotInf::HitLargeGlint(const FVector &, const Vector2 *, float, float)
 
 int ShotInf::HitBurst(const FVector &, const Vector2 *, float, float)
 {
-    auto def = slot->getPlayer()->getShotType(shotID);
+    auto def = slot->getPlayer()->getShotType(definitionID);
     auto area = slot->getHit()->getHit(slot->getHit()->newCircle(move.getPosition(),24,1,16,def->damage));
     if (!area)
         return 0;
@@ -1177,7 +1177,7 @@ int ShotInf::HitBurst(const FVector &, const Vector2 *, float, float)
     area->setRotation(-PI/2);
     area->setShotFlag(1);
     getShotVisual().sendInterrupt1();
-    state9c = 2;
+    state = 2;
     area = hit.getHit();
     if (!area)
         return 0;
@@ -1192,14 +1192,14 @@ int ShotInf::HitBurst(const FVector &, const Vector2 *, float, float)
 
 int ShotInf::HitExpanding(const FVector &, const Vector2 *, float, float)
 {
-    auto def = slot->getPlayer()->getShotType(shotID);
+    auto def = slot->getPlayer()->getShotType(definitionID);
     auto area = slot->getHit()->getHit(slot->getHit()->newCircle(move.getPosition(),24,def->f0,20,def->damage));
     if (!area)
         return 0;
     area->setInterval(4);
     area->setShotFlag(1);
     getShotVisual().sendInterrupt1();
-    state9c = 2;
+    state = 2;
     move.setSpeed(2);
     area->setPositionMove(move);
     area = hit.getHit();
@@ -1228,7 +1228,7 @@ int ShotInf::HitWideBeam(const FVector &, const Vector2 *, float, float)
 
 int ShotInf::HitBeam(const FVector &pos, const Vector2 *extent, float rotation, float radius)
 {
-    auto def = slot->getPlayer()->getShotType(shotID);
+    auto def = slot->getPlayer()->getShotType(definitionID);
     stateA4 = 1;
     if (stateA8 == 0) {
         getShotVisual().sendInterrupt2();

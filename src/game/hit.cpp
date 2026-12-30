@@ -47,7 +47,7 @@ void HitInf::Calc()
     angle += turn;
     last = 0;
     timer--;
-    --interval;
+    --delay;
     if (timer <= 0)
         setFree();
 }
@@ -183,9 +183,9 @@ HitID HitCtrlInf::newCircle(const FVector &pos, float r, float growth, int durat
 int HitInf::setBox(const FVector &pos, float w, float h, float a, int duration, int power)
 {
     flags.active = 1;
-    flags.shape = 0;
-    flags.bit4 = 0;
-    flags.bit6 = 0;
+    flags.shape = Box;
+    flags.bomb = 0;
+    flags.itemReward = 0;
     move.Init();
     setPosition(pos);
     size.x = w;
@@ -194,35 +194,35 @@ int HitInf::setBox(const FVector &pos, float w, float h, float a, int duration, 
     turn = 0;
     timer = duration;
     damage = power;
-    state98 = 0;
+    totalDamage = 0;
     limit = 9999999;
-    stateA0 = 1;
-    stateB4 = 0;
+    hitInterval = 1;
+    callback = NoCallback;
     last = 0;
-    interval = 0;
-    stateAc = 0;
+    delay = 0;
+    damageGroup = 0;
     return id.getID();
 }
 
 int HitInf::setCircle(const FVector &pos, float r, float rate, int duration, int power)
 {
     flags.active = 1;
-    flags.shape = 1;
-    flags.bit4 = 0;
-    flags.bit6 = 0;
+    flags.shape = Circle;
+    flags.bomb = 0;
+    flags.itemReward = 0;
     move.Init();
     setPosition(pos);
     radius = r;
     growth = rate;
     timer = duration;
     damage = power;
-    state98 = 0;
+    totalDamage = 0;
     limit = 9999999;
-    stateA0 = 1;
-    stateB4 = 0;
+    hitInterval = 1;
+    callback = NoCallback;
     last = 0;
-    interval = 0;
-    stateAc = 0;
+    delay = 0;
+    damageGroup = 0;
     return id.getID();
 }
 
@@ -264,7 +264,7 @@ void HitInf::setFree()
 
 ShotInf *HitInf::getShot()
 {
-    return getSlot()->getPlayer()->getShot(state90);
+    return getSlot()->getPlayer()->getShot(shotID);
 }
 
 static int ShotHit(HitInf *hit, const FVector &pos, const Vector2 *extent, float angle, float radius)
@@ -290,11 +290,11 @@ static int BeamHit(HitInf *hit, const FVector &pos, const Vector2 *, float, floa
     return damage;
 }
 
-HitCallback const g_HitCallbacks[3] = {nullptr, ShotHit, BeamHit};
+static const HitInf::HitFunc g_HitCallbacks[HitInf::CallbackCount] = {nullptr, ShotHit, BeamHit};
 
 bool HitInf::isHit(const FVector &pos, const Vector2 *extent, float rotation, float r)
 {
-    if (flags.shape == 0)
+    if (flags.shape == Box)
     {
         if (extent)
         {
@@ -327,7 +327,7 @@ bool HitInf::isHit(const FVector &pos, const Vector2 *extent, float rotation, fl
             }
         }
     }
-    else if (flags.shape == 1)
+    else if (flags.shape == Circle)
     {
         if (extent)
         {
@@ -351,7 +351,7 @@ bool HitInf::isHit(const FVector &pos, const Vector2 *extent, float rotation, fl
             }
         }
     }
-    else if (flags.shape == 2)
+    else if (flags.shape == Ellipse)
     {
         if (extent)
         {
@@ -384,7 +384,7 @@ bool HitInf::isHit(const FVector &pos, const Vector2 *extent, float rotation, fl
             }
         }
     }
-    else if (flags.shape == 3)
+    else if (flags.shape == Polygon)
     {
         if (extent)
         {
@@ -397,7 +397,7 @@ bool HitInf::isHit(const FVector &pos, const Vector2 *extent, float rotation, fl
                                  move.getPosition().y,
                                  radius,
                                  angle,
-                                 stateB8))
+                                 outerVertexCount))
             {
                 return true;
             }
@@ -411,13 +411,13 @@ bool HitInf::isHit(const FVector &pos, const Vector2 *extent, float rotation, fl
                                    move.getPosition().y,
                                    radius,
                                    angle,
-                                   stateB8))
+                                   outerVertexCount))
             {
                 return true;
             }
         }
     }
-    else if (flags.shape == 4)
+    else if (flags.shape == Star)
     {
         if (extent)
         {
@@ -429,9 +429,9 @@ bool HitInf::isHit(const FVector &pos, const Vector2 *extent, float rotation, fl
                               move.getPosition().x,
                               move.getPosition().y,
                               radius,
-                              value1c,
+                              innerRadius,
                               angle,
-                              stateB8))
+                              outerVertexCount))
             {
                 return true;
             }
@@ -444,9 +444,9 @@ bool HitInf::isHit(const FVector &pos, const Vector2 *extent, float rotation, fl
                                 move.getPosition().x,
                                 move.getPosition().y,
                                 radius,
-                                value1c,
+                                innerRadius,
                                 angle,
-                                stateB8))
+                                outerVertexCount))
             {
                 return true;
             }
@@ -479,18 +479,18 @@ int HitCtrlInf::Damage(const FVector &pos,
         }
     }
     total += amount;
-    int seen[4] = {0, 0, 0, 0};
-    int power[4] = {0, 0, 0, 0};
-    int applied[4] = {0, 0, 0, 0};
+    int seen[HitInf::DamageGroups] = {0, 0, 0, 0};
+    int power[HitInf::DamageGroups] = {0, 0, 0, 0};
+    int applied[HitInf::DamageGroups] = {0, 0, 0, 0};
     int n = 0;
     for (auto item : live)
     {
         ++n;
-        if (!(**item)->timer.IsMultiple((**item)->stateA0))
+        if (!(**item)->timer.IsMultiple((**item)->hitInterval))
         {
             continue;
         }
-        if ((**item)->interval > 0)
+        if ((**item)->delay > 0)
         {
             continue;
         }
@@ -502,15 +502,15 @@ int HitCtrlInf::Damage(const FVector &pos,
         {
             continue;
         }
-        if ((**item)->stateAc > 0 && (**item)->stateAc <= 4)
+        if ((**item)->damageGroup > 0 && (**item)->damageGroup <= HitInf::DamageGroups)
         {
-            if (seen[(**item)->stateAc - 1] && power[(**item)->stateAc - 1] > (**item)->damage)
+            if (seen[(**item)->damageGroup - 1] && power[(**item)->damageGroup - 1] > (**item)->damage)
             {
                 continue;
             }
-            seen[(**item)->stateAc - 1] = 1;
-            total -= applied[(**item)->stateAc - 1];
-            power[(**item)->stateAc - 1] = (**item)->damage;
+            seen[(**item)->damageGroup - 1] = 1;
+            total -= applied[(**item)->damageGroup - 1];
+            power[(**item)->damageGroup - 1] = (**item)->damage;
         }
         if (enemy.getID())
         {
@@ -522,39 +522,39 @@ int HitCtrlInf::Damage(const FVector &pos,
             auto target = enemy.getEnemy();
             if (target)
             {
-                if ((**item)->flags.bit5)
+                if ((**item)->flags.kill)
                 {
                     target->getHP()->setDead();
                     continue;
                 }
             }
         }
-        if (bomb && (**item)->flags.bit4)
+        if (bomb && (**item)->flags.bomb)
         {
             *bomb = 1;
         }
         auto hit = **item;
-        if ((**item)->limit < 9999999 && (**item)->limit <= (**item)->state98)
+        if ((**item)->limit < 9999999 && (**item)->limit <= (**item)->totalDamage)
         {
             (**item)->setFree();
         }
         amount = hit->damage;
         if (!probe)
         {
-            hit->state98 += (**item)->damage;
-            if (hit->stateB4)
+            hit->totalDamage += (**item)->damage;
+            if (hit->callback)
             {
                 hit->target = enemy;
-                int result = g_HitCallbacks[hit->stateB4](**item, pos, extent, rotation, radius);
+                int result = g_HitCallbacks[hit->callback](**item, pos, extent, rotation, radius);
                 if (result >= 0)
                 {
                     amount = result;
                 }
             }
         }
-        if (hit->stateAc > 0 && hit->stateAc <= 4)
+        if (hit->damageGroup > 0 && hit->damageGroup <= HitInf::DamageGroups)
         {
-            applied[hit->stateAc - 1] = amount;
+            applied[hit->damageGroup - 1] = amount;
         }
         total += amount;
         if (contact)
@@ -570,7 +570,7 @@ int HitCtrlInf::Damage(const FVector &pos,
                 point /= 2;
                 point += pos;
                 getWeaponStone(0)->addGauge(point, !target->isWeak() ? total : total * 10, 13);
-                if (hit->flags.bit6)
+                if (hit->flags.itemReward)
                 {
                     target->setItemReward(1);
                 }
