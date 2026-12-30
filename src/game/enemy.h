@@ -323,7 +323,6 @@ struct EnemyCtrlState {
 
 extern unsigned g_LastEnemyID;
 extern int g_NextEnemyID;
-extern int g_PracticeIndex;
 
 class EnemyCtrlInf : public TaskInf {
 public:

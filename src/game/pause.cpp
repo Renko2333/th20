@@ -10,7 +10,7 @@
 #include "scoretext.h"
 #include "help.h"
 #include "option.h"
-#include "enemy.h"
+#include "player.h"
 #include "../core/pad.h"
 
 PauseInf *g_Pause;
@@ -210,16 +210,16 @@ int PauseInf::Calc()
     {
     case 0:
         if (!g_GameData.hasFlag5() && !g_Game->state.bit16 &&
-            g_PracticeIndex < 0 &&
+            g_ExtraGalleryMode < 0 &&
             (PAD_PRESS(0, PAD_PAUSE) || g_Mother.flags.bit3) &&
             g_Game->isActive() && g_Game->getCount() >= 30)
         {
             OpenRegular();
         }
-        if (g_PracticeIndex >= 0 && PAD_PRESS(0, PAD_PAUSE))
+        if (g_ExtraGalleryMode >= 0 && PAD_PRESS(0, PAD_PAUSE))
         {
             g_Mother.setScreenMode(4);
-            g_PracticeIndex = -1;
+            g_ExtraGalleryMode = -1;
             return FUNC_NEXT;
         }
         break;

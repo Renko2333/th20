@@ -31,7 +31,7 @@ const FVector &EnemyID::getPosition()
     return getEnemy() ? getEnemy()->getPosition() : zeroVector;
 }
 int g_NextEnemyID;
-int g_PracticeIndex = -1;
+int g_ExtraGalleryMode = -1;
 using EclFile = std::pair<SptFileHeader *, std::pmr::string>;
 
 std::pmr::list<EclFile> g_EclFiles;

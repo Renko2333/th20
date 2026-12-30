@@ -302,7 +302,7 @@ int EnemyInf::getValueInt(int id)
     case -9906: return data.flags.mirrored;
     case -9905: return g_GameData.getPhase();
     case -9904: return getGamePlayData()->getTotalMisses();
-    case -9899: return g_PracticeIndex;
+    case -9899: return g_ExtraGalleryMode;
     case -9898: return slot->getBullet()->getNumUsed();
     case -9897: return 0;
     case -9896: return slot->getEnemy()->stateE0;
@@ -468,7 +468,7 @@ float EnemyInf::getValueFloat(int id)
     case -9907: return float(g_GameData.getStageCard());
     case -9906: return float(data.flags.mirrored);
     case -9905: return float(g_GameData.getPhase());
-    case -9899: return float(g_PracticeIndex);
+    case -9899: return float(g_ExtraGalleryMode);
     case -9898: return float(slot->getBullet()->getNumUsed());
     case -9887: return float(slot->getEnemy()->stage.state30);
     case -9886: return float(slot->getEnemy()->stage.state34);

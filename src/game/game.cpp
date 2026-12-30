@@ -358,7 +358,7 @@ int GameInf::LoadStage()
             getCharaData(0)->setPower(getCharaData(0)->getPowerBase() * 4);
         }
         g_GameData.resetHiScoreFlag();
-        if (!isReplay() && g_PracticeIndex < 0 && g_Score->getPlayerTable()->playCount < 9999999)
+        if (!isReplay() && g_ExtraGalleryMode < 0 && g_Score->getPlayerTable()->playCount < 9999999)
         {
             g_Score->getPlayerTable()->playCount++;
         }
@@ -755,9 +755,9 @@ int GameInf::StageEnd()
         }
     } else if (g_GameData.getStage() == 7) {
         g_Front->setDone();
-        if (g_PracticeIndex >= 0) {
+        if (g_ExtraGalleryMode >= 0) {
             g_Mother.setScreenMode(4);
-            g_PracticeIndex = -1;
+            g_ExtraGalleryMode = -1;
             return 0;
         }
         startTrophy(18+g_GameData.getCharacter()*8+getCharaData(0)->GetMainStone());

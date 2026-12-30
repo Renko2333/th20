@@ -76,4 +76,5 @@ public:
 };
 
 inline GameInf *g_Game;
+extern int g_ExtraGalleryMode;
 const char *getDataPath(const char *filename);

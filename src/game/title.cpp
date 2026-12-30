@@ -6,7 +6,7 @@
 #include "game.h"
 #include "loading.h"
 #include "front.h"
-#include "enemy.h"
+#include "stone.h"
 #include "carddata.h"
 #include "replay.h"
 #include "scoretext.h"
@@ -324,7 +324,7 @@ int TitleInf::Calc()
         case 0:
         {
             g_CancelScreen = 0;
-            g_PracticeIndex = -1;
+            g_ExtraGalleryMode = -1;
             {
                 std::random_device random;
                 g_GameRandom.Init(random());
@@ -1454,7 +1454,7 @@ int TitleInf::SelectStageList()
                 select.push();
                 setState(2);
                 g_GameData.setStage(select.Get() + 1);
-                g_PracticeIndex = -1;
+                g_ExtraGalleryMode = -1;
                 g_Mother.setScene(7);
                 g_TitleMode = 4;
                 lastStage = select.Get();
@@ -2039,7 +2039,7 @@ int TitleInf::SelectWeapon()
                     g_GameData.setStage(7);
                 }
 
-                g_PracticeIndex = -1;
+                g_ExtraGalleryMode = -1;
                 g_Mother.setScene(7);
             }
 
@@ -5093,7 +5093,7 @@ int TitleInf::SelectTrophy()
                     getCharaData(0)->getCharacter(),
                     g_GameData.getWeaponType());
                 g_GameData.setStageCard(-1);
-                g_PracticeIndex = 1;
+                g_ExtraGalleryMode = 1;
                 g_GameData.setStage(7);
                 setState(2);
                 lastGallery = select.Get();
