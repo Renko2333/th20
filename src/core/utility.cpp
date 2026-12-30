@@ -62,7 +62,7 @@ const char *getDisplayAdapterName(int index)
 }
 
 GameSpeedInf g_GameSpeed;
-GameSpeedInf *g_Speeds[1] = {&g_GameSpeed};
+GameSpeedInf *CTimer::speeds[] = {&g_GameSpeed};
 
 void CTimer::Add(float amount)
 {
@@ -71,9 +71,9 @@ void CTimer::Add(float amount)
         SetMode(0);
         flag.initialized = 1;
     }
-    if (flag.mode >= 1)
+    if (flag.mode >= _countof(speeds))
         flag.mode = 0;
-    auto speed = g_Speeds[flag.mode];
+    auto speed = speeds[flag.mode];
     previous = current;
     if (speed) {
         if (speed->Get() > 0.99f && speed->Get() < 1.01f)
@@ -93,9 +93,9 @@ int CTimer::Tick()
         SetMode(0);
         flag.initialized = 1;
     }
-    if (flag.mode >= 1)
+    if (flag.mode >= _countof(speeds))
         flag.mode = 0;
-    auto speed = g_Speeds[flag.mode];
+    auto speed = speeds[flag.mode];
     previous = current;
     if (speed) {
         if (speed->Get() > 0.99f && speed->Get() < 1.01f) {
@@ -121,7 +121,7 @@ void CTimer::addDirect(float amount)
 
 float CTimer::getSpeed()
 {
-    return g_Speeds[flag.mode]->Get();
+    return speeds[flag.mode]->Get();
 }
 
 Radian Radian::operator-(float angle) const

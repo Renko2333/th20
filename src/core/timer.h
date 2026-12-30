@@ -11,9 +11,9 @@ public:
 };
 
 extern GameSpeedInf g_GameSpeed;
-extern GameSpeedInf *g_Speeds[1];
 
 class CTimer {
+    static GameSpeedInf *speeds[];
 public:
     int previous = 0;
     int current = 0;
