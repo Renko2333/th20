@@ -183,9 +183,9 @@ int EffectInf::Calc()
     g_Sprt->setFieldIndex(player);
     for (int i = 0; i < 1024; ++i)
     {
-        if (!active[i].getSprt())
+        if (!active[i].sprite.getSprt())
         {
-            active[i] = 0;
+            active[i].sprite = 0;
         }
     }
     auto request = &requests[0];

@@ -36,7 +36,9 @@ struct EffectEntry {
     EffectParam copy;
 };
 
-struct EffectSprtID : SprtID { using SprtID::operator=; };
+struct EffectSlot {
+    SprtID sprite;
+};
 
 typedef int (*EffectInitFunc)(SprtInf *, void *, int);
 struct EffectDefinition {
@@ -50,10 +52,10 @@ extern EffectDefinition g_EffectTable[];
 class EffectInf : public TaskInf {
 public:
     std::array<SprtGroupInf *, 3> groups = {nullptr};
-    int state1c = 0, state20 = 0, state24 = 0;
+    int state1c = 0, nextSlot = 0, state24 = 0;
     ThreadInf worker;
     int loaded = 0;
-    std::array<EffectSprtID, 1024> active;
+    std::array<EffectSlot, 1024> active;
     std::array<EffectEntry, 1024> requests;
     int player = 0;
     PlayerSlotInf *slot = nullptr;
@@ -69,12 +71,13 @@ public:
     void AllDelete();
     int getFreeSlot() {
         for (int i = 0; i < 1024; ++i) {
-            int n = state20;
-            ++state20;
-            state20 %= 1024;
-            if (active[state20] == 0)
+            int n = nextSlot;
+            ++nextSlot;
+            nextSlot %= 1024;
+            // The original checks the following slot before returning n.
+            if (active[nextSlot].sprite == 0)
                 return n;
-            if (!active[state20].isDead())
+            if (!active[nextSlot].sprite.isDead())
                 return n;
         }
         return -1;
@@ -83,21 +86,21 @@ public:
         int n = getFreeSlot();
         if (n == -1 || n >= 1024)
             return 0;
-        active[n] = groups[group]->sprtNew(nullptr,script,&pos,angle,-1,nullptr);
+        active[n].sprite = groups[group]->sprtNew(nullptr,script,&pos,angle,-1,nullptr);
         return n | 0x80000000;
     }
     int addSprite(SprtID id) {
         int n = getFreeSlot();
         if (n == -1 || n >= 1024)
             return 0;
-        active[n] = id;
+        active[n].sprite = id;
         return n | 0x80000000;
     }
     int RegisterEffect(int index, void *arg, SprtInf *sprite) {
         int n = getFreeSlot();
         if (n == -1 || n >= 1024)
             return 0;
-        active[n] = New(index,arg,sprite);
+        active[n].sprite = New(index,arg,sprite);
         return n | 0x80000000;
     }
     int Calc();
