@@ -1,11 +1,16 @@
 #pragma once
+#include "stone.h"
+
+constexpr int STAGE_ACTOR_COUNT = 4;
 
 struct StageActorInf {
-    int sprites[2][3];
-    int animation[2];
-    int name[2];
-    int gauge[2];
-    int index;
+    using Sprite = int[2];  // Group, script.
+
+    int spell[2][3];        // Group, script, keep background.
+    Sprite animation;
+    Sprite name;
+    Sprite portrait;
+    int nameIndex;
 };
 
 struct StageDataInf {
@@ -13,11 +18,11 @@ struct StageDataInf {
     const char *background;
     const char *script;
     const char *music[2];
-    const char *messages[16];
+    const char *messages[CHARACTER_COUNT * MAIN_STONE_COUNT];
     const char *logo;
     int musicIndex[2];
     int state60;
-    StageActorInf actors[4];
+    StageActorInf actors[STAGE_ACTOR_COUNT];
 };
 
 extern StageDataInf g_Stages[8];

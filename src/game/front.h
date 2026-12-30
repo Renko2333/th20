@@ -3,13 +3,14 @@
 #include "../core/task.h"
 #include "select.h"
 #include "message.h"
+#include "stagedata.h"
 #include <cstdint>
 
 class MsgInf {
 public:
     int state = 0;
     CTimer time, time2, time3;
-    std::array<SprtID,4> faces, portraits;
+    std::array<SprtID,STAGE_ACTOR_COUNT> faces, portraits;
     SprtID id54, id58, id5c, id60, id64, id68, id6c, id70;
     int state74 = 0, state78 = 0;
     CursorInf choice;

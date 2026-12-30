@@ -819,13 +819,13 @@ void CardInf::Start(int id, char *title, int frames, int actor)
     slot->getEffect()->getSprtGroup(0)->sprtNew("effect", 13);
     int index = actor;
     int variant = id >= 88 && id <= 92 ? 1 : 0;
-    if (g_Stage->actors[index].sprites[variant][0] >= 0)
+    if (g_Stage->actors[index].spell[variant][0] >= 0)
     {
         label = getEnemy(0)
-                    ->getSprtGroup(g_Stage->actors[index].sprites[variant][0])
-                    ->sprtNew(nullptr, g_Stage->actors[index].sprites[variant][1]);
+                    ->getSprtGroup(g_Stage->actors[index].spell[variant][0])
+                    ->sprtNew(nullptr, g_Stage->actors[index].spell[variant][1]);
     }
-    setBackground(g_Stage->actors[index].sprites[variant][2]);
+    setBackground(g_Stage->actors[index].spell[variant][2]);
     if (g_Stage->actors[actor].animation[0] != -1)
     {
         getEnemy(0)

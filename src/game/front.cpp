@@ -63,14 +63,14 @@ int FrontInf::LoadStage()
     {
         messageData = savedMessages;
         DebugPrint("%s load Skip\n",
-                   g_Stage->messages[g_GameData.getCharacter() * 8 +
+                   g_Stage->messages[g_GameData.getCharacter() * MAIN_STONE_COUNT +
                                      g_GameData.getWeaponType()]);
         savedMessages = nullptr;
     }
     else
     {
         messageData = (MessageTable *)fileLoad(
-            getDataPath(g_Stage->messages[g_GameData.getCharacter() * 8 +
+            getDataPath(g_Stage->messages[g_GameData.getCharacter() * MAIN_STONE_COUNT +
                                           g_GameData.getWeaponType()]),
             nullptr, 0);
         if (!messageData)
@@ -349,7 +349,7 @@ MsgInf::MsgInf(MsgCommand *source)
 
 MsgInf::~MsgInf()
 {
-    for (int i = 0; i < 4; ++i)
+    for (int i = 0; i < STAGE_ACTOR_COUNT; ++i)
     {
         faces[i].setErase();
         portraits[i].setErase();
@@ -365,7 +365,7 @@ MsgInf::~MsgInf()
 
 void MsgInf::setDisplay()
 {
-    for (int i = 0; i < 4; ++i)
+    for (int i = 0; i < STAGE_ACTOR_COUNT; ++i)
     {
         faces[i].setDraw();
         portraits[i].setDraw();
@@ -382,7 +382,7 @@ void MsgInf::setDisplay()
 
 void MsgInf::setLinesHidden()
 {
-    for (int i = 0; i < 4; ++i)
+    for (int i = 0; i < STAGE_ACTOR_COUNT; ++i)
     {
         faces[i].setHidden();
         portraits[i].setHidden();
@@ -1104,9 +1104,9 @@ void FrontInf::sprtNewName()
         int script = 150;
         if (g_GameData.getPhase() >= 41)
         {
-            if (g_Stage->actors[0].index >= 0)
+            if (g_Stage->actors[0].nameIndex >= 0)
             {
-                script += g_Stage->actors[0].index;
+                script += g_Stage->actors[0].nameIndex;
             }
             else
             {
@@ -1115,9 +1115,9 @@ void FrontInf::sprtNewName()
         }
         else
         {
-            if (g_Stage->actors[1].index >= 0)
+            if (g_Stage->actors[1].nameIndex >= 0)
             {
-                script += g_Stage->actors[1].index;
+                script += g_Stage->actors[1].nameIndex;
             }
             else
             {
@@ -1351,17 +1351,17 @@ int MsgInf::Anim()
                 faces[i] = getPlayer(0)->getSprtGroup()->sprtNew(nullptr,scripts[g_GameData.getCharacter()]);
                 faces[i].sendInterruptNowVariant(i+getCharaData(0)->GetMainStone()/2*10+10);
             } else
-                faces[i] = getEnemy(0)->getSprtGroup(g_Stage->actors[i].gauge[0])->sprtNew(nullptr,g_Stage->actors[i].gauge[1]);
+                faces[i] = getEnemy(0)->getSprtGroup(g_Stage->actors[i].portrait[0])->sprtNew(nullptr,g_Stage->actors[i].portrait[1]);
             break;
         }
         case 2: {
             int i = data->i[0];
-            portraits[i] = getEnemy(0)->getSprtGroup(g_Stage->actors[i].gauge[0])->sprtNew(nullptr,g_Stage->actors[i].gauge[1]);
+            portraits[i] = getEnemy(0)->getSprtGroup(g_Stage->actors[i].portrait[0])->sprtNew(nullptr,g_Stage->actors[i].portrait[1]);
             state138 = 0;
             break;
         }
         case 31:
-            portraits[1] = getEnemy(0)->getSprtGroup(g_Stage->actors[1].gauge[0])->sprtNew(nullptr,g_Stage->actors[1].gauge[1]);
+            portraits[1] = getEnemy(0)->getSprtGroup(g_Stage->actors[1].portrait[0])->sprtNew(nullptr,g_Stage->actors[1].portrait[1]);
             state138 = 0;
             break;
         case 25:
@@ -1419,7 +1419,7 @@ int MsgInf::Anim()
                 portraits[data->i[1]].sendAnimInterrupt2();
             break;
         case 7:
-            for (int i = 0; i < 4; ++i) {
+            for (int i = 0; i < STAGE_ACTOR_COUNT; ++i) {
                 portraits[i].sendInterruptNow3();
                 if (i == data->i[0])
                     faces[data->i[0]].sendAnimInterrupt2();
@@ -1437,7 +1437,7 @@ int MsgInf::Anim()
             flags.bit1 = 0;
             break;
         case 8:
-            for (int i = 0; i < 4; ++i) {
+            for (int i = 0; i < STAGE_ACTOR_COUNT; ++i) {
                 faces[i].sendInterruptNow3();
                 if (i == data->i[0])
                     portraits[data->i[0]].sendAnimInterrupt2();
@@ -1466,7 +1466,7 @@ int MsgInf::Anim()
             flags.bit1 = 0;
             break;
         case 9:
-            for (int i = 0; i < 4; ++i) {
+            for (int i = 0; i < STAGE_ACTOR_COUNT; ++i) {
                 faces[i].sendInterruptNow3();
                 portraits[i].sendInterruptNow3();
             }
