@@ -12,7 +12,7 @@
 #include "pause.h"
 #include "mother.h"
 #include "ascii.h"
-#include "stonemenu.h"
+#include "stone.h"
 #include "weaponstone.h"
 
 ReplayInf *g_Replay;

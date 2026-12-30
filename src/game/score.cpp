@@ -2,7 +2,7 @@
 #include "score.h"
 #include "fps.h"
 #include "card.h"
-#include "stonemenu.h"
+#include "stone.h"
 #include "../core/log.h"
 #include "../pack/LzssUtil.h"
 #include "../core/filectrl.h"
@@ -73,7 +73,7 @@ void ScoreSystemInf::Init()
         change[i] = BYTE(g_EffectRandom.Rand() & 255);
     for (int i = 0; i < 32; ++i)
         history[i] = BYTE(g_EffectRandom.Rand() & 255);
-    acquired.at(8) = 9;
+    acquired.at(int(StoneType::STONE_COMMON)) = 9;
     setUpdated();
 }
 

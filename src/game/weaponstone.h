@@ -1,5 +1,6 @@
 #pragma once
 #include "player.h"
+#include "stone.h"
 #include "scenes.h"
 
 // The slot numbers on unidentified virtual functions refer to the base class.
@@ -83,7 +84,7 @@ StoneBaseInf *startStoneYellowMarisa2();
 StoneBaseInf *startStoneYellowMarisa();
 
 using StoneFactory = StoneBaseInf *(*)();
-extern StoneFactory g_StoneTable[2][9];
+extern StoneFactory g_StoneTable[int(CharacterType::COUNT)][int(StoneType::COUNT)];
 
 class WeaponStoneInf : public TaskInf {
 public:

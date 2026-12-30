@@ -1,5 +1,6 @@
 #pragma once
 #include "player.h"
+#include "stone.h"
 #include "../core/config.h"
 #include <array>
 #include <ctime>
@@ -43,8 +44,8 @@ struct ReplayDataHeaderInf {
     ConfigInf config;
     float slow = 0;
     int stageCount = 0, character = 0;
-    int stones[4] = {0,8,8,8};
-    bool enabled[4] = {false,false,false,false};
+    int stones[int(StoneSlot::COUNT)] = {0,8,8,8};
+    bool enabled[int(StoneSlot::COUNT)] = {false,false,false,false};
     int difficulty = 1, lastStage = 0, continues = 0, card = 0;
 };
 
@@ -67,8 +68,7 @@ struct ReplayFrameDataInf {
 
 class ReplayRecDataInf {
 public:
-    static constexpr int Capacity = 36000;
-    static constexpr int FpsInterval = 30;
+    static constexpr int Capacity = 36000, FpsInterval = 30;
     std::array<ReplayFrameDataInf,Capacity> frames;
     std::array<BYTE,Capacity> speeds = {};
     ReplayFrameDataInf *frame = nullptr;

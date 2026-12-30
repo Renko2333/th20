@@ -7,7 +7,7 @@
 #include "game.h"
 #include "field.h"
 #include "replay.h"
-#include "stonemenu.h"
+#include "stone.h"
 #include "../core/log.h"
 #include "../core/sound.h"
 #include "../core/geometry.h"
@@ -141,7 +141,7 @@ void WeaponStoneInf::setNarrow(int character, int type)
 {
     DELETE_OBJECT(focused);
     getCharaData(0)->setNarrowEnabled(false);
-    if (type == 8)
+    if (type == int(StoneType::STONE_COMMON))
     {
         type = getCharaData(0)->getWeapon(0);
         getCharaData(0)->setNarrowEnabled(true);
@@ -156,7 +156,7 @@ void WeaponStoneInf::setSpecial(int character, int type)
 {
     DELETE_OBJECT(attack);
     getCharaData(0)->setSpecialEnabled(false);
-    if (type == 8)
+    if (type == int(StoneType::STONE_COMMON))
     {
         type = getCharaData(0)->getWeapon(0);
         getCharaData(0)->setSpecialEnabled(true);
@@ -171,7 +171,7 @@ void WeaponStoneInf::setWide(int character, int type)
 {
     DELETE_OBJECT(normal);
     getCharaData(0)->setWideEnabled(false);
-    if (type == 8)
+    if (type == int(StoneType::STONE_COMMON))
     {
         type = getCharaData(0)->getWeapon(0);
         getCharaData(0)->setWideEnabled(true);
