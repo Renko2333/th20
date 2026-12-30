@@ -940,7 +940,7 @@ int BackGroundSceneInf::runScript()
             case 10:
             {
                 eye.setLength(cmd->i[0]);
-                eye.setType(8);
+                eye.setType(INTERP_HERMITE);
                 eye.setStart(camera.eye);
                 eye.setStartSpeed({cmd->f[2], cmd->f[3], cmd->f[4]});
                 eye.setDest({cmd->f[5], cmd->f[6], cmd->f[7]});
@@ -952,7 +952,7 @@ int BackGroundSceneInf::runScript()
             case 11:
             {
                 target.setLength(cmd->i[0]);
-                target.setType(8);
+                target.setType(INTERP_HERMITE);
                 target.setStart(camera.target);
                 target.setStartSpeed({cmd->f[2], cmd->f[3], cmd->f[4]});
                 target.setDest({cmd->f[5], cmd->f[6], cmd->f[7]});

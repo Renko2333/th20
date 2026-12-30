@@ -200,57 +200,57 @@ unsigned getSum(const void *buffer, unsigned length)
 #define BACK(t, k) ((SQUARE((t) - (k)) / SQUARE(1 - (k)) - SQUARE(k) / SQUARE(1 - (k))) / \
                     (1 - SQUARE(k) / SQUARE(1 - (k))))
 
-float getCurveValue(int mode, float time, float duration)
+float getCurveValue(InterpolationMode mode, float time, float duration)
 {
     if (duration == 0)
         return 1;
     float t = time / duration;
     switch (mode) {
-    case 1: return SQUARE(t);
-    case 4: return 1 - SQUARE(1 - t);
-    case 2: return CUBE(t);
-    case 5: return 1 - CUBE(1 - t);
-    case 3: return FOURTH(t);
-    case 6: return 1 - FOURTH(1 - t);
-    case 9:
+    case INTERP_IN_QUAD: return SQUARE(t);
+    case INTERP_OUT_QUAD: return 1 - SQUARE(1 - t);
+    case INTERP_IN_CUBIC: return CUBE(t);
+    case INTERP_OUT_CUBIC: return 1 - CUBE(1 - t);
+    case INTERP_IN_QUART: return FOURTH(t);
+    case INTERP_OUT_QUART: return 1 - FOURTH(1 - t);
+    case INTERP_IN_OUT_QUAD:
         t *= 2;
         return t < 1 ? SQUARE(t) / 2 : (2 - SQUARE(2 - t)) / 2;
-    case 12:
+    case INTERP_OUT_IN_QUAD:
         t *= 2;
         return t < 1 ? 0.5f - SQUARE(1 - t) / 2 : SQUARE(t - 1) / 2 + 0.5f;
-    case 10:
+    case INTERP_IN_OUT_CUBIC:
         t *= 2;
         return t < 1 ? CUBE(t) / 2 : (2 - CUBE(2 - t)) / 2;
-    case 13:
+    case INTERP_OUT_IN_CUBIC:
         t *= 2;
         return t < 1 ? 0.5f - CUBE(1 - t) / 2 : CUBE(t - 1) / 2 + 0.5f;
-    case 11:
+    case INTERP_IN_OUT_QUART:
         t *= 2;
         return t < 1 ? FOURTH(t) / 2 : (2 - FOURTH(2 - t)) / 2;
-    case 14:
+    case INTERP_OUT_IN_QUART:
         t *= 2;
         return t < 1 ? 0.5f - FOURTH(1 - t) / 2 : FOURTH(t - 1) / 2 + 0.5f;
-    case 15: return 0;
-    case 16: return 1;
-    case 18: return sinf(t * PI / 2);
-    case 19: return 1 - sinf(t * PI / 2 + PI / 2);
-    case 20:
+    case INTERP_HOLD: return 0;
+    case INTERP_IMMEDIATE: return 1;
+    case INTERP_OUT_SINE: return sinf(t * PI / 2);
+    case INTERP_IN_SINE: return 1 - sinf(t * PI / 2 + PI / 2);
+    case INTERP_OUT_IN_SINE:
         t *= 2;
         return t < 1 ? sinf(t * PI / 2) / 2 : (1 - sinf(t * PI / 2)) / 2 + 0.5f;
-    case 21:
+    case INTERP_IN_OUT_SINE:
         t *= 2;
         return t < 1 ? (1 - sinf(t * PI / 2 + PI / 2)) / 2 : sinf((t - 1) * PI / 2) / 2 + 0.5f;
-    case 22: t = BACK(t, .25f); return t;
-    case 23: t = BACK(t, .30f); return t;
-    case 24: t = BACK(t, .35f); return t;
-    case 25: t = BACK(t, .38f); return t;
-    case 26: t = BACK(t, .40f); return t;
-    case 27: t = 1 - t; t = 1 - BACK(t, .25f); return t;
-    case 28: t = 1 - t; t = 1 - BACK(t, .30f); return t;
-    case 29: t = 1 - t; t = 1 - BACK(t, .35f); return t;
-    case 30: t = 1 - t; t = 1 - BACK(t, .38f); return t;
-    case 31: t = 1 - t; t = 1 - BACK(t, .40f); return t;
-    case 0:
+    case INTERP_IN_BACK_25: t = BACK(t, .25f); return t;
+    case INTERP_IN_BACK_30: t = BACK(t, .30f); return t;
+    case INTERP_IN_BACK_35: t = BACK(t, .35f); return t;
+    case INTERP_IN_BACK_38: t = BACK(t, .38f); return t;
+    case INTERP_IN_BACK_40: t = BACK(t, .40f); return t;
+    case INTERP_OUT_BACK_25: t = 1 - t; t = 1 - BACK(t, .25f); return t;
+    case INTERP_OUT_BACK_30: t = 1 - t; t = 1 - BACK(t, .30f); return t;
+    case INTERP_OUT_BACK_35: t = 1 - t; t = 1 - BACK(t, .35f); return t;
+    case INTERP_OUT_BACK_38: t = 1 - t; t = 1 - BACK(t, .38f); return t;
+    case INTERP_OUT_BACK_40: t = 1 - t; t = 1 - BACK(t, .40f); return t;
+    case INTERP_LINEAR:
     default:
         return t;
     }

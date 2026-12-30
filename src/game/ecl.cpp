@@ -1075,7 +1075,7 @@ int EnemyDataInf::Exec()
         change.setLength(getValueI(0));
         change.setStartSpeed(begin);
         change.setDestSpeed(end);
-        change.setType(8);
+        change.setType(INTERP_HERMITE);
         change.setStart(move.getPosition());
         FVector target(x > -999999. ? x : move.GetX(),
                        y > -999999. ? y : move.getPositionY(), 0);
@@ -1126,7 +1126,7 @@ int EnemyDataInf::Exec()
             break;
         }
         int mode = getValueI(1);
-        if (mode != 7)
+        if (mode != INTERP_ADD)
         {
             to.x =
                 a > -999999.
@@ -1186,7 +1186,7 @@ int EnemyDataInf::Exec()
             break;
         }
         int mode = getValueI(1);
-        if (mode != 7)
+        if (mode != INTERP_ADD)
             angle = angle > -999999.
                         ? isMirror() && (cmd->code == 441 || cmd->code == 443)
                               ? normalizeAngle(-normalizeAngle(angle - PI / 2) +
@@ -1232,7 +1232,7 @@ int EnemyDataInf::Exec()
             break;
         }
         int mode = getValueI(1);
-        if (mode != 7)
+        if (mode != INTERP_ADD)
             speed = speed > -999999. ? speed : move.getSpeed();
         else
             speed = speed > -999999. ? speed : 0;
@@ -1464,7 +1464,7 @@ int EnemyDataInf::Exec()
                 a = PI / 2 + .05f;
         }
         int mode = getValueI(1);
-        if (mode != 7)
+        if (mode != INTERP_ADD)
         {
             to.x = a;
             to.y = 0;

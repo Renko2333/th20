@@ -908,7 +908,7 @@ handleInterrupt:
             move.setLength(ARG_I(0));
             move.setStartSpeed(beginSpeed);
             move.setDestSpeed(finishSpeed);
-            move.setType(8);
+            move.setType(INTERP_HERMITE);
             if (!flags.moveOffset)
                 move.setStart(position);
             else

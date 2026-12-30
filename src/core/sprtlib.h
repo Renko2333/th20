@@ -659,7 +659,7 @@ class SprtInf : public SprtStateInf
     void setInterpCurve(int frames, const FVector &begin, const FVector &v0, const FVector &end,
                         const FVector &v1)
     {
-        move.start(frames, 8, begin, end, v0, v1);
+        move.start(frames, INTERP_HERMITE, begin, end, v0, v1);
     }
     void setDraw();
     void setHidden();

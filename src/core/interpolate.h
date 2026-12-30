@@ -1,7 +1,24 @@
 #pragma once
 #include "timer.h"
 
-float getCurveValue(int mode, float time, float duration);
+// The BACK suffix gives the turning point of the inward curve as a percentage.
+enum InterpolationMode : int {
+    INTERP_LINEAR,
+    INTERP_IN_QUAD, INTERP_IN_CUBIC, INTERP_IN_QUART,
+    INTERP_OUT_QUAD, INTERP_OUT_CUBIC, INTERP_OUT_QUART,
+    INTERP_ADD, INTERP_HERMITE,
+    INTERP_IN_OUT_QUAD, INTERP_IN_OUT_CUBIC, INTERP_IN_OUT_QUART,
+    INTERP_OUT_IN_QUAD, INTERP_OUT_IN_CUBIC, INTERP_OUT_IN_QUART,
+    INTERP_HOLD, INTERP_IMMEDIATE, INTERP_ACCELERATE,
+    INTERP_OUT_SINE, INTERP_IN_SINE, INTERP_OUT_IN_SINE, INTERP_IN_OUT_SINE,
+    INTERP_IN_BACK_25, INTERP_IN_BACK_30, INTERP_IN_BACK_35,
+    INTERP_IN_BACK_38, INTERP_IN_BACK_40,
+    INTERP_OUT_BACK_25, INTERP_OUT_BACK_30, INTERP_OUT_BACK_35,
+    INTERP_OUT_BACK_38, INTERP_OUT_BACK_40
+};
+
+// ADD, ACCELERATE and HERMITE are evaluated by the interpolators themselves.
+float getCurveValue(InterpolationMode mode, float time, float duration);
 
 template<class T>
 class InterpolateInf {
@@ -13,12 +30,12 @@ public:
     T value = {};
     CTimer timer;
     int duration = 0;
-    int mode = 0;
+    InterpolationMode mode = INTERP_LINEAR;
 
     void Init() { duration = 0; }
     void setLength(int frames) { duration = frames; }
     int length() { return duration; }
-    int setType(int type) { return mode = type; }
+    InterpolationMode setType(int type) { return mode = InterpolationMode(type); }
     void setStart(const T &p) { from = p; }
     void setDest(const T &p) { to = p; }
     void setStartSpeed(const T &p) { startSpeed = p; }
@@ -46,16 +63,16 @@ public:
     float getRate() { return getCurveValue(mode, timer.GetFloat(), float(duration)); }
     bool isRunning() { return timer < duration; }
     operator T() {
-        if (mode == 7) {
+        if (mode == INTERP_ADD) {
             from = T(from) + to;
             value = from;
         }
-        else if (mode == 17) {
+        else if (mode == INTERP_ACCELERATE) {
             from = T(from) + endSpeed;
             endSpeed = endSpeed + to;
             value = from;
         }
-        else if (mode == 8) {
+        else if (mode == INTERP_HERMITE) {
             float t = timer.GetFloat() / duration;
             float h00 = (t - 1) * (t - 1) * (2 * t + 1);
             float h01 = t * t * (3 - 2 * t);
@@ -75,28 +92,28 @@ public:
             if (timer >= duration) {
                 timer = duration;
                 Init();
-                if (mode != 7 && mode != 17)
+                if (mode != INTERP_ADD && mode != INTERP_ACCELERATE)
                     return to;
                 else
                     return from;
             }
         }
         else if (duration == 0) {
-            if (mode != 7 && mode != 17)
+            if (mode != INTERP_ADD && mode != INTERP_ACCELERATE)
                 return to;
             else
                 return from;
         }
-        if (mode == 7) {
+        if (mode == INTERP_ADD) {
             from = T(from) + to;
             value = from;
         }
-        else if (mode == 17) {
+        else if (mode == INTERP_ACCELERATE) {
             from = T(from) + endSpeed;
             endSpeed = endSpeed + to;
             value = from;
         }
-        else if (mode == 8) {
+        else if (mode == INTERP_HERMITE) {
             float t = timer.GetFloat() / duration;
             float h00 = (t - 1) * (t - 1) * (2 * t + 1);
             float h01 = t * t * (3 - 2 * t);
@@ -117,8 +134,8 @@ struct AxisInterpolateInf {
     T value, from, to, startSpeed, endSpeed;
     CTimer timer;
     int duration = 0;
-    int methods[N] = {};
-    int mode = 0;
+    InterpolationMode methods[N] = {};
+    InterpolationMode mode = INTERP_LINEAR;
     struct { unsigned individual : 1; } state = {};
 
     void Init() { duration = 0; }
@@ -128,13 +145,13 @@ struct AxisInterpolateInf {
     void setDest(const T &p) { to = p; }
     void setStartSpeed(const T &p) { startSpeed = p; }
     void setDestSpeed(const T &p) { endSpeed = p; }
-    int setType(int type) {
+    InterpolationMode setType(int type) {
         state.individual = 0;
-        return mode = type;
+        return mode = InterpolationMode(type);
     }
-    int setType(int axis, int type) {
+    InterpolationMode setType(int axis, int type) {
         state.individual = 1;
-        return methods[axis] = type;
+        return methods[axis] = InterpolationMode(type);
     }
     void start() { timer = 0; }
     float getFactor() { return getCurveValue(mode,timer.GetFloat(),float(duration)); }
@@ -145,26 +162,26 @@ struct AxisInterpolateInf {
             if (timer >= duration) {
                 timer = duration;
                 Init();
-                if (mode != 7 && mode != 17)
+                if (mode != INTERP_ADD && mode != INTERP_ACCELERATE)
                     return to;
                 else
                     return from;
             }
         } else if (duration == 0) {
-            if (mode != 7 && mode != 17)
+            if (mode != INTERP_ADD && mode != INTERP_ACCELERATE)
                 return to;
             else
                 return from;
         }
         if (!state.individual) {
-            if (mode == 7) {
+            if (mode == INTERP_ADD) {
                 from = T(from)+to;
                 value = from;
-            } else if (mode == 17) {
+            } else if (mode == INTERP_ACCELERATE) {
                 from = T(from)+endSpeed;
                 endSpeed = endSpeed+to;
                 value = from;
-            } else if (mode == 8) {
+            } else if (mode == INTERP_HERMITE) {
                 float t = timer.GetFloat()/duration;
                 float h00 = (t-1)*(t-1)*(2*t+1);
                 float h01 = t*t*(3-2*t);
@@ -178,14 +195,14 @@ struct AxisInterpolateInf {
             return value;
         } else {
             for (int i = 0; i < N; ++i) {
-                if (methods[i] == 7) {
+                if (methods[i] == INTERP_ADD) {
                     from[i] = from[i]+to[i];
                     value[i] = from[i];
-                } else if (methods[i] == 17) {
+                } else if (methods[i] == INTERP_ACCELERATE) {
                     from[i] = from[i]+endSpeed[i];
                     endSpeed[i] = endSpeed[i]+to[i];
                     value[i] = from[i];
-                } else if (methods[i] == 8) {
+                } else if (methods[i] == INTERP_HERMITE) {
                     float t = timer.GetFloat()/duration;
                     float h00 = (t-1)*(t-1)*(2*t+1);
                     float h01 = t*t*(3-2*t);
