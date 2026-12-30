@@ -284,7 +284,7 @@ int GameInf::LoadStage()
                 g_Score
                     ->getCharaTable(g_GameData.getCharacter(),
                                     g_Score->getSelectedStone(0, g_GameData.getCharacter()))
-                    ->cardScore[g_GameData.getDifficulty()][g_GameData.getStage() - 1]
+                    ->stageScore[g_GameData.getDifficulty()][g_GameData.getStage() - 1]
                     .score);
             g_GameData.setHiDigit(0);
         }
@@ -497,8 +497,8 @@ int GameInf::LoadStage()
     if (!g_Game->isReplay() && !g_GameData.isPractice())
     {
         g_Score->getPlayerTable()
-            ->cardScore[g_GameData.getDifficulty()][g_GameData.getStage() - 1]
-            .state9 = 1;
+            ->stageScore[g_GameData.getDifficulty()][g_GameData.getStage() - 1]
+            .reached = 1;
     }
     g_GameData.initTime();
     Play();
@@ -722,7 +722,7 @@ int GameInf::StageEnd()
             if (g_GameData.isSpellPractice())
                 g_Score->getPlayerTable()->cards[g_GameData.getStageCard()].setScoreValue(g_GameData.getSumScore()/10);
             if (!g_Game->isReplay() && !g_GameData.isSpellPractice())
-                g_Score->getPlayerTable()->cardScore[g_GameData.getDifficulty()][g_GameData.getStage()-1].state8 = 1;
+                g_Score->getPlayerTable()->stageScore[g_GameData.getDifficulty()][g_GameData.getStage()-1].cleared = 1;
             g_Pause->OpenGameOver();
         }
     } else if (g_GameData.getStage() == 6) {
@@ -774,7 +774,7 @@ int GameInf::StageEnd()
             if (!g_GameData.getContinues()) {
                 if (g_Score->getPlayerTable()->noContinue[g_GameData.getDifficulty()] < 99999)
                     g_Score->getPlayerTable()->noContinue[g_GameData.getDifficulty()]++;
-                g_Score->getPlayerTable()->state76f4 = 1;
+                g_Score->getPlayerTable()->extraCleared = 1;
             }
         }
         g_GameData.addPlayTime();
@@ -782,7 +782,7 @@ int GameInf::StageEnd()
     } else {
         if (!g_Game->isReplay()) {
             if (!g_Game->isReplay())
-                g_Score->getPlayerTable()->cardScore[g_GameData.getDifficulty()][g_GameData.getStage()-1].state8 = 1;
+                g_Score->getPlayerTable()->stageScore[g_GameData.getDifficulty()][g_GameData.getStage()-1].cleared = 1;
         }
         g_Mother.setScene(12);
         getGamePlayData()->nextStage();

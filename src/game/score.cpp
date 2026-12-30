@@ -44,9 +44,9 @@ void CharaScoreInf::Init()
     type = 'RC';
     version = 1;
     size = sizeof(CharaScoreInf);
-    for (int i = 0; i < 7; ++i)
+    for (int i = 0; i < DifficultyCount; ++i)
     {
-        for (int j = 0; j < 10; ++j)
+        for (int j = 0; j < BestCount; ++j)
         {
             best[i][j].score = 100000 - j * 10000;
             best[i][j].stage = 1;
@@ -136,15 +136,15 @@ int CharaScoreInf::Insert()
 {
     auto entry = best[g_GameData.getDifficulty()];
     int i;
-    for (i = 0; i < 10; ++i)
+    for (i = 0; i < BestCount; ++i)
     {
         if (entry->score <= g_GameData.getSumScore())
             break;
         ++entry;
     }
-    if (i >= 10)
+    if (i >= BestCount)
         return -1;
-    for (int j = 9; j > i; --j)
+    for (int j = BestCount - 1; j > i; --j)
         best[g_GameData.getDifficulty()][j] = best[g_GameData.getDifficulty()][j - 1];
     entry->score = g_GameData.getSumScore();
     entry->continues = (signed char)g_GameData.getContinues();
@@ -157,9 +157,9 @@ int CharaScoreInf::Insert()
 
 void CharaScoreInf::InsertPractice()
 {
-    if (cardScore[g_GameData.getDifficulty()][g_GameData.getStage() - 1].score <
+    if (stageScore[g_GameData.getDifficulty()][g_GameData.getStage() - 1].score <
         g_GameData.getSumScore())
-        cardScore[g_GameData.getDifficulty()][g_GameData.getStage() - 1].score =
+        stageScore[g_GameData.getDifficulty()][g_GameData.getStage() - 1].score =
             g_GameData.getSumScore();
 }
 

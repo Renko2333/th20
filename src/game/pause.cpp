@@ -370,7 +370,7 @@ void PauseInf::DrawScores()
     pos.x = 48;
     pos.y = 96;
     std::tm date = {};
-    for (int i = 0; i < 10; ++i) {
+    for (int i = 0; i < CharaScoreInf::BestCount; ++i) {
         if (i == index)
             g_Ascii->setColor(0xffffff00);
         else

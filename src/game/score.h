@@ -20,7 +20,6 @@ struct HighScoreEntry {
     std::uint64_t score = 0;
     signed char stage = 0, continues = 0;
     char name[10] = {};
-    BYTE stones[STONE_SLOT_COUNT];
     std::time_t date = 0;
     float slow = 0;
 };
@@ -36,24 +35,28 @@ struct CardRecord {
     void addTry(int type) { if (attempts[type] < 99999) ++attempts[type]; }
 };
 
-struct ScoreSpellInf {
+struct ScoreStageInf {
     std::uint64_t score = 0;
-    signed char state8 = 0, state9 = 0;
-    bool isStage() { return state9 || state8; }
+    signed char cleared = 0, reached = 0;
     BYTE stateA[2] = {};
+    bool isStageOpen() { return reached || cleared; }
 };
 
 struct CharaScoreInf : public ScoreChunkInf {
+    // Stored difficulty rows include entries beyond the five selectable difficulties.
+    static constexpr int DifficultyCount = 7;
+    static constexpr int BestCount = 10;
+
     int player = 0;
     int stone = 0;
-    HighScoreEntry best[7][10] = {0};
+    HighScoreEntry best[DifficultyCount][BestCount] = {0};
     std::array<CardRecord,123> cards = {0};
     int playCount = 0;
     std::uint64_t total = 0;
-    std::array<int,7> clearCount = {};
-    std::array<int,7> noContinue = {};
-    int cleared = 0, state76f4 = 0;
-    ScoreSpellInf cardScore[7][9];
+    std::array<int, DifficultyCount> clearCount = {};
+    std::array<int, DifficultyCount> noContinue = {};
+    int cleared = 0, extraCleared = 0;
+    ScoreStageInf stageScore[DifficultyCount][9];
     void Init();
     int Insert();
     void InsertPractice();

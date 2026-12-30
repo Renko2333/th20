@@ -785,8 +785,8 @@ int TitleInf::SelectStageListDraw()
                     if (select == i - 1)
                     {
                         if (g_Score->getPlayerTable()
-                                ->cardScore[g_GameData.getDifficulty()][i - 1]
-                                .isStage())
+                                ->stageScore[g_GameData.getDifficulty()][i - 1]
+                                .isStageOpen())
                         {
                             if (sub != 3 || timer % 4 < 2)
                             {
@@ -808,8 +808,8 @@ int TitleInf::SelectStageListDraw()
                     }
 
                     if (!g_Score->getPlayerTable()
-                             ->cardScore[g_GameData.getDifficulty()][i - 1]
-                             .isStage())
+                             ->stageScore[g_GameData.getDifficulty()][i - 1]
+                             .isStageOpen())
                     {
                         g_Ascii->Printf(pos, "%s", g_StageNames[i]);
                         pos.x += 144;
@@ -824,7 +824,7 @@ int TitleInf::SelectStageListDraw()
                             pos,
                             "%.7d0",
                             g_Score->getPlayerTable()
-                                ->cardScore[g_GameData.getDifficulty()][i - 1]
+                                ->stageScore[g_GameData.getDifficulty()][i - 1]
                                 .score);
                         pos.x -= 144;
                     }
@@ -1330,8 +1330,8 @@ int TitleInf::SelectStageList()
             if (PAD_PRESS(0, PAD_OK | PAD_SHOT))
             {
                 if (!g_Score->getPlayerTable()
-                         ->cardScore[g_GameData.getDifficulty()][select.Get()]
-                         .isStage())
+                         ->stageScore[g_GameData.getDifficulty()][select.Get()]
+                         .isStageOpen())
                 {
                     g_Sound.Play(16, 0);
                     break;
@@ -2628,7 +2628,7 @@ void ScoreInf::AllOpenPractice()
             {
                 for (int j = 0; j < 8; ++j)
                 {
-                    getCharaTable(player, stone)->cardScore[i][j].state9 = 1;
+                    getCharaTable(player, stone)->stageScore[i][j].reached = 1;
                 }
             }
         }
@@ -2922,7 +2922,7 @@ int TitleInf::SelectResultDraw()
                 {
                     std::tm date;
 
-                    for (int i = 0; i < 10; ++i)
+                    for (int i = 0; i < CharaScoreInf::BestCount; ++i)
                     {
                         int b = 255 - i * 16;
                         g_Ascii->setColor(0xffffff00 | b);
@@ -3372,7 +3372,7 @@ int TitleInf::SelectRankingDraw()
             g_Ascii->setShadow(1);
             std::tm date;
 
-            for (int i = 0; i < 10; ++i)
+            for (int i = 0; i < CharaScoreInf::BestCount; ++i)
             {
                 if (noRank)
                 {

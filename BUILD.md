@@ -83,9 +83,11 @@ fc.exe /b .\original\th20.exe .\bin\Matched\th20.exe
 | 工程设置 | 对照结果 |
 |---|---|
 | [预编译头](https://learn.microsoft.com/en-us/cpp/build/reference/yu-use-precompiled-header-file?view=msvc-170) | `core/stdafx.cpp` 用 `/Yc` 创建预编译头，其余 102 个单元用 `/Yu` 读取。保留全部 103 个输入并关闭预编译头后，MAP 中的 `identityMatrix` 从 9 份增至 103 份，调试目录中 `.rdata` 分组的长度从 224,800 增至 231,072 字节。 |
-| [语言模式](https://learn.microsoft.com/en-us/cpp/build/reference/permissive-standards-conformance?view=msvc-170) | 保留 `/std:c++20` 并去掉显式的 `/permissive` 后，MAP 中少了 283 个 `std::forward` 和 106 个单参数 `std::move` 实例。 |
+| [语言模式](https://learn.microsoft.com/en-us/cpp/build/reference/permissive-standards-conformance?view=msvc-170) | `/std:c++20` 隐含 `/permissive-`，工程在其后指定 `/permissive`。去掉后一个选项，MAP 中少了 283 个 `std::forward` 和 106 个单参数 `std::move` 实例。 |
 | [浮点模式](https://learn.microsoft.com/en-us/cpp/build/reference/fp-specify-floating-point-behavior?view=msvc-170) | `/fp:strict` 保留了 [ShotInf::InitDriftAngle](src/game/plyshot.cpp) 中 `PI / 18` 的运行时除法。改用 `/fp:precise` 后，编译器提前计算了这个常量。 |
 | [SDL 检查](https://learn.microsoft.com/en-us/cpp/build/reference/sdl-enable-additional-security-checks?view=msvc-170) | 用 `LINK /dump /headers` 查看原版和原生输出，调试目录的 `feat` 记录都显示 `/sdl=103`。关闭该选项后计数为 0，多个类的构造过程随之改变。 |
+
+在命令行单独试编时也要留意这两个语言选项的先后顺序。以 [CharaScoreInf](src/game/score.h) 的排行榜为例，编译器展开首行 10 项的初始化，再为剩余 60 项调用数组构造例程。按工程的选项顺序编译，`score.obj` 在这里引用 `HighScoreEntry` 的默认构造函数。去掉 `/permissive` 后，同一处改为调用 `__builtin_array_init_helper<HighScoreEntry>`。这两种生成方式在链接前就能区分。
 
 ## 如何复核链接输入
 
