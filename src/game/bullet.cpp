@@ -1977,7 +1977,7 @@ void EtamaInf::Exec()
             continue;
         case ET_LASER:
             switch (op->i0) {
-            case 0: {
+            case LASER_LINE: {
                 LaserLineParam arg;
                 arg.steps = pattern.get()->steps;
                 arg.position = position;
@@ -1997,7 +1997,7 @@ void EtamaInf::Exec()
                 arg.width = op->f1;
                 arg.radius = op->f2;
                 arg.firstStep = op->i2;
-                slot->getLaser()->New(0,&arg);
+                slot->getLaser()->New(LASER_LINE,&arg);
                 ++step;
                 if (cancel) {
                     Break(0);
@@ -2005,7 +2005,7 @@ void EtamaInf::Exec()
                 }
             }
                 break;
-            case 1: {
+            case LASER_INFINITE: {
                 LaserInfiniteParam arg;
                 arg.steps = pattern.get()->steps;
                 arg.flags = op->i3&0xff;
@@ -2024,13 +2024,13 @@ void EtamaInf::Exec()
                 ++step;
                 arg.sound = 18;
                 arg.sound2 = -1;
-                arg.time0 = op->i0;
-                arg.time1 = op->i1;
-                arg.time2 = op->i2;
-                arg.time3 = op->i3;
+                arg.delay = op->i0;
+                arg.expandTime = op->i1;
+                arg.activeTime = op->i2;
+                arg.shrinkTime = op->i3;
                 arg.width = op->f0;
                 arg.radius = op->f1;
-                slot->getLaser()->New(1,&arg);
+                slot->getLaser()->New(LASER_INFINITE,&arg);
                 ++step;
                 if (cancel) {
                     Break(0);

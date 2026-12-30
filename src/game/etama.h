@@ -40,6 +40,8 @@ enum EtamaCommand : int {
     ET_NO_GRAZE_EFFECT = 33
 };
 
+enum LaserType : int { LASER_LINE, LASER_INFINITE, LASER_CURVE, LASER_BEAM };
+
 struct EtamaCmdInf {
     float f0 = 0, f1 = 0, f2 = 0, f3 = 0;
     int i0 = 0, i1 = 0, i2 = 0, i3 = 0;
@@ -52,7 +54,8 @@ struct EtamaArgInf {
     float radius = 0;
     std::pmr::vector<EtamaCmdInf> steps;
     float width = 0, length = 0, value1c = 0, value20 = 0;
-    int time0 = 0, time1 = 0, time2 = 0, time3 = 0, time4 = 0;
+    int laserParam = 0;  // Infinite laser delay, curve point count or beam flags.
+    int expandTime = 0, activeTime = 0, shrinkTime = 0, laserFlags = 0;
     unsigned short mode = 0, state3a = 0;
     int sound = 21, sound2 = 38, firstStep = 0;
     unsigned char state48 = 0;
@@ -63,7 +66,12 @@ struct EtamaArgInf {
 
 struct EtamaFireInf {
     int type = 0, color = 0;
-    FVector position;
+    union {
+        FVector position{};
+        struct {
+            float initialLength, length, maxDistance;
+        } laser;
+    };
     float angle = 0, step = 0, speed = 0, speed2 = 0;
     short count = 0, layers = 0;
 };

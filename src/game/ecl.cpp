@@ -2001,11 +2001,11 @@ int EnemyDataInf::Exec()
     case 701: {
         int emitterIndex = getValueI(0);
         auto [emitter, arg] = getEtamaEdit(emitterIndex);
-        arg->time0 = getValueI(1);
-        arg->time1 = getValueI(2);
-        arg->time2 = getValueI(3);
-        arg->time3 = getValueI(4);
-        arg->time4 = getValueI(5);
+        arg->laserParam = getValueI(1);
+        arg->expandTime = getValueI(2);
+        arg->activeTime = getValueI(3);
+        arg->shrinkTime = getValueI(4);
+        arg->laserFlags = getValueI(5);
         break;
     }
     case 513:
@@ -2150,17 +2150,17 @@ int EnemyDataInf::Exec()
         laser.color = emitter->shot.color;
         laser.angle = normalizeAngle(emitter->shot.angle);
         laser.speed = emitter->shot.speed;
-        laser.initialLength = emitter->shot.position.x;
-        laser.length = emitter->shot.position.y;
-        laser.maxDistance = emitter->shot.position.z;
+        laser.initialLength = emitter->shot.laser.initialLength;
+        laser.length = emitter->shot.laser.length;
+        laser.maxDistance = emitter->shot.laser.maxDistance;
         laser.width = arg->width;
-        laser.flags = arg->time4;
+        laser.flags = arg->laserFlags;
         laser.flags |= 1;
         laser.sound = arg->sound;
         laser.sound2 = arg->sound2;
         laser.radius = arg->radius;
         laser.player = player;
-        slot->getLaser()->New(0, &laser);
+        slot->getLaser()->New(LASER_LINE, &laser);
     }
     break;
     case 703: {
@@ -2180,21 +2180,21 @@ int EnemyDataInf::Exec()
         laser.color = emitter->shot.color;
         laser.angle = normalizeAngle(emitter->shot.angle);
         laser.speed = emitter->shot.speed;
-        laser.initialLength = emitter->shot.position.x;
-        laser.length = emitter->shot.position.y;
+        laser.initialLength = emitter->shot.laser.initialLength;
+        laser.length = emitter->shot.laser.length;
         laser.width = arg->width;
-        laser.time0 = arg->time0;
-        laser.time1 = arg->time1;
-        laser.time2 = arg->time2;
-        laser.time3 = arg->time3;
-        laser.flags = arg->time4;
+        laser.delay = arg->laserParam;
+        laser.expandTime = arg->expandTime;
+        laser.activeTime = arg->activeTime;
+        laser.shrinkTime = arg->shrinkTime;
+        laser.flags = arg->laserFlags;
         laser.flags |= 2;
         laser.sound = arg->sound;
         laser.sound2 = arg->sound2;
         laser.radius = arg->radius;
         laser.id = getValueI(1);
         laser.player = player;
-        int created = slot->getLaser()->New(1, &laser);
+        int created = slot->getLaser()->New(LASER_INFINITE, &laser);
         if (result)
             *result = created;
     }
@@ -2214,13 +2214,13 @@ int EnemyDataInf::Exec()
             laser.position = getPosition() + emitter->origin;
         laser.color = emitter->shot.color;
         laser.angle = normalizeAngle(emitter->shot.angle);
-        laser.flags = arg->time0;
+        laser.flags = arg->laserParam;
         laser.width = arg->width;
-        laser.length = emitter->shot.position.z;
+        laser.length = emitter->shot.laser.maxDistance;
         laser.radius = arg->radius;
         laser.id = getValueI(1);
         laser.player = player;
-        int created = slot->getLaser()->New(3, &laser);
+        int created = slot->getLaser()->New(LASER_BEAM, &laser);
         if (result)
             *result = created;
     }
@@ -2242,13 +2242,13 @@ int EnemyDataInf::Exec()
         laser.angle = normalizeAngle(emitter->shot.angle);
         laser.speed = emitter->shot.speed;
         laser.width = arg->width;
-        laser.count = arg->time0;
+        laser.count = arg->laserParam;
         laser.flags.bit0 = 1;
         laser.sound = arg->sound;
         laser.sound2 = arg->sound2;
         laser.radius = arg->radius;
         laser.player = player;
-        slot->getLaser()->New(2, &laser);
+        slot->getLaser()->New(LASER_CURVE, &laser);
     }
     break;
     case 710:

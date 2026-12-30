@@ -277,7 +277,7 @@ LASER_OVERLAP(LaserInfiniteInf)
 LASER_OVERLAP(LaserCurveInf)
 #undef LASER_OVERLAP
 
-int LaserInf::New(int type, void *args)
+int LaserInf::New(LaserType type, void *args)
 {
     if (count >= 512)
     {
@@ -292,7 +292,7 @@ int LaserInf::New(int type, void *args)
 
     switch (type)
     {
-    case 0: {
+    case LASER_LINE: {
         auto laser = NEW_OBJECT(LaserLineInf);
         if (!laser)
             return 0;
@@ -302,7 +302,7 @@ int LaserInf::New(int type, void *args)
         Add(laser);
         break;
     }
-    case 1: {
+    case LASER_INFINITE: {
         auto laser = NEW_OBJECT(LaserInfiniteInf);
         if (!laser)
             return 0;
@@ -313,7 +313,7 @@ int LaserInf::New(int type, void *args)
         break;
     }
 
-    case 3: {
+    case LASER_BEAM: {
         auto laser = NEW_OBJECT(LaserBeamInf);
         if (!laser)
             return 0;
@@ -324,7 +324,7 @@ int LaserInf::New(int type, void *args)
         break;
     }
 
-    case 2: {
+    case LASER_CURVE: {
         auto laser = NEW_OBJECT(LaserCurveInf);
         if (!laser)
             return 0;
@@ -479,7 +479,7 @@ int LaserLineInf::Init(void *data)
 {
     arg = *(LaserLineParam *)data;
     state = 2;
-    type = 0;
+    type = LASER_LINE;
     bulletType = arg.type;
     variant = arg.color;
     setSlot(arg.player);
@@ -549,7 +549,7 @@ int LaserLineInf::Init(void *data)
     value88 = 1;
     value84 = 1;
     hit = NEW_OBJECT(LaserHitDataInf);
-    hits = 1;
+    hitCapacity = 1;
     return 0;
 }
 
@@ -702,7 +702,7 @@ int LaserLineInf::BreakSplit(unsigned char *cut, int count)
             if (next.length > 16.f * 1.5f)
             {
                 next.position = start + delta * float(first);
-                slot->getLaser()->New(0, &next);
+                slot->getLaser()->New(LASER_LINE, &next);
             }
         }
     }
@@ -856,7 +856,7 @@ int LaserLineInf::Rebound()
                 arg.angle = -angle;
                 arg.speed = actions[ACT_BOUNCE].value10;
                 arg.radius = 0;
-                slot->getLaser()->New(0, &arg);
+                slot->getLaser()->New(LASER_LINE, &arg);
             }
             bounced = 1;
         }
@@ -871,7 +871,7 @@ int LaserLineInf::Rebound()
                 arg.angle = -angle;
                 arg.speed = actions[ACT_BOUNCE].value10;
                 arg.radius = 0;
-                slot->getLaser()->New(0, &arg);
+                slot->getLaser()->New(LASER_LINE, &arg);
             }
             bounced = 1;
         }
@@ -887,7 +887,7 @@ int LaserLineInf::Rebound()
                 arg.angle = normalizeAngle(-angle - PI);
                 arg.speed = actions[ACT_BOUNCE].value10;
                 arg.radius = 0;
-                slot->getLaser()->New(0, &arg);
+                slot->getLaser()->New(LASER_LINE, &arg);
             }
             bounced = 1;
         }
@@ -902,7 +902,7 @@ int LaserLineInf::Rebound()
                 arg.angle = normalizeAngle(-angle - PI);
                 arg.speed = actions[ACT_BOUNCE].value10;
                 arg.radius = 0;
-                slot->getLaser()->New(0, &arg);
+                slot->getLaser()->New(LASER_LINE, &arg);
             }
             bounced = 1;
         }
@@ -1620,7 +1620,7 @@ int LaserInfiniteInf::move()
     }
     angle = normalizeAngleAdd(angle, arg.rotation * g_GameSpeed.Get());
     position = arg.position;
-    if (arg.state.bit0)
+    if (arg.state.followBoss)
     {
         if (slot->getEnemy()->getBoss(0))
         {
@@ -1638,25 +1638,25 @@ int LaserInfiniteInf::move()
     switch (state)
     {
     case 3:
-        if (timer >= arg.time0)
+        if (timer >= arg.delay)
         {
             timer = 0;
             state = 4;
         }
         break;
     case 4:
-        if (timer >= arg.time1)
+        if (timer >= arg.expandTime)
         {
             timer = 0;
             state = 2;
             width = arg.width;
             goto active;
         }
-        width = arg.width * timer.GetFloat() / arg.time1;
+        width = arg.width * timer.GetFloat() / arg.expandTime;
         break;
     case 2:
     active:
-        if (timer >= arg.time2)
+        if (timer >= arg.activeTime)
         {
             timer = 0;
             state = 5;
@@ -1665,11 +1665,11 @@ int LaserInfiniteInf::move()
         break;
     case 5:
     shrink:
-        if (timer >= arg.time3)
+        if (timer >= arg.shrinkTime)
         {
             return 1;
         }
-        width = arg.width - arg.width * timer.GetFloat() / arg.time3;
+        width = arg.width - arg.width * timer.GetFloat() / arg.shrinkTime;
     }
     return 0;
 }
@@ -1678,7 +1678,7 @@ int LaserInfiniteInf::Init(void *data)
 {
     arg = *(LaserInfiniteParam *)data;
     state = 3;
-    type = 1;
+    type = LASER_INFINITE;
     bulletType = arg.type;
     variant = arg.color;
     setSlot(arg.player);
@@ -1728,7 +1728,7 @@ int LaserInfiniteInf::Init(void *data)
     time = 0;
     phase = 0;
     hit = NEW_OBJECT(LaserHitDataInf);
-    hits = 1;
+    hitCapacity = 1;
     if (bulletType == 38)
     {
         flags.bit7 = 1;
@@ -1884,7 +1884,7 @@ int LaserInfiniteInf::BreakSplit(unsigned char *cut, int count)
             next.sound = -1;
             next.sound2 = -1;
             next.player = player;
-            slot->getLaser()->New(0, &next);
+            slot->getLaser()->New(LASER_LINE, &next);
         }
     }
     return 0;
@@ -2345,7 +2345,7 @@ int LaserBeamInf::Init(void *data)
 {
     arg = *(LaserBeamParam *)data;
     state = 3;
-    type = 3;
+    type = LASER_BEAM;
 
     position = arg.position;
     setSlot(arg.player);
@@ -2552,7 +2552,7 @@ int LaserCurveInf::Init(void *data)
     arg = *(LaserCurveParam *)data;
     state1320 = arg.state50;
     state = 2;
-    type = 2;
+    type = LASER_CURVE;
     bulletType = arg.type;
     variant = arg.color;
     setSlot(arg.player);
@@ -2714,9 +2714,9 @@ int LaserCurveInf::Init(void *data)
     value88 = 1;
     value84 = 1;
 
-    hits = arg.count - 1;
+    hitCapacity = arg.count - 1;
     hit = ALLOCATE(LaserHitDataInf,
-                   sizeof(LaserHitDataInf) * hits);
+                   sizeof(LaserHitDataInf) * hitCapacity);
     if (!hit)
     {
         return -1;
@@ -2854,7 +2854,7 @@ int LaserCurveInf::BreakSplit(unsigned char *cut, int count)
             next.time = time2.GetFloat() - first;
             next.sound = -1;
             next.state50 = 999;
-            slot->getLaser()->New(2, &next);
+            slot->getLaser()->New(LASER_CURVE, &next);
         }
     }
     if (keep >= 4)
@@ -3024,7 +3024,7 @@ again:
     auto point = points;
     if (!followHead)
     {
-        if (!flags.bit4)
+        if (!flags.freezeCurve)
         {
             int previous = 0;
             for (int i = 0; i < arg.count; ++i)
@@ -3441,7 +3441,7 @@ void LaserCurveInf::Exec()
             continue;
 
         case ET_FREEZE_CURVE:
-            flags.bit4 = op->i0;
+            flags.freezeCurve = op->i0;
             break;
 
         case ET_NO_GRAZE_EFFECT:

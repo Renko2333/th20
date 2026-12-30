@@ -32,13 +32,13 @@ class LaserDataInf
     {
         unsigned clearable : 1;
         unsigned cancelled : 2;
-        unsigned bit3 : 1, bit4 : 1;
+        unsigned bit3 : 1, freezeCurve : 1;
         unsigned updated : 1;
         unsigned hitReady : 1;
         unsigned bit7 : 1;
     } flags = {};
     int state = 0;
-    int type = 0;
+    LaserType type = LASER_LINE;
     CTimer timer;
     CTimer time;
     CTimer time2;
@@ -63,7 +63,7 @@ class LaserDataInf
     DWORD color = 0;
     int grazeCount = 0;
     LaserHitDataInf *hit = nullptr;
-    int hits = 0;
+    int hitCapacity = 0;
     int hitCount = 0;
     int bulletType = 0;
     int variant = -1;
@@ -525,10 +525,10 @@ struct LaserInfiniteParam
     float initialLength = 0;
     float width = 0;
     float speed = 8;
-    int time0 = 0;
-    int time1 = 0;
-    int time2 = 0;
-    int time3 = 0;
+    int delay = 0;
+    int expandTime = 0;
+    int activeTime = 0;
+    int shrinkTime = 0;
     int sound = 0;
     int sound2 = 0;
     int id = 0;
@@ -539,7 +539,7 @@ struct LaserInfiniteParam
     union {
         struct
         {
-            unsigned bit0 : 1, active : 1;
+            unsigned followBoss : 1, active : 1;
         } state;
         int flags = 0;
     };
@@ -700,7 +700,7 @@ class LaserInf : public TaskInf
     int Calc();
     int Draw();
     void Delete(LaserDataInf *laser);
-    int New(int type, void *args);
+    int New(LaserType type, void *args);
     void Add(LaserDataInf *laser);
     LaserDataInf *getLaser(int id)
     {
