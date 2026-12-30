@@ -7,7 +7,7 @@
 #include "../core/pad.h"
 #include "../core/sound.h"
 #include "playdata.h"
-#include "scenes.h"
+#include "stone.h"
 #include "../core/filectrl.h"
 #include "../core/log.h"
 #include "../core/main.h"

@@ -15,7 +15,7 @@
 #include "game.h"
 #include "mother.h"
 #include "player.h"
-#include "scenes.h"
+#include "../core/thread.h"
 #include "stagedata.h"
 #include "stonemenu.h"
 #include "../core/filectrl.h"

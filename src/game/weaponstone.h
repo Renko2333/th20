@@ -2,7 +2,6 @@
 #include "player.h"
 #include "stone.h"
 #include "itemdata.h"
-#include "scenes.h"
 
 // The slot numbers on unidentified virtual functions refer to the base class.
 // Every slot is also present in all sixteen weapon-specific tables.
