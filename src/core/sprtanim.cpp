@@ -36,7 +36,7 @@ int SprtGroupInf::FindTexture(const char *filename)
     while (name > path && name[-1] != '/' && name[-1] != '\\')
         --name;
 
-    auto header = (SprtHeader *)file;
+    auto header = file;
     for (int i = 0; i < textureCount; i++) {
         const char *texture = (char *)header + header->nameOffset;
         if (!strcmp(texture, name))

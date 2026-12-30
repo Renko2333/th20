@@ -876,7 +876,7 @@ int SprtGroupInf::PreLoad(const char *filename)
 {
     char buffer[MAX_PATH];
     sprintf_s(buffer, "%s", filename);
-    void *source = fileLoad(buffer, nullptr, 0);
+    auto source = (SprtHeader *)fileLoad(buffer, nullptr, 0);
     if (!source)
     {
         return -1;
@@ -889,7 +889,7 @@ int SprtGroupInf::PreLoad(const char *filename)
     std::filesystem::path path(filename);
     name = path.filename().string<char>();
     stem = path.stem().string<char>();
-    SprtHeader *header = (SprtHeader *)source;
+    SprtHeader *header = source;
     for (;;)
     {
         ++numTextures;
@@ -909,7 +909,7 @@ int SprtGroupInf::PreLoad(const char *filename)
     scriptCount = numScripts;
     spriteCount = numSprites;
 
-    header = (SprtHeader *)source;
+    header = source;
     for (;;)
     {
         int result = g_Sprt->preloadTexture(this, index, header);
@@ -1111,7 +1111,7 @@ int SprtCtrlInf::pollLoad()
 SprtGroupInf *SprtCtrlInf::postloadAnim(SprtGroupInf *group)
 {
     DebugPrint("::postloadAnim : %d\n", group->id);
-    void *data = group->file;
+    auto data = group->file;
 
     int n = 0;
 
@@ -1122,7 +1122,7 @@ SprtGroupInf *SprtCtrlInf::postloadAnim(SprtGroupInf *group)
     int textureIndex = 0;
 
     int loaded = 0;
-    SprtHeader *header = (SprtHeader *)data;
+    SprtHeader *header = data;
 
     for (;;)
     {

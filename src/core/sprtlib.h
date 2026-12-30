@@ -991,7 +991,7 @@ class SprtGroupInf
     int id = 0;
     std::pmr::string name;
     std::pmr::string stem;
-    void *file = nullptr;
+    SprtHeader *file = nullptr;
     SprtInf *templates = nullptr;
     int textureCount = 0;
     int scriptCount = 0;
