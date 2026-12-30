@@ -42,8 +42,8 @@ public:
     int OnStoneAttack() override;
     int End() override;
     int Stop() override;
-    Vector2 *getNarrowPoint(int power, int n) override;
-    Vector2 *getWidePoint(int power, int n) override;
+    STONE_OPTION_POINT(getNarrowPoint, 1)
+    STONE_OPTION_POINT(getWidePoint, 0)
 };
 
 StoneBaseInf *startStoneBlueReimu2()
@@ -94,44 +94,4 @@ int StoneBlueReimu2Inf::Stop()
 {
     sprite.setHidden();
     return 0;
-}
-
-Vector2 *StoneBlueReimu2Inf::getNarrowPoint(int power, int n)
-{
-    switch (power) {
-    default:
-        return &getPlayer(0)->getPlayerShotData()->points[index][1][0];
-        break;
-    case 1:
-        return &getPlayer(0)->getPlayerShotData()->points[index][1][n];
-        break;
-    case 2:
-        return &getPlayer(0)->getPlayerShotData()->points[index][1][n+1];
-        break;
-    case 3:
-        return &getPlayer(0)->getPlayerShotData()->points[index][1][n+3];
-        break;
-    case 4:
-        return &getPlayer(0)->getPlayerShotData()->points[index][1][n+6];
-    }
-}
-
-Vector2 *StoneBlueReimu2Inf::getWidePoint(int power, int n)
-{
-    switch (power) {
-    default:
-        return &getPlayer(0)->getPlayerShotData()->points[index][0][0];
-        break;
-    case 1:
-        return &getPlayer(0)->getPlayerShotData()->points[index][0][n];
-        break;
-    case 2:
-        return &getPlayer(0)->getPlayerShotData()->points[index][0][n+1];
-        break;
-    case 3:
-        return &getPlayer(0)->getPlayerShotData()->points[index][0][n+3];
-        break;
-    case 4:
-        return &getPlayer(0)->getPlayerShotData()->points[index][0][n+6];
-    }
 }

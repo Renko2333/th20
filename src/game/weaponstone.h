@@ -57,6 +57,27 @@ public:
     virtual bool isAttackActive() { return attacking; }
 };
 
+#define STONE_OPTION_POINT(Name, focus)                                             \
+    Vector2 *Name(int power, int n) override                                        \
+    {                                                                               \
+        switch (power) {                                                            \
+        default:                                                                    \
+            return &getPlayer(0)->getPlayerShotData()->points[index][focus][0];     \
+            break;                                                                  \
+        case 1:                                                                     \
+            return &getPlayer(0)->getPlayerShotData()->points[index][focus][n];     \
+            break;                                                                  \
+        case 2:                                                                     \
+            return &getPlayer(0)->getPlayerShotData()->points[index][focus][n+1];   \
+            break;                                                                  \
+        case 3:                                                                     \
+            return &getPlayer(0)->getPlayerShotData()->points[index][focus][n+3];   \
+            break;                                                                  \
+        case 4:                                                                     \
+            return &getPlayer(0)->getPlayerShotData()->points[index][focus][n+6];   \
+        }                                                                           \
+    }
+
 struct StoneGaugeInf {
     int value = 0, limit = 1500;
     void Reset() { value = 0; }
