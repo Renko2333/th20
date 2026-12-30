@@ -2074,7 +2074,7 @@ void TitleInf::LoadReplays()
 {
     char filename[64];
 
-    for (int i = 1; i <= 25; ++i)
+    for (int i = 1; i <= REPLAY_PAGE_SIZE; ++i)
     {
         sprintf_s(filename, 64, "th20_%.2d.rpy", i);
         replays[i - 1] = startReadReplay(filename);
@@ -2098,7 +2098,7 @@ void TitleInf::LoadReplays()
 
         if (h != INVALID_HANDLE_VALUE)
         {
-            for (int i = 25; i < 75; ++i)
+            for (int i = REPLAY_PAGE_SIZE; i < REPLAY_PAGE_SIZE * REPLAY_PAGE_COUNT; ++i)
             {
                 WideCharToMultiByte(
                     932,
@@ -2146,10 +2146,10 @@ int TitleInf::SelectReplay()
     {
         case 0:
         {
-            select.SetCount(25);
-            select = lastReplay % 25;
-            select4.SetCount(3);
-            select4 = lastReplay / 25;
+            select.SetCount(REPLAY_PAGE_SIZE);
+            select = lastReplay % REPLAY_PAGE_SIZE;
+            select4.SetCount(REPLAY_PAGE_COUNT);
+            select4 = lastReplay / REPLAY_PAGE_SIZE;
             select4.setLoop(1);
             lastReplay = 0;
 
@@ -2228,10 +2228,10 @@ int TitleInf::SelectReplay()
 
             if (PAD_PRESS(0, PAD_CONFIRM))
             {
-                if (replays[select.Get() + select4.Get() * 25])
+                if (replays[select.Get() + select4.Get() * REPLAY_PAGE_SIZE])
                 {
                     setMenu(4);
-                    replaySlot = select.Get() + select4.Get() * 25;
+                    replaySlot = select.Get() + select4.Get() * REPLAY_PAGE_SIZE;
                     select.push();
                     g_Sound.Play(7, 0);
                     select.SetCount(7);
@@ -2288,7 +2288,7 @@ int TitleInf::SelectReplay()
             if (PAD_PRESS(0, PAD_CANCEL))
             {
                 select.pop();
-                select.SetCount(25);
+                select.SetCount(REPLAY_PAGE_SIZE);
                 select.resetDisabled();
                 setMenu(2);
                 g_Sound.Play(9, 0);
@@ -2359,7 +2359,7 @@ int TitleInf::SelectReplay()
         {
             if (timer >= 6 && flags.replaysReady)
             {
-                for (int i = 0; i < 100; ++i)
+                for (int i = 0; i < ReplayCapacity; ++i)
                 {
                     DeleteTask(replays[i]);
                 }
@@ -2393,9 +2393,9 @@ int TitleInf::SelectReplayDraw()
             FVector pos(32, 80, 0);
             g_Ascii->setShadow(1);
 
-            for (int i = select4.Get() * 25; i < select4.Get() * 25 + 25; ++i)
+            for (int i = select4.Get()*REPLAY_PAGE_SIZE; i < select4.Get()*REPLAY_PAGE_SIZE+REPLAY_PAGE_SIZE; ++i)
             {
-                if (select == i % 25)
+                if (select == i % REPLAY_PAGE_SIZE)
                 {
                     g_Ascii->setColor(0xffffff00);
                 }
@@ -2491,7 +2491,7 @@ int TitleInf::SelectReplayDraw()
             if (timer < 10)
             {
                 pos.y =
-                    replaySlot % 25 * 15 * (10 - timer.GetFloat()) / 10 + 80;
+                    replaySlot % REPLAY_PAGE_SIZE * 15 * (10 - timer.GetFloat()) / 10 + 80;
             }
 
             g_Ascii->setShadow(1);
@@ -3497,12 +3497,12 @@ int TitleInf::SelectSave()
     {
         case 0:
         {
-            select.SetCount(25);
+            select.SetCount(REPLAY_PAGE_SIZE);
             select.setLoop(1);
             select = 0;
             g_GameData.setStage(8);
 
-            for (int i = 1; i <= 25; ++i)
+            for (int i = 1; i <= REPLAY_PAGE_SIZE; ++i)
             {
                 char filename[64];
                 sprintf_s(filename, 64, "th20_%.2d.rpy", i);
@@ -3725,7 +3725,7 @@ int TitleInf::SelectSave()
                 g_Mother.MusicLoad(0, "th20_01");
                 g_Mother.MusicPlay(0, 0);
 
-                for (int i = 0; i < 25; ++i)
+                for (int i = 0; i < REPLAY_PAGE_SIZE; ++i)
                 {
                     DeleteTask(replays[i]);
                 }
@@ -3747,7 +3747,7 @@ int TitleInf::SelectSaveDraw()
             FVector pos(58, 80, 0);
             g_Ascii->setShadow(1);
 
-            for (int i = 0; i < 25; ++i)
+            for (int i = 0; i < REPLAY_PAGE_SIZE; ++i)
             {
                 if (select == i)
                 {

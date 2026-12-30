@@ -49,7 +49,8 @@ public:
     int namePos = 0, noRank = 0;
     CursorInf nameKeys;
     int state5734 = 0, replaySlot = 0, replayStage = 0;
-    std::array<ReplayInf *,100> replays = {nullptr};
+    static constexpr int ReplayCapacity = 100;
+    std::array<ReplayInf *,ReplayCapacity> replays = {nullptr};
     int musicDelay = 0;
     struct {
         unsigned startBgm : 1 = 0;

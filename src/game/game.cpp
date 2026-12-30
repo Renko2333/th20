@@ -589,7 +589,7 @@ GameInf::~GameInf()
     DeleteTask(g_StageClear);
 }
 
-GameInf *GameInf::start(int mode)
+GameInf *GameInf::start(ReplayMode mode)
 {
     auto game = NEW_OBJECT(GameInf);
     g_Main.waitIndex = 0;

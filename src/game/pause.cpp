@@ -117,9 +117,9 @@ PauseInf::~PauseInf()
     DebugPrint("shutdown PauseInf\n");
     g_Func->deleteFunc(calc);
     g_Func->deleteFunc(draw);
-    for (int i = 0; i < 25; ++i)
+    for (int i = 0; i < REPLAY_PAGE_SIZE; ++i)
     {
-        DeleteTask(tasks[i]);
+        DeleteTask(replays[i]);
     }
     g_Pause = nullptr;
 }
@@ -340,13 +340,13 @@ void PauseInf::DrawReplaySave()
 void PauseInf::DrawReplayList()
 {
     FVector pos(48,64,0);
-    for (int i = 0; i < 25; ++i) {
+    for (int i = 0; i < REPLAY_PAGE_SIZE; ++i) {
         if (select == i)
             g_Ascii->setColor(0xffffff00);
         else
             g_Ascii->setColor(0xff808080);
-        if (tasks[i])
-            DrawReplayRow(i,pos,tasks[i]->GetHeader());
+        if (replays[i])
+            DrawReplayRow(i,pos,replays[i]->GetHeader());
         else
             g_Ascii->Printf(pos,"No.%.2d -------- --/--/-- ------ -- St-",i+1);
         pos.y += 15;
@@ -431,7 +431,7 @@ int PauseInf::Draw()
 void PauseInf::OpenPracticeEnd()
 {
     g_GameData.addPlayTime();
-    if (g_Game->playMode == 1) {
+    if (g_Game->playMode == REPLAY_PLAYBACK) {
         g_Mother.setScreenMode(4);
         return;
     }
@@ -489,7 +489,7 @@ void PauseInf::OpenReplayEnd()
 void PauseInf::OpenGameOver()
 {
     g_GameData.addPlayTime();
-    if (g_Game->playMode == 1) {
+    if (g_Game->playMode == REPLAY_PLAYBACK) {
         g_Mother.setScreenMode(4);
         return;
     }
@@ -758,13 +758,13 @@ resume:
             setMenuSub(11);
             sprite.setHidden();
             select.push();
-            select.SetCount(25);
+            select.SetCount(REPLAY_PAGE_SIZE);
             select.setLoop(1);
             select = 0;
-            for (int i = 1; i <= 25; ++i) {
+            for (int i = 1; i <= REPLAY_PAGE_SIZE; ++i) {
                 char file[64];
                 sprintf_s(file,64,"th20_%.2d.rpy",i);
-                tasks[i-1] = startReadReplay(file);
+                replays[i-1] = startReadReplay(file);
             }
         }
         break;
@@ -822,9 +822,9 @@ resume:
                     g_Sound.Play(17,0);
                     char file[64];
                     sprintf_s(file,64,"th20_%.2d.rpy",select.Get()+1);
-                    DeleteTask(tasks[select.Get()]);
+                    DeleteTask(replays[select.Get()]);
                     g_Replay->Save(file,name,0,1);
-                    tasks[select.Get()] = startReadReplay(file);
+                    replays[select.Get()] = startReadReplay(file);
                     setMenuSub(11);
                     strcpy_s(g_Score->getScoreSystem()->name,10,name);
                 } else {
@@ -888,9 +888,9 @@ resume:
             select.SetCount(6);
             select.setLoop(1);
             sprite.sendInterrupt(short(select.Get()+7));
-            for (int i = 0; i < 25; ++i) {
-                DeleteTask(tasks[i]);
-                tasks[i] = nullptr;
+            for (int i = 0; i < REPLAY_PAGE_SIZE; ++i) {
+                DeleteTask(replays[i]);
+                replays[i] = nullptr;
             }
             if (state == 1) {
                 setMenuSub(18);

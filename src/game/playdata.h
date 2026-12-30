@@ -17,6 +17,8 @@ class LaserInf;
 class ItemInf;
 class SmallScoreInf;
 
+enum ReplayMode : int { REPLAY_RECORD, REPLAY_PLAYBACK, REPLAY_LOAD_ONLY };
+
 struct PlayerPoint {
     static constexpr int Scale = 128;
 

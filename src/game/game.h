@@ -39,12 +39,12 @@ public:
     int stateF4 = 0;
     double timeF8 = 0;
     double time100 = 0;
-    int playMode = 0;
+    ReplayMode playMode = REPLAY_RECORD;
     int state10c = 0;
 
     GameInf() noexcept;
     ~GameInf() override;
-    static GameInf *start(int mode);
+    static GameInf *start(ReplayMode mode);
     static void end(void *game);
     int LoadStage();
     static void StageThread(void *);
@@ -63,7 +63,7 @@ public:
     void resetFlag6() { state.bit6 = 0; }
     void setStep(int n) { g_GameData.play.setStep(n); state34 = n; }
     int getCount() { return time.Get(); }
-    int isReplay() { return playMode; }
+    ReplayMode isReplay() { return playMode; }
     int isPaused() { return state.bit0 | state.bit2; }
     int isState2() { return state.bit2; }
     int isStopped() { return state.bit1; }

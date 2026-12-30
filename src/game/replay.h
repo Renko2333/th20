@@ -102,8 +102,8 @@ struct ReplayPlayInf {
 
 class ReplayInf : public TaskInf {
 public:
-    enum { Recording, Playback, LoadOnly };
-    int mode = Recording, fastForwarding = 0;
+    ReplayMode mode = REPLAY_RECORD;
+    int fastForwarding = 0;
     ReplayFileHeaderInf *file = nullptr;
     ReplayDataHeaderInf *header = nullptr;
     std::array<ReplayStageDataHeaderInf *,8> recorded = {nullptr};
@@ -120,7 +120,7 @@ public:
     char filename[256] = {};
 
     ReplayInf() {}
-    int Init(int mode, const char *path);
+    int Init(ReplayMode mode, const char *path);
     int Save(const char *path, const char *name, int slot, int finish);
     int Load(const char *path);
     int CalcSummary(int cleared);
@@ -149,13 +149,16 @@ public:
     int isStopped() { return playFlags.ended; }
     void setPlaybackEnd() { playFlags.ended = 1; }
     void resetPlayback();
-    int isPlaying() { return mode == Playback; }
+    int isPlaying() { return mode == REPLAY_PLAYBACK; }
     ReplayStageDataHeaderInf *getRecord(int index) { return recorded[index]; }
     ReplayStageDataHeaderInf *getStage(int index) { return stages[index].header; }
 };
 
+constexpr int REPLAY_PAGE_SIZE = 25;
+constexpr int REPLAY_PAGE_COUNT = 3;
+
 extern ReplayInf *g_Replay;
 
 extern char g_ReplayPath[256];
-ReplayInf *startReplay(int mode, const char *path);
+ReplayInf *startReplay(ReplayMode mode, const char *path);
 ReplayInf *startReadReplay(const char *name);

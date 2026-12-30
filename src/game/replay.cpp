@@ -39,10 +39,10 @@ ReplayInf::~ReplayInf()
         g_Replay = nullptr;
 }
 
-int ReplayInf::Init(int type, const char *path)
+int ReplayInf::Init(ReplayMode type, const char *path)
 {
     mode = type;
-    if (mode == Recording)
+    if (mode == REPLAY_RECORD)
     {
         blocks[g_GameData.getStage()].InitLinks();
         file = NEW_OBJECT(ReplayFileHeaderInf);
@@ -94,7 +94,7 @@ int ReplayInf::Init(int type, const char *path)
         stage = g_GameData.getStage();
         frame = -1;
     }
-    else if (mode == Playback)
+    else if (mode == REPLAY_PLAYBACK)
     {
         if (Load(path))
         {
@@ -133,7 +133,7 @@ int ReplayInf::Init(int type, const char *path)
         draw = createDrawFuncStop(91, drawFunc, this);
         stage = -1;
     }
-    else if (mode == LoadOnly)
+    else if (mode == REPLAY_LOAD_ONLY)
     {
         if (Load(path))
         {
@@ -164,7 +164,7 @@ int ReplayInf::calcPlayFunc(void *p)
     return static_cast<ReplayInf *>(p)->CalcPlay();
 }
 
-ReplayInf *startReplay(int mode, const char *path)
+ReplayInf *startReplay(ReplayMode mode, const char *path)
 {
     auto replay = NEW_OBJECT(ReplayInf);
     if (replay->Init(mode, path))
@@ -186,7 +186,7 @@ error:
 ReplayInf *startReadReplay(const char *name)
 {
     auto replay = NEW_OBJECT(ReplayInf);
-    if (replay->Init(ReplayInf::LoadOnly, name))
+    if (replay->Init(REPLAY_LOAD_ONLY, name))
     {
         DELETE_OBJECT(replay);
         return nullptr;
@@ -392,7 +392,7 @@ int ReplayInf::CalcSkip()
         return FUNC_NEXT;
     }
 
-    if (mode == Playback)
+    if (mode == REPLAY_PLAYBACK)
     {
         if (PAD_KEY(0, PAD_SKIP) || PAD_KEY(0, PAD_SHOT))
         {
@@ -436,10 +436,10 @@ int ReplayInf::Draw()
         return FUNC_NEXT;
     }
 
-    if (mode == Recording)
+    if (mode == REPLAY_RECORD)
     {
     }
-    else if (mode == Playback)
+    else if (mode == REPLAY_PLAYBACK)
     {
         FVector pos(383, 450, 0);
         g_Ascii->setColor(
@@ -774,7 +774,7 @@ void ReplayInf::Play()
 
     g_PadData[0].ResetRepeat();
 
-    if (mode == Recording)
+    if (mode == REPLAY_RECORD)
     {
         auto record = recorded[g_GameData.getStage()];
         clearBlocks(g_GameData.getStage());
@@ -784,7 +784,7 @@ void ReplayInf::Play()
         record->focused = getPlayer(0)->getFocus();
         frame = 0;
     }
-    else if (mode == Playback)
+    else if (mode == REPLAY_PLAYBACK)
     {
         auto record = stages[g_GameData.getStage()].header;
         stage = g_GameData.getStage();
@@ -813,7 +813,7 @@ void ReplayInf::Stop()
 
 void ReplayInf::setStage()
 {
-    if (mode == Recording)
+    if (mode == REPLAY_RECORD)
     {
         recorded[g_GameData.getStage()] = NEW_OBJECT(ReplayStageDataHeaderInf);
         auto record = recorded[g_GameData.getStage()];
@@ -823,7 +823,7 @@ void ReplayInf::setStage()
         record->stage = (short)g_GameData.getStage();
         record->flags.showDifficulty = isExtraDisplay();
     }
-    else if (mode == Playback)
+    else if (mode == REPLAY_PLAYBACK)
     {
         auto next = &stages[g_GameData.getStage()];
         auto record = next->header;

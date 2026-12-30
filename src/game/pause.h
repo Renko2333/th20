@@ -19,7 +19,7 @@ public:
     SprtID sprite, cursor;
     int state = 0, stateD4 = 0, stateD8 = 0, stateDc = 0;
     int stateE0 = 0, stateE4 = 0, stateE8 = 0, stateEc = 0;
-    std::array<ReplayInf *,50> tasks = {nullptr};
+    std::array<ReplayInf *,50> replays = {nullptr};
     char name[9] = {};
     float value1c4 = 0;
     double value1c8 = 0;

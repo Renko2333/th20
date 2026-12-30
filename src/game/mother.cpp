@@ -721,7 +721,7 @@ int MotherInf::changeMode()
                 DeleteTask(g_Title);
             }
             stateB18 = 1;
-            GameInf::start(0);
+            GameInf::start(REPLAY_RECORD);
             break;
         case 13:
             switch (previousMode) {
@@ -730,10 +730,10 @@ int MotherInf::changeMode()
             }
             currentMode = 7;
             stateB18 = 1;
-            GameInf::start(1);
+            GameInf::start(REPLAY_PLAYBACK);
             break;
         case 12: {
-            int mode = g_Game->isReplay();
+            ReplayMode mode = g_Game->isReplay();
             stateB18 = 0;
             switch (previousMode) {
             case 7:
@@ -749,7 +749,7 @@ int MotherInf::changeMode()
             stateB18 = 1;
             stateB1c = 0;
             getGamePlayData()->resetStage();
-            GameInf::start(0);
+            GameInf::start(REPLAY_RECORD);
             break;
         case 24:
             if (getGamePlayData()->getStage() != getGamePlayData()->getStartStage())
@@ -760,13 +760,13 @@ int MotherInf::changeMode()
             stateB18 = 1;
             stateB1c = 0;
             getGamePlayData()->resetStage();
-            GameInf::start(0);
+            GameInf::start(REPLAY_RECORD);
             break;
         case 22:
             GameInf::end(g_Game);
             currentMode = 7;
             getGamePlayData()->resetStage();
-            GameInf::start(0);
+            GameInf::start(REPLAY_RECORD);
             break;
         case 11:
             GameInf::end(g_Game);
@@ -774,7 +774,7 @@ int MotherInf::changeMode()
             stateB1c = 0;
             currentMode = 7;
             getGamePlayData()->resetStage();
-            GameInf::start(1);
+            GameInf::start(REPLAY_PLAYBACK);
             break;
         case 19:
             GameInf::end(g_Game);
@@ -782,13 +782,13 @@ int MotherInf::changeMode()
             stateB1c = 1;
             currentMode = 7;
             getGamePlayData()->resetStage();
-            GameInf::start(0);
+            GameInf::start(REPLAY_RECORD);
             break;
         case 14:
             GameInf::end(g_Game);
             stateB18 = 1;
             currentMode = 7;
-            GameInf::start(0);
+            GameInf::start(REPLAY_RECORD);
             break;
         case 15:
             switch (previousMode) {
