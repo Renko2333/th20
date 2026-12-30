@@ -32,7 +32,7 @@ const FVector &EnemyID::getPosition()
 }
 int g_NextEnemyID;
 int g_PracticeIndex = -1;
-using EclFile = std::pair<void *, std::pmr::string>;
+using EclFile = std::pair<SptFileHeader *, std::pmr::string>;
 
 std::pmr::list<EclFile> g_EclFiles;
 
@@ -237,7 +237,7 @@ int EclResourceInf::EclIncludes(char *data)
         return 0;
     }
     char *name = (char *)&header[1];
-    for (int i = 0; unsigned(i) < header->count; ++i)
+    for (unsigned i = 0; i < header->count; ++i)
     {
         int index = player + i * 2;
         if (!slot->getEnemy()->getSprtGroup(i + 2))
@@ -269,7 +269,7 @@ int EclResourceInf::EclIncludes(char *data)
         return 0;
     }
     name = (char *)&includes[1];
-    for (int i = 0; unsigned(i) < includes->count; ++i)
+    for (unsigned i = 0; i < includes->count; ++i)
     {
         Load(name);
         name += std::strlen(name) + 1;
@@ -288,7 +288,7 @@ int EclResourceInf::Load(const char *name)
         }
     }
     slot->getEnemy()->names.emplace_back(std::pmr::string(name));
-    void *data = nullptr;
+    SptFileHeader *data = nullptr;
     for (auto &file : g_EclFiles)
     {
         if (file.second == name)
@@ -300,7 +300,7 @@ int EclResourceInf::Load(const char *name)
     }
     if (!data)
     {
-        data = fileLoad(getDataPath(name), nullptr, 0);
+        data = (SptFileHeader *)fileLoad(getDataPath(name), nullptr, 0);
         g_EclFiles.emplace_back(EclFile(data, name));
     }
     if (Register(data) < 0)

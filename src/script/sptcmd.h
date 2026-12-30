@@ -1,38 +1,14 @@
 #pragma once
+#include "sptfile.h"
 #include "../core/link.h"
 #include "../core/memory.h"
 #include "../core/interpolate.h"
 #include <array>
-#include <cstdint>
 #include <memory_resource>
 #include <vector>
 
 class SptResourceInf;
 class SptInf;
-
-struct SptCommandInf {
-    int time;
-    short code;
-    unsigned short length, variables;
-    unsigned char mask, arguments, discard;
-    union {
-        int i[16];
-        float f[16];
-        char text[64];
-    };
-};
-
-struct SptFileHeader {
-    unsigned id;
-    unsigned short version, includeSize;
-    int state08, state0c;
-    unsigned short count, state12;
-    int state14[4];
-};
-
-struct SptSubHeader {
-    unsigned id, offset, state08, state0c;
-};
 
 struct SptSubEntry {
     const char *name;
@@ -110,7 +86,7 @@ public:
     virtual int Load(const char *) { return 0; }
     virtual int EclIncludes(char *) { return 0; }
     virtual ~SptResourceInf() {}
-    int Register(void *data);
+    int Register(SptFileHeader *data);
     int findSub(const char *name);
     SptCommandInf *getCommand(int sub, int offset) {
         return (SptCommandInf *)((char *)&entries[sub].sub[1]+offset);

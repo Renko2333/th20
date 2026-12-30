@@ -2,11 +2,12 @@
 #include "sptcmd.h"
 #include "../core/main.h"
 #include <algorithm>
+#include <cstdint>
 #include <cstring>
 
-int SptResourceInf::Register(void *data)
+int SptResourceInf::Register(SptFileHeader *data)
 {
-    files[fileCount] = (SptFileHeader *)data;
+    files[fileCount] = data;
     if (files[fileCount]->id != 'TPCS') {
         DebugPrint("error : Spt FileHeader ID error\n");
         files[fileCount] = nullptr;

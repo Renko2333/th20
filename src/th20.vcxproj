@@ -275,6 +275,7 @@
     <ClInclude Include="pack\_ArcMngr.h" />
     <ClInclude Include="resource.h" />
     <ClInclude Include="script\sptcmd.h" />
+    <ClInclude Include="script\sptfile.h" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="th20.rc" />
