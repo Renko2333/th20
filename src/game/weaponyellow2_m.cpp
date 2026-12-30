@@ -229,8 +229,8 @@ void PlayerOptionInf::calcWaveM()
     v.y = std::sin(angle)*25;
     v.x = std::sin(angle*2.f)*8;
     v *= axis;
-    point.x = slot->getPlayer()->getPoint().x + int(v.x*128);
-    point.y = slot->getPlayer()->getPoint().y + int(v.y*128);
+    point.x = slot->getPlayer()->getPoint().x + int(v.x * PlayerPoint::Scale);
+    point.y = slot->getPlayer()->getPoint().y + int(v.y * PlayerPoint::Scale);
     if (!getPlayer(0)->getFocus())
         point += trail[0];
     else

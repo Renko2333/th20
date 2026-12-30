@@ -8,27 +8,6 @@
 #include "enemyid.h"
 #include "hitid.h"
 
-struct PlayerPoint {
-    int x = 0, y = 0;
-    PlayerPoint() = default;
-    PlayerPoint(int x, int y) : x(x), y(y) {}
-    PlayerPoint operator+(const PlayerPoint &b) const { return PlayerPoint(x+b.x,y+b.y); }
-    PlayerPoint operator-(const PlayerPoint &p) const { return PlayerPoint(x-p.x,y-p.y); }
-    PlayerPoint operator*(int n) const { return PlayerPoint(x*n,y*n); }
-    PlayerPoint operator/(int n) const { return PlayerPoint(x/n,y/n); }
-    PlayerPoint operator+=(const PlayerPoint &p) { x += p.x; y += p.y; return *this; }
-    Vector2 getVector() {
-        Vector2 v;
-        v.x = x/128.f;
-        v.y = y/128.f;
-        return v;
-    }
-    void convert(const Vector2 &p) { x = int(p.x*128); y = int(p.y*128); }
-    void convert(FVector &p) { p.x = x/128.f; p.y = y/128.f; p.z = 0; }
-};
-
-inline bool operator!=(const PlayerPoint &p, int n) { return p.x == n && p.y == n ? 0 : 1; }
-
 class PlayerShotCtrlInf;
 
 class PlayerOptionInf {
@@ -366,8 +345,8 @@ public:
     }
     void setInputPoint(const PlayerPoint &p) {
         point = p;
-        position.x = point.x / 128.0f;
-        position.y = point.y / 128.0f;
+        position.x = float(point.x) / PlayerPoint::Scale;
+        position.y = float(point.y) / PlayerPoint::Scale;
         OptionReset(1);
     }
     void OptionCalc(int level);

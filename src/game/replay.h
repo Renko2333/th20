@@ -1,6 +1,6 @@
 #pragma once
-#include "player.h"
-#include "stone.h"
+#include "playdata.h"
+#include "../core/task.h"
 #include "../core/config.h"
 #include <array>
 #include <ctime>
@@ -12,10 +12,10 @@ struct ReplayFileHeaderInf {
     ReplayFileHeaderInf() {}
     unsigned signature = Signature;
     unsigned short version = Version;
-    BYTE state6 = 0, state7 = 0, state8 = 0;
+    unsigned char state6 = 0, state7 = 0, state8 = 0;
     int userOffset = 0, state10 = 256, state14 = 0;
-    BYTE state18 = 0, state19 = 0;
-    BYTE state1a[2] = {};
+    unsigned char state18 = 0, state19 = 0;
+    unsigned char state1a[2] = {};
     int fileHeaderSize = 0, dataHeaderSize = 0, stageHeaderSize = 0;
     int compressedSize = 0, originalSize = 0;
 };
@@ -26,19 +26,19 @@ struct ReplayUserInf {
 
     unsigned signature;
     int size;
-    BYTE type;
+    unsigned char type;
     void Init() { signature = Signature; }
 };
 
 struct ReplayDataHeaderInf {
     ReplayDataHeaderInf() {}
     char name[9] = {};
-    BYTE state9 = 0;
+    unsigned char state9 = 0;
     struct {
-        BYTE practice : 1 = 0;
-        BYTE spellPractice : 1 = 0;
+        unsigned char practice : 1 = 0;
+        unsigned char spellPractice : 1 = 0;
     } flags;
-    BYTE stateB[1] = {};
+    unsigned char stateB[1] = {};
     std::time_t date = 0;
     std::uint64_t score = 0;
     ConfigInf config;
@@ -70,9 +70,9 @@ class ReplayRecDataInf {
 public:
     static constexpr int Capacity = 36000, FpsInterval = 30;
     std::array<ReplayFrameDataInf,Capacity> frames;
-    std::array<BYTE,Capacity> speeds = {};
+    std::array<unsigned char,Capacity> speeds = {};
     ReplayFrameDataInf *frame = nullptr;
-    BYTE *speed = nullptr;
+    unsigned char *speed = nullptr;
     LinkInf<ReplayRecDataInf *> link;
     ReplayRecDataInf() {
         frame = &frames[0];
@@ -84,13 +84,13 @@ public:
     int getSizeKeys() { return int((frame-&frames[0])*sizeof(ReplayFrameDataInf)); }
     int getSizeFPS() { return int(speed-&speeds[0]); }
     int getSize() { return int((frame-&frames[0])*sizeof(ReplayFrameDataInf)+(speed-&speeds[0])); }
-    int WriteSpeed(BYTE value);
+    int WriteSpeed(unsigned char value);
     int WriteFrame(unsigned short keys, unsigned short press, unsigned short release);
 };
 
 struct ReplayPlayInf {
     ReplayFrameDataInf *frames = nullptr, *frame = nullptr;
-    BYTE *speeds = nullptr, *speed = nullptr;
+    unsigned char *speeds = nullptr, *speed = nullptr;
     ReplayStageDataHeaderInf *header = nullptr;
     int index = 0;
     LinkInf<ReplayPlayInf *> link;
@@ -112,7 +112,7 @@ public:
     int totalBlocks = 0;
     std::array<ReplayPlayInf,8> stages;
     ReplayFrameDataInf *loaded = nullptr;
-    BYTE fps = 0;
+    unsigned char fps = 0;
     int frame = 0;
     funcChainInf *calc2 = nullptr;
     int stage = 0;

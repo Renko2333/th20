@@ -1,6 +1,7 @@
 #pragma once
 #include "stagedata.h"
 #include "stone.h"
+#include "../core/vector.h"
 #include <algorithm>
 #include <cstdint>
 
@@ -15,6 +16,36 @@ class BulletInf;
 class LaserInf;
 class ItemInf;
 class SmallScoreInf;
+
+struct PlayerPoint {
+    static constexpr int Scale = 128;
+
+    int x = 0, y = 0;
+    PlayerPoint() = default;
+    PlayerPoint(int x, int y) : x(x), y(y) {}
+    PlayerPoint operator+(const PlayerPoint &b) const { return PlayerPoint(x+b.x,y+b.y); }
+    PlayerPoint operator-(const PlayerPoint &p) const { return PlayerPoint(x-p.x,y-p.y); }
+    PlayerPoint operator*(int n) const { return PlayerPoint(x*n,y*n); }
+    PlayerPoint operator/(int n) const { return PlayerPoint(x/n,y/n); }
+    PlayerPoint operator+=(const PlayerPoint &p) { x += p.x; y += p.y; return *this; }
+    Vector2 getVector() {
+        Vector2 v;
+        v.x = float(x) / Scale;
+        v.y = float(y) / Scale;
+        return v;
+    }
+    void convert(const Vector2 &p) {
+        x = int(p.x * Scale);
+        y = int(p.y * Scale);
+    }
+    void convert(FVector &p) {
+        p.x = float(x) / Scale;
+        p.y = float(y) / Scale;
+        p.z = 0;
+    }
+};
+
+inline bool operator!=(const PlayerPoint &p, int n) { return p.x == n && p.y == n ? 0 : 1; }
 
 // The bounded fields clamp even when read. The result is written back.
 #define DATA_GET(Name, field, low, high) \

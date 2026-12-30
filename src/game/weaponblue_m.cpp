@@ -87,8 +87,8 @@ void PlayerOptionInf::calcOrbitM()
 {
     FVector v;
     setSpeedXY(v,angle,!slot->getPlayer()->getFocus() ? 40.f : 28.f);
-    point.x = slot->getPlayer()->getPoint().x + int(v.x*128);
-    point.y = slot->getPlayer()->getPoint().y + int(v.y*128);
+    point.x = slot->getPlayer()->getPoint().x + int(v.x * PlayerPoint::Scale);
+    point.y = slot->getPlayer()->getPoint().y + int(v.y * PlayerPoint::Scale);
     if (!slot->getPlayer()->getFocus())
         angle = normalizeAngle(angle - PI/120);
     else

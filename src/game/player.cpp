@@ -118,10 +118,10 @@ int PlayerInf::Init(int index)
     scripts[4] = 4;
     group->initSprite(&sprite, scripts[0]);
     setPosition(0, 400);
-    moveSpeed = int(data->speed * 128);
-    slowSpeed = int(data->slow * 128);
-    diagonalSpeed = int(data->diagonal * 128);
-    slowDiagonalSpeed = int(data->slowDiagonal * 128);
+    moveSpeed = int(data->speed * PlayerPoint::Scale);
+    slowSpeed = int(data->slow * PlayerPoint::Scale);
+    diagonalSpeed = int(data->diagonal * PlayerPoint::Scale);
+    slowDiagonalSpeed = int(data->slowDiagonal * PlayerPoint::Scale);
     data->step = 100;
     slot->getData()->setPowerMax(data->levels * data->step);
     slot->getData()->setPowerBase(data->step);
@@ -133,12 +133,12 @@ int PlayerInf::Init(int index)
     value20ec = 1;
     for (auto &option : options)
     {
-        option.next.y = -400 * 128;
+        option.next.y = -400 * PlayerPoint::Scale;
         option.setSlot(player);
     }
     for (auto &option : subOptions)
     {
-        option.next.y = -400 * 128;
+        option.next.y = -400 * PlayerPoint::Scale;
         option.setSlot(player);
     }
     setBombStop();
@@ -495,10 +495,10 @@ void PlayerInf::Reset()
     for (auto &p : history)
         p = getPoint();
     state2204 = 8;
-    moveSpeed = int(data->speed*128);
-    slowSpeed = int(data->slow*128);
-    diagonalSpeed = int(data->diagonal*128);
-    slowDiagonalSpeed = int(data->slowDiagonal*128);
+    moveSpeed = int(data->speed * PlayerPoint::Scale);
+    slowSpeed = int(data->slow * PlayerPoint::Scale);
+    diagonalSpeed = int(data->diagonal * PlayerPoint::Scale);
+    slowDiagonalSpeed = int(data->slowDiagonal * PlayerPoint::Scale);
     collect.speed = 5;
     collect.pickup = 30;
     collect.attract = 70;
@@ -534,10 +534,10 @@ int PlayerInf::Draw()
 
 void PlayerInf::setPosition(float x, float y)
 {
-    point.x = int(x*128);
-    point.y = int(y*128);
-    position.x = point.x/128.f;
-    position.y = point.y/128.f;
+    point.x = int(x * PlayerPoint::Scale);
+    point.y = int(y * PlayerPoint::Scale);
+    position.x = float(point.x) / PlayerPoint::Scale;
+    position.y = float(point.y) / PlayerPoint::Scale;
     OptionReset(1);
 }
 
@@ -552,17 +552,17 @@ void PlayerInf::processMove(int x, int y)
     getPoint().x += point20dc.x;
     getPoint().y += point20dc.y;
     if (!isWarping()) {
-        if (getPoint().x < -184*128)
-            getPoint().x = -184*128;
-        else if (getPoint().x > 184*128)
-            getPoint().x = 184*128;
-        if (getPoint().y < 32*128)
-            getPoint().y = 32*128;
-        else if (getPoint().y > int((FIELD_HEIGHT-16)*128))
-            getPoint().y = int((FIELD_HEIGHT-16)*128);
+        if (getPoint().x < -184 * PlayerPoint::Scale)
+            getPoint().x = -184 * PlayerPoint::Scale;
+        else if (getPoint().x > 184 * PlayerPoint::Scale)
+            getPoint().x = 184 * PlayerPoint::Scale;
+        if (getPoint().y < 32 * PlayerPoint::Scale)
+            getPoint().y = 32 * PlayerPoint::Scale;
+        else if (getPoint().y > int((FIELD_HEIGHT-16) * PlayerPoint::Scale))
+            getPoint().y = int((FIELD_HEIGHT-16) * PlayerPoint::Scale);
     }
-    getPosition().x = getPoint().x/128.f;
-    getPosition().y = getPoint().y/128.f;
+    getPosition().x = float(getPoint().x) / PlayerPoint::Scale;
+    getPosition().y = float(getPoint().y) / PlayerPoint::Scale;
 }
 
 void PlayerInf::onReturn()
@@ -598,7 +598,7 @@ int PlayerInf::Move()
             x = -256;
             y = 0;
             if (timer6 == 8) {
-                x = 384*128;
+                x = 384 * PlayerPoint::Scale;
                 OptionReset(1);
                 OptionResetSub(1);
             }
@@ -608,7 +608,7 @@ int PlayerInf::Move()
             x = 256;
             y = 0;
             if (timer6 == 8) {
-                x = -384*128;
+                x = -384 * PlayerPoint::Scale;
                 OptionReset(1);
                 OptionResetSub(1);
             }
@@ -671,8 +671,8 @@ int PlayerInf::Move()
         x *= direction >= 5 ? diagonalSpeed : moveSpeed;
         y *= direction >= 5 ? diagonalSpeed : moveSpeed;
     }
-    x += int(pos20f0.x*128);
-    y += int(pos20f0.y*128);
+    x += int(pos20f0.x * PlayerPoint::Scale);
+    y += int(pos20f0.y * PlayerPoint::Scale);
     x = int(x*value20ec);
     y = int(y*value20ec);
 move:
@@ -901,8 +901,8 @@ int PlayerInf::Calc()
     case 0:
         if (timer <= 1)
             group->initSprite(&sprite,scripts[0]);
-        getPoint().y = timer.Get()*(-80*128)/60 + 480*128;
-        getPosition().y = getPoint().y/128.f;
+        getPoint().y = timer.Get()*(-80 * PlayerPoint::Scale)/60 + 480 * PlayerPoint::Scale;
+        getPosition().y = float(getPoint().y) / PlayerPoint::Scale;
         OptionReset(1);
         for (auto &p : history)
             p = getPoint();
@@ -996,7 +996,7 @@ dead:
         FVector step;
         angle.getVector(step,nullptr,1);
         GetNormalScale(&step,&step,2-timer.Get()*2.f/40);
-        processMove(int(step.x*128),int(step.y*128));
+        processMove(int(step.x * PlayerPoint::Scale),int(step.y * PlayerPoint::Scale));
         if (timer >= 40) {
             state10 = 1;
             timer = 0;
