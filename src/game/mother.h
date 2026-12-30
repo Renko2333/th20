@@ -108,18 +108,18 @@ public:
     }
     int changeMode();
     void motherStop();
-    static int motherInit(MotherInf *mother);
-    static int motherCalc(MotherInf *mother);
-    static int motherDrawBegin(MotherInf *mother);
-    static int motherDrawFirst(MotherInf *mother);
-    static int BlitMain(MotherInf *mother);
-    static int motherDrawSecond(MotherInf *mother);
-    static int Blit2(MotherInf *mother);
-    static int motherDrawThird(MotherInf *mother);
-    static int Blit3(MotherInf *mother);
-    static int motherDrawToBackBuffer(MotherInf *mother);
-    static int BlitBackBuffer(MotherInf *mother);
-    static int motherDrawEnd(MotherInf *mother);
+    static int motherInit(void *param);
+    static int motherCalc(void *param);
+    static int motherDrawBegin(void *param);
+    static int motherDrawFirst(void *param);
+    static int BlitMain(void *param);
+    static int motherDrawSecond(void *param);
+    static int Blit2(void *param);
+    static int motherDrawThird(void *param);
+    static int Blit3(void *param);
+    static int motherDrawToBackBuffer(void *param);
+    static int BlitBackBuffer(void *param);
+    static int motherDrawEnd(void *param);
     void SetInstance(HINSTANCE h) { instance = h; }
     void SetDirect3D(IDirect3D9 *p) { d3d = p; }
     IDirect3D9 *GetDirect3D() { return d3d; }

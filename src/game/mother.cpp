@@ -24,23 +24,23 @@ int startMother()
     MotherInf *mother = &g_Mother;
     mother->initTaskMode();
     mother->stateB14 = 0;
-    funcChainInf *chain = g_Func->newFunc((FuncPtr)MotherInf::motherCalc);
+    funcChainInf *chain = g_Func->newFunc(MotherInf::motherCalc);
     chain->setArg(mother);
-    chain->setOnAdd((FuncPtr)MotherInf::motherInit);
+    chain->setOnAdd(MotherInf::motherInit);
     chain->setFuncActive();
     if (int result = g_Func->RegisterCalc(chain, 1))
         return result;
 
-    createDrawFunc(1, (FuncPtr)MotherInf::motherDrawBegin, mother);
-    createDrawFunc(14, (FuncPtr)MotherInf::motherDrawFirst, mother);
-    createDrawFunc(15, (FuncPtr)MotherInf::BlitMain, mother);
-    createDrawFunc(25, (FuncPtr)MotherInf::motherDrawSecond, mother);
-    createDrawFunc(26, (FuncPtr)MotherInf::Blit2, mother);
-    createDrawFunc(47, (FuncPtr)MotherInf::motherDrawThird, mother);
-    createDrawFunc(48, (FuncPtr)MotherInf::Blit3, mother);
-    createDrawFunc(66, (FuncPtr)MotherInf::motherDrawToBackBuffer, mother);
-    createDrawFunc(67, (FuncPtr)MotherInf::BlitBackBuffer, mother);
-    createDrawFunc(110, (FuncPtr)MotherInf::motherDrawEnd, mother);
+    createDrawFunc(1, MotherInf::motherDrawBegin, mother);
+    createDrawFunc(14, MotherInf::motherDrawFirst, mother);
+    createDrawFunc(15, MotherInf::BlitMain, mother);
+    createDrawFunc(25, MotherInf::motherDrawSecond, mother);
+    createDrawFunc(26, MotherInf::Blit2, mother);
+    createDrawFunc(47, MotherInf::motherDrawThird, mother);
+    createDrawFunc(48, MotherInf::Blit3, mother);
+    createDrawFunc(66, MotherInf::motherDrawToBackBuffer, mother);
+    createDrawFunc(67, MotherInf::BlitBackBuffer, mother);
+    createDrawFunc(110, MotherInf::motherDrawEnd, mother);
     g_Mother.GetDevice()->GetBackBuffer(0, 0, D3DBACKBUFFER_TYPE_MONO, &g_Mother.surface3);
     return 0;
 }
@@ -215,7 +215,7 @@ void MotherInf::initCamera()
     cameraCalc(cam, &cam->viewport);
 }
 
-int MotherInf::motherInit(MotherInf *)
+int MotherInf::motherInit(void *)
 {
     assetCheck();
     g_GameSpeed = 1.0f;
@@ -269,9 +269,9 @@ int motherEnd(MotherInf *)
     return 0;
 }
 
-int MotherInf::motherCalc(MotherInf *mother)
+int MotherInf::motherCalc(void *param)
 {
-    if (mother->flags.mode == 1 && !mother->subThread.isRunning())
+    if (static_cast<MotherInf *>(param)->flags.mode == 1 && !static_cast<MotherInf *>(param)->subThread.isRunning())
         g_Mother.setScene(3);
     g_Sound.Process();
     g_Sound.FadeUpdate();
@@ -283,12 +283,12 @@ int MotherInf::motherCalc(MotherInf *mother)
     if (g_Main.getDisplayWait()) {
         // No action remains in the release executable.
     }
-    if (mother->threadResult) {
-        if (mother->threadResult == 2)
+    if (static_cast<MotherInf *>(param)->threadResult) {
+        if (static_cast<MotherInf *>(param)->threadResult == 2)
             return FUNC_RETURN_ZERO;
         return FUNC_NEXT;
     }
-    int result = mother->changeMode();
+    int result = static_cast<MotherInf *>(param)->changeMode();
     if (result != FUNC_NEXT)
         return result;
     return FUNC_NEXT;
@@ -810,7 +810,7 @@ finish:
     return FUNC_NEXT;
 }
 
-int MotherInf::motherDrawBegin(MotherInf *mother)
+int MotherInf::motherDrawBegin(void *param)
 {
     if (g_Mother.surface1) {
         g_Mother.GetDevice()->Clear(0, nullptr, D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER, 0xffffffff, 1.0f, 0);
@@ -833,11 +833,11 @@ int MotherInf::motherDrawBegin(MotherInf *mother)
     g_Sprt->shakeY = 0;
     g_Sprt->shakeX = 0;
     g_Sprt->resetColorAlpha();
-    mother->setCamera(2);
+    static_cast<MotherInf *>(param)->setCamera(2);
     return FUNC_NEXT;
 }
 
-int MotherInf::motherDrawFirst(MotherInf *)
+int MotherInf::motherDrawFirst(void *)
 {
     if (g_Mother.surface1) {
         {
@@ -892,7 +892,7 @@ int MotherInf::motherDrawFirst(MotherInf *)
     return FUNC_NEXT;
 }
 
-int MotherInf::BlitMain(MotherInf *)
+int MotherInf::BlitMain(void *)
 {
     if (g_Mother.surface1) {
         if (!g_DrawFirst) {
@@ -912,7 +912,7 @@ int MotherInf::BlitMain(MotherInf *)
     return FUNC_NEXT;
 }
 
-int MotherInf::motherDrawSecond(MotherInf *)
+int MotherInf::motherDrawSecond(void *)
 {
     if (g_Mother.surface1) {
         g_Sprt->flush();
@@ -927,7 +927,7 @@ int MotherInf::motherDrawSecond(MotherInf *)
     return FUNC_NEXT;
 }
 
-int MotherInf::Blit2(MotherInf *)
+int MotherInf::Blit2(void *)
 {
     if (g_Mother.surface1) {
         if (!g_DrawSecond) {
@@ -946,7 +946,7 @@ int MotherInf::Blit2(MotherInf *)
     return FUNC_NEXT;
 }
 
-int MotherInf::motherDrawThird(MotherInf *)
+int MotherInf::motherDrawThird(void *)
 {
     if (g_Mother.surface1) {
         g_Sprt->flush();
@@ -961,7 +961,7 @@ int MotherInf::motherDrawThird(MotherInf *)
     return FUNC_NEXT;
 }
 
-int MotherInf::Blit3(MotherInf *)
+int MotherInf::Blit3(void *)
 {
     if (g_Mother.surface1) {
         g_Mother.GetDevice()->SetRenderState(D3DRS_BLENDOP, D3DBLENDOP_ADD);
@@ -975,7 +975,7 @@ int MotherInf::Blit3(MotherInf *)
     return FUNC_NEXT;
 }
 
-int MotherInf::motherDrawToBackBuffer(MotherInf *)
+int MotherInf::motherDrawToBackBuffer(void *)
 {
     g_Sprt->flush();
     g_Mother.GetDevice()->SetRenderTarget(0, g_Mother.surface3);
@@ -983,7 +983,7 @@ int MotherInf::motherDrawToBackBuffer(MotherInf *)
     return FUNC_NEXT;
 }
 
-int MotherInf::BlitBackBuffer(MotherInf *)
+int MotherInf::BlitBackBuffer(void *)
 {
     if (g_Mother.surface1) {
         g_Sprt->setCamera(LAYER_HUD_TEXT1, 0);
@@ -1002,7 +1002,7 @@ int MotherInf::BlitBackBuffer(MotherInf *)
     return FUNC_NEXT;
 }
 
-int MotherInf::motherDrawEnd(MotherInf *)
+int MotherInf::motherDrawEnd(void *)
 {
     g_Sprt->flush();
     for (int i = 0; i < 3; ++i) {
