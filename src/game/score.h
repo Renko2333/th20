@@ -4,6 +4,7 @@
 #include "../core/random.h"
 #include "playdata.h"
 #include "stone.h"
+#include "gallery.h"
 #include <cstdint>
 #include <ctime>
 
@@ -70,7 +71,7 @@ struct ScoreSystemInf : public ScoreChunkInf {
     BYTE state56[2] = {};
     BYTE state58[8] = {};
     std::uint64_t playTime = 0;
-    std::array<BYTE,128> trophies = {};
+    std::array<BYTE,TROPHY_CAPACITY> trophies = {};
     std::array<BYTE,64> notices = {};
     int stones[CHARACTER_COUNT][STONE_SLOT_COUNT] = {{0,8,8,8},{1,8,8,8}};
     int extraStones[CHARACTER_COUNT][STONE_SLOT_COUNT] = {{0,8,8,8},{1,8,8,8}};

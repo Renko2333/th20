@@ -66,5 +66,4 @@ public:
 
 extern EndingInf *g_Ending;
 extern int g_EndingIndex;
-extern const char *g_EndingFiles[23];
 EndingInf *startEnding();

@@ -1,12 +1,15 @@
 #pragma once
 #include "../core/task.h"
 #include "../core/sprtlib.h"
+#include "gallery.h"
 #include <deque>
 
 struct TrophyMsgInf {
+    static constexpr int TextSize = 256;
+    static constexpr int LineCount = 3;
     int id = 0;
-    BYTE title[256];
-    BYTE lines[2][3][256];
+    BYTE title[TextSize];
+    BYTE lines[2][LineCount][TextSize];
     void init() { id = -1; }
 };
 
@@ -51,11 +54,3 @@ public:
     static int calcFunc(void *p);
     static int drawFunc(void *p);
 };
-
-const char *getTrophyTitle(int index);
-const char *getTrophyLine(int index, int unlocked, int line);
-extern TrophyInf *g_Trophy;
-extern TrophyMsgInf *g_TrophyMessages;
-TrophyInf *startTrophy(int id);
-int InitTrophy();
-int ReleaseTrophy();

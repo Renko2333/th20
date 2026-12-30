@@ -22,7 +22,7 @@
 #include "stonemenu.h"
 #include "scenes.h"
 #include "fps.h"
-#include "trophy.h"
+#include "gallery.h"
 #include "../core/pad.h"
 
 char g_ReplayPath[256];
@@ -205,9 +205,9 @@ void GameDataInf::addPlayTime()
 int GameDataInf::getEnding()
 {
     if (!g_GameData.getContinues())
-        ending = getCharaData(0)->getCharacter() * 8 + getCharaData(0)->GetMainStone();
+        ending = getCharaData(0)->getCharacter() * MAIN_STONE_COUNT + getCharaData(0)->GetMainStone();
     else
-        ending = getCharaData(0)->getCharacter() + 16;
+        ending = getCharaData(0)->getCharacter() + ENDING_CONTINUE;
     return ending;
 }
 
@@ -730,11 +730,11 @@ int GameInf::StageEnd()
         g_Front->setDone();
         g_GameData.addPlayTime();
         if (!g_GameData.getContinues())
-            startTrophy(34+g_GameData.getDifficulty());
+            startTrophy(TROPHY_NO_CONTINUE + g_GameData.getDifficulty());
         if (!getGamePlayData()->getTotalMisses()) {
-            startTrophy(38);
+            startTrophy(TROPHY_NO_MISS);
             if (g_GameData.getDifficulty() == 3)
-                startTrophy(39);
+                startTrophy(TROPHY_NO_MISS_LUNATIC);
         }
         if (g_Score->getStoneCount(getCharaData(0)->GetMainStone()) < 9) {
             g_Score->setItemNotice(getCharaData(0)->GetMainStone()+1);
@@ -760,7 +760,7 @@ int GameInf::StageEnd()
             g_ExtraGalleryMode = -1;
             return 0;
         }
-        startTrophy(18+g_GameData.getCharacter()*8+getCharaData(0)->GetMainStone());
+        startTrophy(TROPHY_EXTRA + g_GameData.getCharacter()*MAIN_STONE_COUNT + getCharaData(0)->GetMainStone());
         if (g_Score->getStoneCount(getCharaData(0)->GetMainStone()) < 9) {
             g_Score->setItemNotice(getCharaData(0)->GetMainStone()+1);
             g_Score->addStone(getCharaData(0)->GetMainStone());

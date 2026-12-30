@@ -15,7 +15,7 @@
 #include "score.h"
 #include "scenes.h"
 #include "notice.h"
-#include "trophy.h"
+#include "gallery.h"
 #include "help.h"
 #include "option.h"
 #include "../core/angle.h"
@@ -4877,7 +4877,7 @@ int TitleInf::SelectTrophy()
             }
 
             setMenu(1);
-            select.SetCount(41);
+            select.SetCount(TROPHY_COUNT);
             select.setLoop(1);
             select = lastGallery;
             sprtNew(47);
@@ -4942,7 +4942,7 @@ int TitleInf::SelectTrophy()
 
             if (PAD_PRESS(0, PAD_CONFIRM))
             {
-                if (select <= 17)
+                if (select <= ENDING_COUNT - 1)
                 {
                     if (g_Score->isTrophy(select.Get()))
                     {
@@ -4953,7 +4953,7 @@ int TitleInf::SelectTrophy()
                         return FUNC_NEXT;
                     }
                 }
-                else if (select <= 33)
+                else if (select <= TROPHY_NO_CONTINUE - 1)
                 {
                     if (g_Score->isTrophy(select.Get()))
                     {
@@ -5086,8 +5086,8 @@ int TitleInf::SelectTrophy()
                 g_TitleMode = 6;
                 galleryPlayer = g_GameData.getCharacter();
                 galleryStone = g_GameData.getWeaponType();
-                g_GameData.setCharacter((select - 18) / MAIN_STONE_COUNT);
-                g_GameData.setWeaponType((select - 18) % MAIN_STONE_COUNT);
+                g_GameData.setCharacter((select - TROPHY_EXTRA) / MAIN_STONE_COUNT);
+                g_GameData.setWeaponType((select - TROPHY_EXTRA) % MAIN_STONE_COUNT);
                 g_Score->setStone(
                     0,
                     getCharaData(0)->getCharacter(),
@@ -5128,7 +5128,7 @@ int TitleInf::SelectTrophyDraw()
             g_Ascii->setShadow(1);
             start = pos;
 
-            for (int i = 0; i < 41; ++i)
+            for (int i = 0; i < TROPHY_COUNT; ++i)
             {
                 if (select == i)
                 {

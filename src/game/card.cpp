@@ -5,7 +5,7 @@
 #include "enemy.h"
 #include "field.h"
 #include "front.h"
-#include "trophy.h"
+#include "gallery.h"
 #include "player.h"
 #include "ascii.h"
 #include "score.h"
@@ -743,7 +743,7 @@ void CardInf::End()
             }
             if (n >= CARD_COUNT)
             {
-                startTrophy(40);
+                startTrophy(TROPHY_ALL_CARDS);
             }
         }
         g_Sound.Play(46, 0);

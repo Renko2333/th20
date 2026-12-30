@@ -238,6 +238,7 @@
     <ClInclude Include="game\field.h" />
     <ClInclude Include="game\fps.h" />
     <ClInclude Include="game\front.h" />
+    <ClInclude Include="game\gallery.h" />
     <ClInclude Include="game\game.h" />
     <ClInclude Include="game\help.h" />
     <ClInclude Include="game\hit.h" />

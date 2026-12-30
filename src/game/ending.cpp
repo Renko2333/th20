@@ -4,7 +4,7 @@
 #include "game.h"
 #include "mother.h"
 #include "score.h"
-#include "trophy.h"
+#include "gallery.h"
 #include "../core/filectrl.h"
 #include "../core/log.h"
 #include "../core/pad.h"
@@ -13,7 +13,7 @@
 
 EndingInf *g_Ending;
 int g_EndingIndex = -1;
-const char *g_EndingFiles[23] = {
+static const char *g_EndingFiles[] = {
     "e00a0.msg",
     "e00a1.msg",
     "e00a2.msg",
@@ -127,7 +127,7 @@ int EndingInf::Init()
     }
     message = NEW_OBJECT(EndingMsgInf, ResolvePointer<MsgCommand>(file->entries[0].offset, file), number);
 
-    if (number >= 18)
+    if (number >= ENDING_COUNT)
     {
         message->startCredits();
     }
@@ -375,7 +375,7 @@ int EndingMsgInf::Anim()
                 for (auto s : sprites)
                     s.setErase();
                 MessageTable *file;
-                if (number == 16 || number == 17) {
+                if (number == ENDING_CONTINUE || number == ENDING_CONTINUE + 1) {
                     if (!(file = g_Ending->read(g_EndingFiles[22])))
                         return -1;
                 } else {

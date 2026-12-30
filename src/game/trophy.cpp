@@ -7,9 +7,9 @@
 #include <algorithm>
 #include <sstream>
 
-TrophyInf *g_Trophy;
-TrophyMsgInf *g_TrophyMessages;
-static char trophyText[256];
+static TrophyInf *g_Trophy;
+static TrophyMsgInf *g_TrophyMessages;
+static char trophyText[TrophyMsgInf::TextSize];
 
 TrophyInf::TrophyInf() noexcept
 {
@@ -89,7 +89,7 @@ int InitTrophy()
             "画面構成データが見つかりません。データが壊れています\r\n");
         return -1;
     }
-    g_TrophyMessages = NEW_ARRAY(TrophyMsgInf, 128);
+    g_TrophyMessages = NEW_ARRAY(TrophyMsgInf, TROPHY_CAPACITY);
     {
         unsigned size;
         char *data = (char *)fileLoad("trophy.txt", &size, 0);
@@ -117,7 +117,7 @@ int InitTrophy()
                 entryText(g_TrophyMessages[id].title, line);
                 for (int j = 0; j < 2; ++j)
                 {
-                    for (int k = 0; k < 3; ++k)
+                    for (int k = 0; k < TrophyMsgInf::LineCount; ++k)
                     {
                         do
                         {
