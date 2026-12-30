@@ -371,7 +371,7 @@ again:
     if (mask.value)
     {
         int finished = 0;
-        if (mask.bit0)
+        if (mask.initialSpeed)
         {
             finished += RunInitialSpeed();
         }
@@ -389,7 +389,7 @@ again:
         }
         if (mask.change)
         {
-            switch (actions[3].state3c)
+            switch (actions[ACT_CHANGE].state3c)
             {
             case 0:
                 finished += ResetAngle();
@@ -409,16 +409,16 @@ again:
         {
             finished += Wrap();
         }
-        if (mask.bit30)
+        if (mask.wait)
         {
-            if (actions[5].time <= 0)
+            if (actions[ACT_WAIT].time <= 0)
             {
-                mask.bit30 = 0;
+                mask.wait = 0;
                 ++finished;
             }
             else
             {
-                actions[5].time--;
+                actions[ACT_WAIT].time--;
             }
         }
         if (protectedTime)
@@ -769,39 +769,39 @@ int LaserLineInf::BreakBox(const FVector &center, const FVector &extent,
 
 int LaserLineInf::RunAccel()
 {
-    if (actions[1].time >= actions[1].state30)
+    if (actions[ACT_ACCEL].time >= actions[ACT_ACCEL].state30)
     {
         mask.accelerate = 0;
         return 1;
     }
     else
     {
-        speed += actions[1].value10 * g_GameSpeed.Get();
-        velocity += actions[1].speed * g_GameSpeed.Get();
+        speed += actions[ACT_ACCEL].value10 * g_GameSpeed.Get();
+        velocity += actions[ACT_ACCEL].speed * g_GameSpeed.Get();
         if (fabsf(velocity.x) > .0001f || fabsf(velocity.y) > .0001f)
         {
             angle = atan2f(velocity.y, velocity.x);
         }
     }
-    actions[1].time++;
+    actions[ACT_ACCEL].time++;
     return 0;
 }
 
 int LaserLineInf::ResetAngle()
 {
     float v;
-    if (actions[3].time >= actions[3].state30)
+    if (actions[ACT_CHANGE].time >= actions[ACT_CHANGE].state30)
     {
         if (arg.sound2 >= 0)
         {
             g_Sound.Play(arg.sound2, 0);
         }
-        ++actions[3].state38;
-        angle += actions[3].value14;
-        speed = actions[3].value10;
+        ++actions[ACT_CHANGE].state38;
+        angle += actions[ACT_CHANGE].value14;
+        speed = actions[ACT_CHANGE].value10;
         v = speed;
-        actions[3].time = 0;
-        if (actions[3].state38 >= actions[3].state34)
+        actions[ACT_CHANGE].time = 0;
+        if (actions[ACT_CHANGE].state38 >= actions[ACT_CHANGE].state34)
         {
             setSpeedXY(velocity, angle, v);
             mask.change = 0;
@@ -810,30 +810,30 @@ int LaserLineInf::ResetAngle()
     }
     else
     {
-        v = speed - speed * actions[3].time.GetFloat() / actions[3].state30;
+        v = speed - speed * actions[ACT_CHANGE].time.GetFloat() / actions[ACT_CHANGE].state30;
     }
     setSpeedXY(velocity, angle, v);
-    actions[3].time++;
+    actions[ACT_CHANGE].time++;
     return 0;
 }
 
 int LaserLineInf::RunAccel2()
 {
-    if (actions[10].time >= actions[10].state30)
+    if (actions[ACT_ACCEL_TO].time >= actions[ACT_ACCEL_TO].state30)
     {
         mask.accelerateTo = 0;
         return 1;
     }
     else
     {
-        speed += actions[10].value10 * g_GameSpeed.Get();
-        velocity += actions[10].speed * g_GameSpeed.Get();
+        speed += actions[ACT_ACCEL_TO].value10 * g_GameSpeed.Get();
+        velocity += actions[ACT_ACCEL_TO].speed * g_GameSpeed.Get();
         if (fabsf(velocity.x) > .0001f || fabsf(velocity.y) > .0001f)
         {
             angle = atan2f(velocity.y, velocity.x);
         }
     }
-    actions[10].time++;
+    actions[ACT_ACCEL_TO].time++;
     return 0;
 }
 
@@ -846,38 +846,38 @@ int LaserLineInf::Rebound()
     if (frameOut(end, 0, 0))
     {
         int bounced = 0;
-        if ((actions[4].state38 & 1) && end.y < 0)
+        if ((actions[ACT_BOUNCE].state38 & 1) && end.y < 0)
         {
-            if (!(actions[4].state38 & 16))
+            if (!(actions[ACT_BOUNCE].state38 & 16))
             {
                 findLineIntersection(&arg.position.x, &arg.position.y, -256, 0, 256, 0,
                                      end.x, end.y, position.x, position.y);
                 arg.position.z = 0;
                 arg.angle = -angle;
-                arg.speed = actions[4].value10;
+                arg.speed = actions[ACT_BOUNCE].value10;
                 arg.radius = 0;
                 slot->getLaser()->New(0, &arg);
             }
             bounced = 1;
         }
-        if ((actions[4].state38 & 2) && end.y > FIELD_HEIGHT)
+        if ((actions[ACT_BOUNCE].state38 & 2) && end.y > FIELD_HEIGHT)
         {
-            if (!(actions[4].state38 & 16))
+            if (!(actions[ACT_BOUNCE].state38 & 16))
             {
                 findLineIntersection(&arg.position.x, &arg.position.y, -256,
                                      FIELD_HEIGHT, 256, FIELD_HEIGHT, end.x, end.y,
                                      position.x, position.y);
                 arg.position.z = 0;
                 arg.angle = -angle;
-                arg.speed = actions[4].value10;
+                arg.speed = actions[ACT_BOUNCE].value10;
                 arg.radius = 0;
                 slot->getLaser()->New(0, &arg);
             }
             bounced = 1;
         }
-        if ((actions[4].state38 & 4) && end.x < -FIELD_WIDTH / 2)
+        if ((actions[ACT_BOUNCE].state38 & 4) && end.x < -FIELD_WIDTH / 2)
         {
-            if (!(actions[4].state38 & 16))
+            if (!(actions[ACT_BOUNCE].state38 & 16))
             {
                 findLineIntersection(&arg.position.x, &arg.position.y,
                                      -FIELD_WIDTH / 2, -192, -FIELD_WIDTH / 2,
@@ -885,22 +885,22 @@ int LaserLineInf::Rebound()
                                      position.y);
                 arg.position.z = 0;
                 arg.angle = normalizeAngle(-angle - PI);
-                arg.speed = actions[4].value10;
+                arg.speed = actions[ACT_BOUNCE].value10;
                 arg.radius = 0;
                 slot->getLaser()->New(0, &arg);
             }
             bounced = 1;
         }
-        if ((actions[4].state38 & 8) && end.x > FIELD_WIDTH / 2)
+        if ((actions[ACT_BOUNCE].state38 & 8) && end.x > FIELD_WIDTH / 2)
         {
-            if (!(actions[4].state38 & 16))
+            if (!(actions[ACT_BOUNCE].state38 & 16))
             {
                 findLineIntersection(&arg.position.x, &arg.position.y, FIELD_WIDTH / 2,
                                      -192, FIELD_WIDTH / 2, FIELD_HEIGHT + 192, end.x,
                                      end.y, position.x, position.y);
                 arg.position.z = 0;
                 arg.angle = normalizeAngle(-angle - PI);
-                arg.speed = actions[4].value10;
+                arg.speed = actions[ACT_BOUNCE].value10;
                 arg.radius = 0;
                 slot->getLaser()->New(0, &arg);
             }
@@ -928,8 +928,8 @@ void LaserLineInf::Exec()
             return;
         }
         auto op = &arg.steps[step];
-        int kind = op->type;
-        if (!kind)
+        auto kind = op->type;
+        if (kind == ET_END)
         {
             return;
         }
@@ -939,84 +939,84 @@ void LaserLineInf::Exec()
         }
         switch (kind)
         {
-        case 0:
-            mask.bit0 = 1;
-            actions[0].time = 0;
-            actions[0].speed.z = 0;
+        case ET_END:
+            mask.initialSpeed = 1;
+            actions[ACT_INITIAL_SPEED].time = 0;
+            actions[ACT_INITIAL_SPEED].speed.z = 0;
             break;
-        case 2:
+        case ET_ACCEL:
             mask.accelerate = 1;
-            actions[1].value10 = op->f0;
-            actions[1].value14 = getFireAngle(player, angle, position, op->f1, op->f2);
-            actions[1].time = 0;
-            actions[1].state30 = op->i0;
-            setSpeedXY(actions[1].speed, actions[1].value14, actions[1].value10);
+            actions[ACT_ACCEL].value10 = op->f0;
+            actions[ACT_ACCEL].value14 = getFireAngle(player, angle, position, op->f1, op->f2);
+            actions[ACT_ACCEL].time = 0;
+            actions[ACT_ACCEL].state30 = op->i0;
+            setSpeedXY(actions[ACT_ACCEL].speed, actions[ACT_ACCEL].value14, actions[ACT_ACCEL].value10);
             if (step && arg.sound2 >= 0)
             {
                 g_Sound.Play(arg.sound2, 0);
             }
             break;
-        case 21:
+        case ET_ACCEL_TO:
             mask.accelerateTo = 1;
-            actions[10].value10 = (op->f0 - speed) / op->i0;
-            actions[10].value14 =
+            actions[ACT_ACCEL_TO].value10 = (op->f0 - speed) / op->i0;
+            actions[ACT_ACCEL_TO].value14 =
                 getFireAngle(player, angle, position, op->f1, op->f2);
-            actions[10].time = 0;
-            actions[10].state30 = op->i0;
-            setSpeedXY(actions[10].speed, actions[10].value14, actions[10].value10);
+            actions[ACT_ACCEL_TO].time = 0;
+            actions[ACT_ACCEL_TO].state30 = op->i0;
+            setSpeedXY(actions[ACT_ACCEL_TO].speed, actions[ACT_ACCEL_TO].value14, actions[ACT_ACCEL_TO].value10);
             if (step && arg.sound2 >= 0)
             {
                 g_Sound.Play(arg.sound2, 0);
             }
             break;
-        case 3:
+        case ET_TURN:
             mask.turn = 1;
-            actions[2].value10 = op->f0;
-            actions[2].value14 = op->f1;
-            actions[2].time = 0;
-            actions[2].state30 = op->i0;
+            actions[ACT_TURN].value10 = op->f0;
+            actions[ACT_TURN].value14 = op->f1;
+            actions[ACT_TURN].time = 0;
+            actions[ACT_TURN].state30 = op->i0;
             if (step && arg.sound2 >= 0)
             {
                 g_Sound.Play(arg.sound2, 0);
             }
             break;
-        case 4:
+        case ET_CHANGE:
             mask.change = 1;
-            actions[3].value14 = op->f0;
-            actions[3].value10 = op->f1 > -999.f ? op->f1 : speed;
-            actions[3].time = 0;
-            actions[3].state30 = op->i0;
-            actions[3].state34 = op->i1;
-            actions[3].state38 = 0;
-            actions[3].state3c = op->i2;
+            actions[ACT_CHANGE].value14 = op->f0;
+            actions[ACT_CHANGE].value10 = op->f1 > -999.f ? op->f1 : speed;
+            actions[ACT_CHANGE].time = 0;
+            actions[ACT_CHANGE].state30 = op->i0;
+            actions[ACT_CHANGE].state34 = op->i1;
+            actions[ACT_CHANGE].state38 = 0;
+            actions[ACT_CHANGE].state3c = op->i2;
             break;
-        case 6:
+        case ET_BOUNCE:
             if (op->i0 > 0)
             {
                 mask.bounce = 1;
                 if (op->f0 >= 0)
                 {
-                    actions[4].value10 = op->f0;
+                    actions[ACT_BOUNCE].value10 = op->f0;
                 }
                 else
                 {
-                    actions[4].value10 = speed;
+                    actions[ACT_BOUNCE].value10 = speed;
                 }
                 --op->i0;
-                actions[4].state34 = op->i0;
-                actions[4].state30 = 0;
-                actions[4].state38 = op->i1;
+                actions[ACT_BOUNCE].state34 = op->i0;
+                actions[ACT_BOUNCE].state30 = 0;
+                actions[ACT_BOUNCE].state38 = op->i1;
             }
             break;
-        case 12:
+        case ET_WRAP:
             mask.wrap = 1;
-            actions[6].time = op->i0;
+            actions[ACT_WRAP].time = op->i0;
             break;
-        case 30:
+        case ET_WAIT:
             if (op->i0 > 0)
             {
-                mask.bit30 = 1;
-                actions[5].time = op->i0;
+                mask.wait = 1;
+                actions[ACT_WAIT].time = op->i0;
             }
             else
             {
@@ -1024,22 +1024,22 @@ void LaserLineInf::Exec()
                 continue;
             }
             break;
-        case 8:
+        case ET_KEEP:
             timer3 = op->i0;
             ++step;
             continue;
-        case 9:
+        case ET_SPRITE:
             slot->getBullet()->group->initSprite(&body, getEtamaAnim(op->i0) + op->i1);
             ++step;
             continue;
-        case 10:
+        case ET_BREAK:
             state = 3;
             break;
-        case 11:
+        case ET_SOUND:
             g_Sound.Play(op->i0, position.x);
             ++step;
             continue;
-        case 13: {
+        case ET_FIRE: {
             DebugAllocator<EtamaArgInf> allocator;
             auto next = std::allocate_shared<EtamaArgInf>(allocator);
             auto pattern = next.get();
@@ -1073,11 +1073,11 @@ void LaserLineInf::Exec()
             }
         }
             continue;
-        case 15:
+        case ET_ID:
             id = op->i0;
             ++step;
             continue;
-        case 16:
+        case ET_JUMP:
             if (op->i1 <= 0)
             {
                 step = op->i0;
@@ -1098,10 +1098,10 @@ void LaserLineInf::Exec()
                 step = op->i0;
             }
             continue;
-        case 7:
+        case ET_PROTECT:
             protectedTime = op->i0;
             break;
-        case 20:
+        case ET_BLEND:
             if (op->i0)
             {
                 body.setBlendAdd();
@@ -1112,8 +1112,8 @@ void LaserLineInf::Exec()
             }
             ++step;
             continue;
-        case 33:
-            mask.bit33 = op->i0;
+        case ET_NO_GRAZE_EFFECT:
+            mask.noGrazeEffect = op->i0;
         }
         ++step;
     }
@@ -1162,7 +1162,7 @@ int LaserLineInf::HitCheck(int grazeOnly)
             findNearestPoint(pos, box->size.x, box->angle, playerPos, &nearest);
             slot->getPlayer()->Graze(nearest, color);
         }
-        if (!mask.bit33)
+        if (!mask.noGrazeEffect)
         {
             int green = 208 - grazeCount * 2;
             if (green > 240)
@@ -1544,8 +1544,8 @@ void LaserInfiniteInf::Exec()
             return;
         }
         auto op = &arg.steps[step];
-        int kind = op->type;
-        if (!kind)
+        auto kind = op->type;
+        if (kind == ET_END)
         {
             return;
         }
@@ -1555,13 +1555,13 @@ void LaserInfiniteInf::Exec()
         }
         switch (kind)
         {
-        case 10:
+        case ET_BREAK:
             state = 3;
             break;
-        case 7:
+        case ET_PROTECT:
             protectedTime = op->i0;
             break;
-        case 20:
+        case ET_BLEND:
             if (op->i0)
             {
                 body.setBlendAdd();
@@ -1572,8 +1572,8 @@ void LaserInfiniteInf::Exec()
             }
             ++step;
             continue;
-        case 33:
-            mask.bit33 = op->i0;
+        case ET_NO_GRAZE_EFFECT:
+            mask.noGrazeEffect = op->i0;
         }
         ++step;
     }
@@ -1594,15 +1594,15 @@ int LaserInfiniteInf::move()
     Exec();
     if (mask.value)
     {
-        if (mask.bit30)
+        if (mask.wait)
         {
-            if (actions[5].time <= 0)
+            if (actions[ACT_WAIT].time <= 0)
             {
-                mask.bit30 = 0;
+                mask.wait = 0;
             }
             else
             {
-                actions[5].time--;
+                actions[ACT_WAIT].time--;
             }
         }
         if (protectedTime)
@@ -2009,7 +2009,7 @@ int LaserInfiniteInf::HitCheck(int grazeOnly)
             middle = (nearest + slot->getPlayer()->getPosition()) / 2;
             slot->getPlayer()->Graze(middle, color);
         }
-        if (!mask.bit33)
+        if (!mask.noGrazeEffect)
         {
             int green = 208 - grazeCount * 2;
             if (green > 240)
@@ -2958,7 +2958,7 @@ again:
     if (mask.value)
     {
         int finished = 0;
-        if (mask.bit0)
+        if (mask.initialSpeed)
         {
             finished += RunInitialSpeed();
         }
@@ -2972,7 +2972,7 @@ again:
         }
         if (mask.change)
         {
-            switch (actions[3].state3c)
+            switch (actions[ACT_CHANGE].state3c)
             {
             case 0:
                 finished += ResetAngle();
@@ -2992,7 +2992,7 @@ again:
         {
             finished += Wrap();
         }
-        if (mask.bit31)
+        if (mask.guide)
         {
             finished += Guide();
         }
@@ -3000,16 +3000,16 @@ again:
         {
             finished += Keep();
         }
-        if (mask.bit30)
+        if (mask.wait)
         {
-            if (actions[5].time <= 0)
+            if (actions[ACT_WAIT].time <= 0)
             {
-                mask.bit30 = 0;
+                mask.wait = 0;
                 ++finished;
             }
             else
             {
-                actions[5].time--;
+                actions[ACT_WAIT].time--;
             }
         }
         if (protectedTime)
@@ -3089,39 +3089,39 @@ visible:
 
 int LaserCurveInf::RunAccel()
 {
-    if (actions[1].time >= actions[1].state30)
+    if (actions[ACT_ACCEL].time >= actions[ACT_ACCEL].state30)
     {
         mask.accelerate = 0;
         return 1;
     }
     else
     {
-        speed += actions[1].value10 * g_GameSpeed.Get();
-        velocity += actions[1].speed * g_GameSpeed.Get();
+        speed += actions[ACT_ACCEL].value10 * g_GameSpeed.Get();
+        velocity += actions[ACT_ACCEL].speed * g_GameSpeed.Get();
         if (fabsf(velocity.x) > .0001f || fabsf(velocity.y) > .0001f)
         {
             angle = atan2f(velocity.y, velocity.x);
         }
     }
-    actions[1].time++;
+    actions[ACT_ACCEL].time++;
     return 0;
 }
 
 int LaserCurveInf::ResetAngle()
 {
     float v;
-    if (actions[3].time >= actions[3].state30)
+    if (actions[ACT_CHANGE].time >= actions[ACT_CHANGE].state30)
     {
         if (arg.sound2 >= 0)
         {
             g_Sound.Play(arg.sound2, 0);
         }
-        ++actions[3].state38;
-        angle += actions[3].value14;
-        speed = actions[3].value10;
+        ++actions[ACT_CHANGE].state38;
+        angle += actions[ACT_CHANGE].value14;
+        speed = actions[ACT_CHANGE].value10;
         v = speed;
-        actions[3].time = 0;
-        if (actions[3].state38 >= actions[3].state34)
+        actions[ACT_CHANGE].time = 0;
+        if (actions[ACT_CHANGE].state38 >= actions[ACT_CHANGE].state34)
         {
             setSpeedXY(velocity, angle, v);
             mask.change = 0;
@@ -3130,16 +3130,16 @@ int LaserCurveInf::ResetAngle()
     }
     else
     {
-        v = speed - speed * actions[3].time.GetFloat() / actions[3].state30;
+        v = speed - speed * actions[ACT_CHANGE].time.GetFloat() / actions[ACT_CHANGE].state30;
     }
     setSpeedXY(velocity, angle, v);
-    actions[3].time++;
+    actions[ACT_CHANGE].time++;
     return 0;
 }
 
 int LaserCurveInf::ResetAngleStep()
 {
-    if (actions[2].time >= actions[2].state30)
+    if (actions[ACT_TURN].time >= actions[ACT_TURN].state30)
     {
         mask.turn = 0;
         return 1;
@@ -3147,18 +3147,18 @@ int LaserCurveInf::ResetAngleStep()
     else
     {
         angle =
-            normalizeAngleAdd(angle, actions[2].value14 * g_GameSpeed.Get());
-        speed += actions[2].value10 * g_GameSpeed.Get();
+            normalizeAngleAdd(angle, actions[ACT_TURN].value14 * g_GameSpeed.Get());
+        speed += actions[ACT_TURN].value10 * g_GameSpeed.Get();
         setSpeedXY(velocity, angle, speed);
     }
-    actions[2].time++;
+    actions[ACT_TURN].time++;
     return 0;
 }
 
 int LaserCurveInf::Keep()
 {
-    actions[11].time--;
-    if (actions[11].time <= 0)
+    actions[ACT_KEEP].time--;
+    if (actions[ACT_KEEP].time <= 0)
     {
         mask.delay = 0;
         return 1;
@@ -3168,25 +3168,25 @@ int LaserCurveInf::Keep()
 
 int LaserCurveInf::Guide()
 {
-    if (actions[7].time >= actions[7].state30)
+    if (actions[ACT_GUIDE].time >= actions[ACT_GUIDE].state30)
     {
-        mask.bit31 = 0;
+        mask.guide = 0;
         return 1;
     }
     else
     {
         position = points[0].position;
         float aim = normalizeAngleAdd(
-            actions[7].value14,
+            actions[ACT_GUIDE].value14,
             slot->getPlayer()->getAim(position));
         FVector target;
-        setSpeedXY(target, aim, actions[7].value10);
-        velocity += (target - velocity) * actions[7].speed.x;
+        setSpeedXY(target, aim, actions[ACT_GUIDE].value10);
+        velocity += (target - velocity) * actions[ACT_GUIDE].speed.x;
         velocity.z = 0;
         speed = getLengthXY(velocity);
         angle = getPolarAngle(velocity);
     }
-    actions[7].time++;
+    actions[ACT_GUIDE].time++;
     return 0;
 }
 
@@ -3203,8 +3203,8 @@ void LaserCurveInf::Exec()
             return;
         }
         auto op = &arg.steps[step];
-        int kind = op->type;
-        if (!kind)
+        auto kind = op->type;
+        if (kind == ET_END)
         {
             return;
         }
@@ -3215,13 +3215,13 @@ void LaserCurveInf::Exec()
         switch (kind)
         {
 
-        case 0:
-            mask.bit0 = 1;
-            actions[0].time = 0;
-            actions[0].speed.z = 0;
+        case ET_END:
+            mask.initialSpeed = 1;
+            actions[ACT_INITIAL_SPEED].time = 0;
+            actions[ACT_INITIAL_SPEED].speed.z = 0;
             break;
 
-        case 2:
+        case ET_ACCEL:
         {
             auto eq = addEquation(float(op->i1));
             eq->mode = 1;
@@ -3258,7 +3258,7 @@ void LaserCurveInf::Exec()
             continue;
         }
 
-        case 3:
+        case ET_TURN:
         {
             auto eq = addEquation(float(op->i1));
             eq->mode = 2;
@@ -3294,46 +3294,46 @@ void LaserCurveInf::Exec()
             break;
         }
 
-        case 4:
+        case ET_CHANGE:
             mask.change = 1;
-            actions[3].value14 = op->f0;
-            actions[3].value10 = op->f1 > -999.f ? op->f1 : speed;
-            actions[3].time = 0;
-            actions[3].state30 = op->i0;
-            actions[3].state34 = op->i1;
-            actions[3].state38 = 0;
-            actions[3].state3c = op->i2;
+            actions[ACT_CHANGE].value14 = op->f0;
+            actions[ACT_CHANGE].value10 = op->f1 > -999.f ? op->f1 : speed;
+            actions[ACT_CHANGE].time = 0;
+            actions[ACT_CHANGE].state30 = op->i0;
+            actions[ACT_CHANGE].state34 = op->i1;
+            actions[ACT_CHANGE].state38 = 0;
+            actions[ACT_CHANGE].state3c = op->i2;
             break;
 
-        case 6:
+        case ET_BOUNCE:
             if (op->i0 > 0)
             {
                 mask.bounce = 1;
                 if (op->f0 >= 0)
                 {
-                    actions[4].value10 = op->f0;
+                    actions[ACT_BOUNCE].value10 = op->f0;
                 }
                 else
                 {
-                    actions[4].value10 = speed;
+                    actions[ACT_BOUNCE].value10 = speed;
                 }
                 --op->i0;
-                actions[4].state34 = op->i0;
-                actions[4].state30 = 0;
-                actions[4].state38 = op->i1;
+                actions[ACT_BOUNCE].state34 = op->i0;
+                actions[ACT_BOUNCE].state30 = 0;
+                actions[ACT_BOUNCE].state38 = op->i1;
             }
             break;
 
-        case 12:
+        case ET_WRAP:
             mask.wrap = 1;
-            actions[6].time = op->i0;
+            actions[ACT_WRAP].time = op->i0;
             break;
 
-        case 30:
+        case ET_WAIT:
             if (op->i0 > 0)
             {
-                mask.bit30 = 1;
-                actions[5].time = op->i0;
+                mask.wait = 1;
+                actions[ACT_WAIT].time = op->i0;
             }
             else
             {
@@ -3342,30 +3342,30 @@ void LaserCurveInf::Exec()
             }
             break;
 
-        case 8:
+        case ET_KEEP:
             mask.delay = 1;
-            actions[11].time = op->i0;
-            actions[11].state30 = op->i1;
+            actions[ACT_KEEP].time = op->i0;
+            actions[ACT_KEEP].state30 = op->i1;
             ++step;
             continue;
 
-        case 9:
+        case ET_SPRITE:
             slot->getBullet()->group->initSprite(
                 &body,
                 getEtamaAnim(op->i0) + op->i1);
             ++step;
             continue;
 
-        case 10:
+        case ET_BREAK:
             state = 3;
             break;
 
-        case 11:
+        case ET_SOUND:
             g_Sound.Play(op->i0, position.x);
             ++step;
             continue;
 
-        case 13:
+        case ET_FIRE:
         {
             DebugAllocator<EtamaArgInf> allocator;
             auto next = std::allocate_shared<EtamaArgInf>(allocator);
@@ -3405,30 +3405,30 @@ void LaserCurveInf::Exec()
         }
             continue;
 
-        case 15:
+        case ET_ID:
             id = op->i0;
             ++step;
             continue;
 
-        case 16:
+        case ET_JUMP:
             step = op->i0;
             continue;
 
-        case 7:
+        case ET_PROTECT:
             protectedTime = op->i0;
             break;
 
-        case 31:
+        case ET_GUIDE:
             followHead = 1;
-            mask.bit31 = 1;
-            actions[7].value10 = op->f0;
-            actions[7].value14 = op->f1;
-            actions[7].speed.x = op->f2;
-            actions[7].time = 0;
-            actions[7].state30 = op->i0;
+            mask.guide = 1;
+            actions[ACT_GUIDE].value10 = op->f0;
+            actions[ACT_GUIDE].value14 = op->f1;
+            actions[ACT_GUIDE].speed.x = op->f2;
+            actions[ACT_GUIDE].time = 0;
+            actions[ACT_GUIDE].state30 = op->i0;
             break;
 
-        case 20:
+        case ET_BLEND:
             if (op->i0)
             {
                 body.setBlendAdd();
@@ -3440,12 +3440,12 @@ void LaserCurveInf::Exec()
             ++step;
             continue;
 
-        case 28:
+        case ET_FREEZE_CURVE:
             flags.bit4 = op->i0;
             break;
 
-        case 33:
-            mask.bit33 = op->i0;
+        case ET_NO_GRAZE_EFFECT:
+            mask.noGrazeEffect = op->i0;
         }
         ++step;
     }

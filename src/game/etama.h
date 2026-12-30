@@ -4,10 +4,47 @@
 #include <memory_resource>
 #include <vector>
 
+// A zero command ends the sequence before the initial-speed cases in the switches.
+enum EtamaCommand : int {
+    ET_END = 0,
+    ET_APPEAR = 1,
+    ET_ACCEL = 2,
+    ET_TURN = 3,
+    ET_CHANGE = 4,
+    ET_BOUNCE = 6,
+    ET_PROTECT = 7,
+    ET_KEEP = 8,
+    ET_SPRITE = 9,
+    ET_BREAK = 10,
+    ET_SOUND = 11,
+    ET_WRAP = 12,
+    ET_FIRE = 13,
+    ET_ID = 15,
+    ET_JUMP = 16,
+    ET_MOVE = 17,
+    ET_VELOCITY = 18,
+    ET_ADD_VELOCITY = 19,
+    ET_BLEND = 20,
+    ET_ACCEL_TO = 21,
+    ET_RESIZE = 22,
+    ET_SAVE = 23,
+    ET_ENEMY = 24,
+    ET_LAYER = 25,
+    ET_HIDE = 26,
+    ET_LASER = 27,
+    ET_FREEZE_CURVE = 28,
+    ET_RADIUS = 29,
+    ET_WAIT = 30,
+    ET_GUIDE = 31,
+    ET_ACCEL_RATIO = 32,
+    ET_NO_GRAZE_EFFECT = 33
+};
+
 struct EtamaCmdInf {
     float f0 = 0, f1 = 0, f2 = 0, f3 = 0;
     int i0 = 0, i1 = 0, i2 = 0, i3 = 0;
-    int type = 0, flags = 0;
+    EtamaCommand type = ET_END;
+    int flags = 0;
     const char *script = nullptr;
 };
 

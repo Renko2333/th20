@@ -847,7 +847,7 @@ int EtamaInf::calcPlayerHit(int grazeOnly)
             grazeTimer++;
             grazeDuration++;
             outOfRangeTime = 0;
-            if (!mask.bit33) {
+            if (!mask.noGrazeEffect) {
                 if (grazeDuration <= 1)
                     effect.sendInterrupt2();
                 int green = 208-grazeDuration*2;
@@ -880,10 +880,10 @@ int EtamaInf::move()
     float originalSpeed = g_GameSpeed.Get();
     if (state != 2 && state != 3 && state != 4 && !flags.hidden)
         g_GameSpeed = time.GetFloat()*time2.GetFloat();
-    if (mask.bit22) {
+    if (mask.resize) {
         scale = resize.Update();
         if (!resize.length()) {
-            mask.bit22 = 0;
+            mask.resize = 0;
             if (scale == 1)
                 flags.scaled = 0;
         }
@@ -900,13 +900,13 @@ int EtamaInf::move()
         state = 1;
     case 1: {
     again:
-        if (!mask.bit26) {
+        if (!mask.hide) {
             Exec();
             if (state == 2)
                 goto appear;
         }
         int finished = 0;
-        if (mask.bit0)
+        if (mask.initialSpeed)
             finished += RunInitialSpeed();
         if (mask.accelerate)
             finished += RunAccel();
@@ -918,30 +918,30 @@ int EtamaInf::move()
             finished += ResetAngle();
         if (mask.bounce)
             finished += Rebound();
-        if (mask.bit31)
+        if (mask.guide)
             finished += Guide();
         if (mask.move)
             finished += MoveTo();
-        if (mask.bit19)
+        if (mask.addVelocity)
             finished += AddVelocity();
         if (mask.delay)
             finished += Keep();
-        if (mask.bit30) {
-            if (actions[5].time <= 0) {
-                mask.bit30 = 0;
+        if (mask.wait) {
+            if (actions[ACT_WAIT].time <= 0) {
+                mask.wait = 0;
                 ++finished;
             } else
-                actions[5].time--;
+                actions[ACT_WAIT].time--;
         }
-        if (mask.bit26) {
-            if (actions[13].time <= 0) {
-                mask.bit26 = 0;
+        if (mask.hide) {
+            if (actions[ACT_HIDE].time <= 0) {
+                mask.hide = 0;
                 flags.hidden = 0;
                 ++finished;
                 goto again;
             } else {
                 flags.hidden = 1;
-                actions[13].time--;
+                actions[ACT_HIDE].time--;
             }
         }
         if (finished)
@@ -986,105 +986,105 @@ int EtamaInf::move()
 
 int EtamaInf::RunInitialSpeed()
 {
-    if (actions[0].time <= 16) {
-        float v = 5.f - actions[0].time.GetFloat()*5.f/16;
+    if (actions[ACT_INITIAL_SPEED].time <= 16) {
+        float v = 5.f - actions[ACT_INITIAL_SPEED].time.GetFloat()*5.f/16;
         setSpeedXY(velocity,angle,v+speed);
     } else {
-        mask.bit0 = 0;
+        mask.initialSpeed = 0;
         return 1;
     }
-    actions[0].time++;
+    actions[ACT_INITIAL_SPEED].time++;
     return 0;
 }
 
 int EtamaInf::RunAccel()
 {
-    if (actions[1].time >= actions[1].state30) {
+    if (actions[ACT_ACCEL].time >= actions[ACT_ACCEL].state30) {
         mask.accelerate = 0;
         return 1;
     } else {
-        speed += actions[1].value10*g_GameSpeed.Get();
-        velocity += actions[1].speed*g_GameSpeed.Get();
+        speed += actions[ACT_ACCEL].value10*g_GameSpeed.Get();
+        velocity += actions[ACT_ACCEL].speed*g_GameSpeed.Get();
         if (fabsf(velocity.x) > .0001f || fabsf(velocity.y) > .0001f) {
             angle = atan2f(velocity.y,velocity.x);
             speed = getLengthXY(velocity);
         }
     }
-    actions[1].time++;
+    actions[ACT_ACCEL].time++;
     return 0;
 }
 
 int EtamaInf::RunAccel2()
 {
-    if (actions[10].time >= actions[10].state30) {
+    if (actions[ACT_ACCEL_TO].time >= actions[ACT_ACCEL_TO].state30) {
         mask.accelerateTo = 0;
         return 1;
     } else {
-        speed += actions[10].value10*g_GameSpeed.Get();
-        velocity += actions[10].speed*g_GameSpeed.Get();
+        speed += actions[ACT_ACCEL_TO].value10*g_GameSpeed.Get();
+        velocity += actions[ACT_ACCEL_TO].speed*g_GameSpeed.Get();
         if (fabsf(velocity.x) > .0001f || fabsf(velocity.y) > .0001f) {
             angle = atan2f(velocity.y,velocity.x);
             speed = getLengthXY(velocity);
         }
     }
-    actions[10].time++;
+    actions[ACT_ACCEL_TO].time++;
     return 0;
 }
 
 int EtamaInf::ResetAngleStep()
 {
-    if (actions[2].time >= actions[2].state30) {
+    if (actions[ACT_TURN].time >= actions[ACT_TURN].state30) {
         mask.turn = 0;
         return 1;
     } else {
-        angle = normalizeAngleAdd(angle,actions[2].value14*g_GameSpeed.Get());
-        speed += actions[2].value10*g_GameSpeed.Get();
+        angle = normalizeAngleAdd(angle,actions[ACT_TURN].value14*g_GameSpeed.Get());
+        speed += actions[ACT_TURN].value10*g_GameSpeed.Get();
         setSpeedXY(velocity,angle,speed);
     }
-    actions[2].time++;
+    actions[ACT_TURN].time++;
     return 0;
 }
 
 int EtamaInf::Guide()
 {
-    if (actions[7].time >= actions[7].state30) {
-        mask.bit31 = 0;
+    if (actions[ACT_GUIDE].time >= actions[ACT_GUIDE].state30) {
+        mask.guide = 0;
         return 1;
     } else {
-        float aim = normalizeAngleAdd(actions[7].value14,slot->getPlayer()->getAim(position));
+        float aim = normalizeAngleAdd(actions[ACT_GUIDE].value14,slot->getPlayer()->getAim(position));
         FVector target;
-        setSpeedXY(target,aim,actions[7].value10);
-        velocity += (target-velocity)*actions[7].speed.x;
+        setSpeedXY(target,aim,actions[ACT_GUIDE].value10);
+        velocity += (target-velocity)*actions[ACT_GUIDE].speed.x;
         velocity.z = 0;
         speed = getLengthXY(velocity);
         angle = getPolarAngle(velocity);
     }
-    actions[7].time++;
+    actions[ACT_GUIDE].time++;
     return 0;
 }
 
 int EtamaInf::AddVelocity()
 {
-    if (actions[9].time >= actions[9].state30) {
-        mask.bit19 = 0;
+    if (actions[ACT_ADD_VELOCITY].time >= actions[ACT_ADD_VELOCITY].state30) {
+        mask.addVelocity = 0;
         return 1;
     } else
-        position += actions[9].speed*g_GameSpeed.Get();
-    actions[9].time = 0;
+        position += actions[ACT_ADD_VELOCITY].speed*g_GameSpeed.Get();
+    actions[ACT_ADD_VELOCITY].time = 0;
     return 0;
 }
 
 int EtamaInf::MoveTo()
 {
-    if (actions[8].time >= actions[8].state30) {
+    if (actions[ACT_MOVE].time >= actions[ACT_MOVE].state30) {
         mask.move = 0;
-        position = actions[8].speed;
-        speed = actions[8].value10;
+        position = actions[ACT_MOVE].speed;
+        speed = actions[ACT_MOVE].value10;
         setSpeedXY(velocity,angle,speed);
         velocity.z = 0;
         return 1;
     } else {
-        if (actions[8].time == 0)
+        if (actions[ACT_MOVE].time == 0)
             motion.setStart(position);
         FVector previous = position;
         velocity = motion.Update()-previous;
@@ -1092,35 +1092,35 @@ int EtamaInf::MoveTo()
             angle = atan2f(velocity.y,velocity.x);
         velocity.z = 0;
     }
-    actions[8].time++;
+    actions[ACT_MOVE].time++;
     return 0;
 }
 
 int EtamaInf::Rebound()
 {
     if ((slot->getBullet()->getReboundSize().x <= 0 &&
-         frameOut(position,0,0,actions[4].pos.x,actions[4].pos.y)) ||
+         frameOut(position,0,0,actions[ACT_BOUNCE].pos.x,actions[ACT_BOUNCE].pos.y)) ||
         (slot->getBullet()->getReboundSize().x > 0 &&
          frameOut(position,0,0,slot->getBullet()->getReboundSize().x,
                            slot->getBullet()->getReboundSize().y))) {
         int bounced = 0;
-        if ((actions[4].state3c & 1) && ReboundTop())
+        if ((actions[ACT_BOUNCE].state3c & 1) && ReboundTop())
             bounced = 1;
-        if ((actions[4].state3c & 2) && ReboundBottom())
+        if ((actions[ACT_BOUNCE].state3c & 2) && ReboundBottom())
             bounced = 1;
-        if ((actions[4].state3c & 8) && ReboundRight())
+        if ((actions[ACT_BOUNCE].state3c & 8) && ReboundRight())
             bounced = 1;
-        if ((actions[4].state3c & 4) && ReboundLeft())
+        if ((actions[ACT_BOUNCE].state3c & 4) && ReboundLeft())
             bounced = 1;
         if (bounced) {
-            if (actions[4].value10 > -990.f)
-                speed = actions[4].value10;
+            if (actions[ACT_BOUNCE].value10 > -990.f)
+                speed = actions[ACT_BOUNCE].value10;
             setSpeedXY(velocity,angle,speed);
-            ++actions[4].state30;
+            ++actions[ACT_BOUNCE].state30;
             if (sound >= 0)
                 g_Sound.Play(sound,0);
         }
-        if (actions[4].state30 >= actions[4].state34) {
+        if (actions[ACT_BOUNCE].state30 >= actions[ACT_BOUNCE].state34) {
             mask.bounce = 0;
             return 1;
         }
@@ -1130,9 +1130,11 @@ int EtamaInf::Rebound()
 
 int EtamaInf::ReboundTop()
 {
-    float h = slot->getBullet()->getReboundSize().y <= 0 ? actions[4].pos.y : slot->getBullet()->getReboundSize().y;
+    float h = slot->getBullet()->getReboundSize().y <= 0
+                ? actions[ACT_BOUNCE].pos.y
+                : slot->getBullet()->getReboundSize().y;
     if (position.y < FIELD_HEIGHT/2-h/2) {
-        if (!(actions[4].state3c & 16)) {
+        if (!(actions[ACT_BOUNCE].state3c & 16)) {
             angle = -angle;
             position.y = FIELD_HEIGHT-h-position.y;
         }
@@ -1143,9 +1145,11 @@ int EtamaInf::ReboundTop()
 
 int EtamaInf::ReboundBottom()
 {
-    float h = slot->getBullet()->getReboundSize().y <= 0 ? actions[4].pos.y : slot->getBullet()->getReboundSize().y;
+    float h = slot->getBullet()->getReboundSize().y <= 0
+                ? actions[ACT_BOUNCE].pos.y
+                : slot->getBullet()->getReboundSize().y;
     if (position.y >= FIELD_HEIGHT/2+h/2) {
-        if (!(actions[4].state3c & 16)) {
+        if (!(actions[ACT_BOUNCE].state3c & 16)) {
             angle = -angle;
             position.y = FIELD_HEIGHT+h-position.y;
         }
@@ -1156,9 +1160,11 @@ int EtamaInf::ReboundBottom()
 
 int EtamaInf::ReboundLeft()
 {
-    float w = slot->getBullet()->getReboundSize().x <= 0 ? actions[4].pos.x : slot->getBullet()->getReboundSize().x;
+    float w = slot->getBullet()->getReboundSize().x <= 0
+                ? actions[ACT_BOUNCE].pos.x
+                : slot->getBullet()->getReboundSize().x;
     if (position.x < -w/2) {
-        if (!(actions[4].state3c & 16)) {
+        if (!(actions[ACT_BOUNCE].state3c & 16)) {
             angle = -angle-PI;
             angle = normalizeAngleAdd(angle,0);
             position.x = -w-position.x;
@@ -1170,9 +1176,11 @@ int EtamaInf::ReboundLeft()
 
 int EtamaInf::ReboundRight()
 {
-    float w = slot->getBullet()->getReboundSize().x <= 0 ? actions[4].pos.x : slot->getBullet()->getReboundSize().x;
+    float w = slot->getBullet()->getReboundSize().x <= 0
+                ? actions[ACT_BOUNCE].pos.x
+                : slot->getBullet()->getReboundSize().x;
     if (position.x >= w/2) {
-        if (!(actions[4].state3c & 16)) {
+        if (!(actions[ACT_BOUNCE].state3c & 16)) {
             angle = -angle-PI;
             angle = normalizeAngleAdd(angle,0);
             position.x = w-position.x;
@@ -1186,32 +1194,32 @@ int EtamaInf::Repeat()
 {
     int wrapped = 0;
     if (frameOutSprite(position,sprite->getTileData()->width,sprite->getTileData()->height)) {
-        if ((actions[6].state38 & 1) && position.y < 0.0) {
+        if ((actions[ACT_WRAP].state38 & 1) && position.y < 0.0) {
             position.y += FIELD_HEIGHT+sprite->getTileData()->height;
             wrapped = 1;
             goto wrappedEdge;
         }
-        if ((actions[6].state38 & 2) && position.y > FIELD_HEIGHT) {
+        if ((actions[ACT_WRAP].state38 & 2) && position.y > FIELD_HEIGHT) {
             position.y -= FIELD_HEIGHT+sprite->getTileData()->height;
             wrapped = 1;
             goto wrappedEdge;
         }
-        if ((actions[6].state38 & 4) && position.x < -FIELD_WIDTH/2) {
+        if ((actions[ACT_WRAP].state38 & 4) && position.x < -FIELD_WIDTH/2) {
             position.x += FIELD_WIDTH+sprite->getTileData()->width;
             wrapped = 1;
             goto wrappedEdge;
         }
-        if ((actions[6].state38 & 8) && position.x > FIELD_WIDTH/2) {
+        if ((actions[ACT_WRAP].state38 & 8) && position.x > FIELD_WIDTH/2) {
             position.x -= FIELD_WIDTH+sprite->getTileData()->width;
             wrapped = 1;
             goto wrappedEdge;
         }
         if (wrapped) {
         wrappedEdge:
-            ++actions[6].state30;
+            ++actions[ACT_WRAP].state30;
             if (sound >= 0)
                 g_Sound.Play(sound,0);
-            if (actions[6].state30 >= actions[6].state34) {
+            if (actions[ACT_WRAP].state30 >= actions[ACT_WRAP].state34) {
                 mask.wrap = 0;
                 return 1;
             }
@@ -1223,38 +1231,38 @@ int EtamaInf::Repeat()
 int EtamaInf::ResetAngle()
 {
     float v;
-    if (actions[3].time >= actions[3].state30) {
+    if (actions[ACT_CHANGE].time >= actions[ACT_CHANGE].state30) {
         if (sound >= 0)
             g_Sound.Play(sound,0);
-        ++actions[3].state38;
-        switch (actions[3].state3c) {
+        ++actions[ACT_CHANGE].state38;
+        switch (actions[ACT_CHANGE].state3c) {
         case 0: case 5:
-            angle += actions[3].value14;
+            angle += actions[ACT_CHANGE].value14;
             break;
         case 1: case 6:
-            angle = slot->getPlayer()->getAim(position)+actions[3].value14;
+            angle = slot->getPlayer()->getAim(position)+actions[ACT_CHANGE].value14;
             break;
         case 2:
-            angle = actions[3].value14;
+            angle = actions[ACT_CHANGE].value14;
             break;
         case 3:
-            angle = actions[3].value14;
+            angle = actions[ACT_CHANGE].value14;
             break;
         case 4:
-            angle = actions[3].value14;
+            angle = actions[ACT_CHANGE].value14;
         }
-        speed = actions[3].value10;
+        speed = actions[ACT_CHANGE].value10;
         v = speed;
-        actions[3].time = 0;
-        if (actions[3].state38 >= actions[3].state34) {
+        actions[ACT_CHANGE].time = 0;
+        if (actions[ACT_CHANGE].state38 >= actions[ACT_CHANGE].state34) {
             setSpeedXY(velocity,angle,v);
             mask.change = 0;
             return 1;
         }
     } else
-        v = speed - speed*actions[3].time.GetFloat()/actions[3].state30;
+        v = speed - speed*actions[ACT_CHANGE].time.GetFloat()/actions[ACT_CHANGE].state30;
     setSpeedXY(velocity,angle,v);
-    actions[3].time++;
+    actions[ACT_CHANGE].time++;
     return 0;
 }
 
@@ -1272,8 +1280,8 @@ static float GetDot(const Vector2 &a, const Vector2 &b)
 
 int EtamaInf::Keep()
 {
-    actions[11].time--;
-    if (actions[11].state30 &&
+    actions[ACT_KEEP].time--;
+    if (actions[ACT_KEEP].state30 &&
         frameOutSprite(position,sprite->getTileData()->width,sprite->getTileData()->height)) {
         Vector2 corner, direction;
         float cross[4] = {};
@@ -1316,7 +1324,7 @@ int EtamaInf::Keep()
             return 1;
         }
     }
-    if (actions[11].time <= 0) {
+    if (actions[ACT_KEEP].time <= 0) {
         mask.delay = 0;
         return 1;
     }
@@ -1693,7 +1701,7 @@ int BulletInf::MakeOne(EtamaFireInf *shot, std::shared_ptr<EtamaArgInf> pattern,
     bullet->mask.value = 0;
     bullet->state3c = 0;
     bullet->step = arg->firstStep;
-    if (unsigned(bullet->step) < arg->steps.size() && arg->steps[bullet->step].type == 1) {
+    if (unsigned(bullet->step) < arg->steps.size() && arg->steps[bullet->step].type == ET_APPEAR) {
         if (short(arg->steps[bullet->step].i0) != 1)
             bullet->sprite->sendInterrupt(short(arg->steps[bullet->step].i0)+7);
         bullet->state = 2;
@@ -1753,143 +1761,144 @@ void EtamaInf::Exec()
         if (unsigned(step) >= pattern.get()->steps.size())
             return;
         auto op = &pattern.get()->steps[step];
-        int kind = op->type;
-        if (!kind)
+        auto kind = op->type;
+        if (kind == ET_END)
             return;
-        if (!op->flags && (mask.value & ~((1ull<<op->type) | 0x100ull | (1ull<<33))))
+        if (!op->flags &&
+            (mask.value & ~((1ull << op->type) | (1ull << ET_KEEP) | (1ull << ET_NO_GRAZE_EFFECT))))
             return;
         switch (kind) {
-        case 1:
+        case ET_APPEAR:
             sprite->sendInterrupt(short(op->i0)+7);
             state = 2;
             position -= velocity*4;
             ++step;
             continue;
-        case 0:
-            mask.bit0 = 1;
-            actions[0].time = 0;
-            actions[0].speed.z = 0;
+        case ET_END:
+            mask.initialSpeed = 1;
+            actions[ACT_INITIAL_SPEED].time = 0;
+            actions[ACT_INITIAL_SPEED].speed.z = 0;
             break;
-        case 2:
+        case ET_ACCEL:
             mask.accelerate = 1;
-            actions[1].value10 = op->f0;
-            actions[1].value14 = getFireAngle(player,angle,position,op->f1,op->f2);
-            actions[1].time = 0;
-            actions[1].state30 = op->i0;
-            setSpeedXY(actions[1].speed,actions[1].value14,actions[1].value10);
+            actions[ACT_ACCEL].value10 = op->f0;
+            actions[ACT_ACCEL].value14 = getFireAngle(player,angle,position,op->f1,op->f2);
+            actions[ACT_ACCEL].time = 0;
+            actions[ACT_ACCEL].state30 = op->i0;
+            setSpeedXY(actions[ACT_ACCEL].speed,actions[ACT_ACCEL].value14,actions[ACT_ACCEL].value10);
             if (step && sound >= 0)
                 g_Sound.Play(sound,0);
             break;
-        case 32:
+        case ET_ACCEL_RATIO:
             mask.accelerate = 1;
-            actions[1].value10 = (op->f0*speed-speed)/op->i0;
-            actions[1].value14 = getFireAngle(player,angle,position,op->f1,op->f2);
-            actions[1].time = 0;
-            actions[1].state30 = op->i0;
-            setSpeedXY(actions[1].speed,actions[1].value14,actions[1].value10);
+            actions[ACT_ACCEL].value10 = (op->f0*speed-speed)/op->i0;
+            actions[ACT_ACCEL].value14 = getFireAngle(player,angle,position,op->f1,op->f2);
+            actions[ACT_ACCEL].time = 0;
+            actions[ACT_ACCEL].state30 = op->i0;
+            setSpeedXY(actions[ACT_ACCEL].speed,actions[ACT_ACCEL].value14,actions[ACT_ACCEL].value10);
             if (step && sound >= 0)
                 g_Sound.Play(sound,0);
             break;
-        case 21:
+        case ET_ACCEL_TO:
             mask.accelerateTo = 1;
-            actions[10].value10 = (op->f0-speed)/op->i0;
-            actions[10].value14 = getFireAngle(player,angle,position,op->f1,op->f2);
-            actions[10].time = 0;
-            actions[10].state30 = op->i0;
-            setSpeedXY(actions[10].speed,actions[10].value14,actions[10].value10);
+            actions[ACT_ACCEL_TO].value10 = (op->f0-speed)/op->i0;
+            actions[ACT_ACCEL_TO].value14 = getFireAngle(player,angle,position,op->f1,op->f2);
+            actions[ACT_ACCEL_TO].time = 0;
+            actions[ACT_ACCEL_TO].state30 = op->i0;
+            setSpeedXY(actions[ACT_ACCEL_TO].speed,actions[ACT_ACCEL_TO].value14,actions[ACT_ACCEL_TO].value10);
             if (step && sound >= 0)
                 g_Sound.Play(sound,0);
             break;
-        case 3:
+        case ET_TURN:
             mask.turn = 1;
-            actions[2].value10 = op->f0;
-            actions[2].value14 = op->f1;
-            actions[2].time = 0;
-            actions[2].state30 = op->i0;
+            actions[ACT_TURN].value10 = op->f0;
+            actions[ACT_TURN].value14 = op->f1;
+            actions[ACT_TURN].time = 0;
+            actions[ACT_TURN].state30 = op->i0;
             if (step && sound >= 0)
                 g_Sound.Play(sound,0);
             break;
-        case 4: {
+        case ET_CHANGE: {
             mask.change = 1;
-            actions[3].value10 = op->f1 > -999990.f ? op->f1 : speed;
+            actions[ACT_CHANGE].value10 = op->f1 > -999990.f ? op->f1 : speed;
             float a = getFireAngle(player,angle,position,op->f0,op->f2);
             switch (op->i2) {
             case 0:
-                actions[3].value14 = a;
+                actions[ACT_CHANGE].value14 = a;
                 break;
             case 2:
-                actions[3].value14 = normalizeAngle(slot->getPlayer()->getAim(actions[12].pos)+a);
+                actions[ACT_CHANGE].value14 = normalizeAngle(slot->getPlayer()->getAim(actions[ACT_SAVE].pos)+a);
                 break;
             case 3:
-                actions[3].value14 = normalizeAngle(a+actions[12].value14);
+                actions[ACT_CHANGE].value14 = normalizeAngle(a+actions[ACT_SAVE].value14);
                 break;
             case 1: case 4:
-                actions[3].value14 = a;
+                actions[ACT_CHANGE].value14 = a;
                 break;
             case 6:
-                actions[3].value14 = g_GameRandom.GetRandSigned()*op->f0;
+                actions[ACT_CHANGE].value14 = g_GameRandom.GetRandSigned()*op->f0;
                 break;
             case 5:
-                actions[3].value14 = g_GameRandom.GetRandSigned()*op->f0;
+                actions[ACT_CHANGE].value14 = g_GameRandom.GetRandSigned()*op->f0;
                 break;
             case 7:
-                actions[3].value14 = op->f0 <= -999990.f ? float(angle) :
+                actions[ACT_CHANGE].value14 = op->f0 <= -999990.f ? float(angle) :
                     op->f0 >= 990.f ? slot->getPlayer()->getAim(position) : op->f0;
-                actions[3].value10 = g_GameRandom.GetRandSigned()*op->f1+speed;
+                actions[ACT_CHANGE].value10 = g_GameRandom.GetRandSigned()*op->f1+speed;
                 break;
             }
-            actions[3].time = 0;
-            actions[3].state30 = op->i0;
-            actions[3].state34 = op->i1;
-            actions[3].state38 = 0;
-            actions[3].state3c = op->i2;
+            actions[ACT_CHANGE].time = 0;
+            actions[ACT_CHANGE].state30 = op->i0;
+            actions[ACT_CHANGE].state34 = op->i1;
+            actions[ACT_CHANGE].state38 = 0;
+            actions[ACT_CHANGE].state3c = op->i2;
             break;
         }
-        case 6:
+        case ET_BOUNCE:
             mask.bounce = 1;
-            actions[4].value10 = op->f0;
+            actions[ACT_BOUNCE].value10 = op->f0;
             if (op->i1 & 0x20) {
-                actions[4].pos.x = op->f1;
-                actions[4].pos.y = op->f2;
+                actions[ACT_BOUNCE].pos.x = op->f1;
+                actions[ACT_BOUNCE].pos.y = op->f2;
             } else {
-                actions[4].pos.x = FIELD_WIDTH;
-                actions[4].pos.y = FIELD_HEIGHT;
+                actions[ACT_BOUNCE].pos.x = FIELD_WIDTH;
+                actions[ACT_BOUNCE].pos.y = FIELD_HEIGHT;
             }
-            actions[4].state34 = op->i0;
-            actions[4].state30 = 0;
-            actions[4].state3c = op->i1;
+            actions[ACT_BOUNCE].state34 = op->i0;
+            actions[ACT_BOUNCE].state30 = 0;
+            actions[ACT_BOUNCE].state3c = op->i1;
             break;
-        case 12:
+        case ET_WRAP:
             mask.wrap = 1;
-            actions[6].state34 = op->i0;
-            actions[6].state30 = 0;
-            actions[6].state38 = op->i1;
+            actions[ACT_WRAP].state34 = op->i0;
+            actions[ACT_WRAP].state30 = 0;
+            actions[ACT_WRAP].state38 = op->i1;
             break;
-        case 30:
+        case ET_WAIT:
             if (op->i0 > 0) {
-                mask.bit30 = 1;
-                actions[5].time = op->i0;
+                mask.wait = 1;
+                actions[ACT_WAIT].time = op->i0;
             } else {
                 ++step;
                 continue;
             }
             break;
-        case 26:
+        case ET_HIDE:
             if (op->i0 > 0) {
-                mask.bit26 = 1;
-                actions[13].time = op->i0;
+                mask.hide = 1;
+                actions[ACT_HIDE].time = op->i0;
             } else {
                 ++step;
                 continue;
             }
             break;
-        case 8:
+        case ET_KEEP:
             mask.delay = 1;
-            actions[11].time = op->i0;
-            actions[11].state30 = op->i1;
+            actions[ACT_KEEP].time = op->i0;
+            actions[ACT_KEEP].state30 = op->i1;
             ++step;
             continue;
-        case 9:
+        case ET_SPRITE:
             if (op->i0 & 0x8000) {
                 sprite->Reset();
                 slot->getEnemy()->getSprtGroup(op->i0 & 0x7fff)->initSpriteScript(sprite,op->i1 & 0x7fff);
@@ -1929,16 +1938,16 @@ void EtamaInf::Exec()
             }
             ++step;
             continue;
-        case 10:
+        case ET_BREAK:
             if (op->i0 == 1)
                 clearScript = -1;
             Break(0);
             break;
-        case 11:
+        case ET_SOUND:
             g_Sound.Play(op->i0,position.x);
             ++step;
             continue;
-        case 13: {
+        case ET_FIRE: {
             DebugAllocator<EtamaArgInf> allocator;
             auto next = std::allocate_shared<EtamaArgInf>(allocator);
             auto arg = next.get();
@@ -1966,7 +1975,7 @@ void EtamaInf::Exec()
             }
         }
             continue;
-        case 27:
+        case ET_LASER:
             switch (op->i0) {
             case 0: {
                 LaserLineParam arg;
@@ -2030,11 +2039,11 @@ void EtamaInf::Exec()
             }
             }
             continue;
-        case 15:
+        case ET_ID:
             state2c = op->i0;
             ++step;
             continue;
-        case 16:
+        case ET_JUMP:
             if (op->i1 <= 0) {
                 step = op->i0;
             } else if (state3c == 0) {
@@ -2048,37 +2057,37 @@ void EtamaInf::Exec()
                 step = op->i0;
             }
             continue;
-        case 7:
+        case ET_PROTECT:
             protectedTime = op->i0;
             break;
-        case 31:
-            mask.bit31 = 1;
-            actions[7].value10 = op->f0;
-            actions[7].value14 = op->f1;
-            actions[7].speed.x = op->f2;
-            actions[7].time = 0;
-            actions[7].state30 = op->i0;
+        case ET_GUIDE:
+            mask.guide = 1;
+            actions[ACT_GUIDE].value10 = op->f0;
+            actions[ACT_GUIDE].value14 = op->f1;
+            actions[ACT_GUIDE].speed.x = op->f2;
+            actions[ACT_GUIDE].time = 0;
+            actions[ACT_GUIDE].state30 = op->i0;
             break;
-        case 17:
+        case ET_MOVE:
             mask.move = 1;
-            actions[8].speed.x = op->f0;
-            actions[8].speed.y = op->f1;
+            actions[ACT_MOVE].speed.x = op->f0;
+            actions[ACT_MOVE].speed.y = op->f1;
             if (op->i1 & 0x100)
-                actions[8].speed += position;
-            actions[8].value10 = speed;
-            actions[8].speed.z = 0;
-            actions[8].state30 = op->i0;
-            actions[8].state34 = op->i1&0xff;
-            actions[8].time = 0;
+                actions[ACT_MOVE].speed += position;
+            actions[ACT_MOVE].value10 = speed;
+            actions[ACT_MOVE].speed.z = 0;
+            actions[ACT_MOVE].state30 = op->i0;
+            actions[ACT_MOVE].state34 = op->i1&0xff;
+            actions[ACT_MOVE].time = 0;
             motion.setStart(position);
-            motion.setDest(actions[8].speed);
+            motion.setDest(actions[ACT_MOVE].speed);
             motion.setStartSpeed(zeroVector);
             motion.setDestSpeed(zeroVector);
             motion.setLength(op->i0);
             motion.setType(op->i1&0xff);
             motion.start();
             break;
-        case 18:
+        case ET_VELOCITY:
             if (op->f0 >= 990.f)
                 angle = normalizeAngleAdd(slot->getPlayer()->getAim(position),op->f0-999.f);
             else if (op->f0 >= -990.f)
@@ -2088,16 +2097,16 @@ void EtamaInf::Exec()
             setSpeedXY(velocity,angle,speed);
             ++step;
             continue;
-        case 19:
-            mask.bit19 = 0;
-            setSpeedXY(actions[9].speed,op->f0,op->f1);
-            actions[9].speed.z = 0;
-            actions[9].value14 = op->f0;
-            actions[9].value10 = op->f1;
-            actions[9].state30 = op->i0;
-            actions[9].time = 0;
+        case ET_ADD_VELOCITY:
+            mask.addVelocity = 0;
+            setSpeedXY(actions[ACT_ADD_VELOCITY].speed,op->f0,op->f1);
+            actions[ACT_ADD_VELOCITY].speed.z = 0;
+            actions[ACT_ADD_VELOCITY].value14 = op->f0;
+            actions[ACT_ADD_VELOCITY].value10 = op->f1;
+            actions[ACT_ADD_VELOCITY].state30 = op->i0;
+            actions[ACT_ADD_VELOCITY].time = 0;
             break;
-        case 20:
+        case ET_BLEND:
             if (op->i0 == 2)
                 sprite->setSubBlend();
             else if (op->i0 == 1)
@@ -2106,8 +2115,8 @@ void EtamaInf::Exec()
                 sprite->setBlend();
             ++step;
             continue;
-        case 22:
-            mask.bit22 = 0;
+        case ET_RESIZE:
+            mask.resize = 0;
             resize.setStart(op->f0);
             resize.setDest(op->f1);
             resize.setStartSpeed(0);
@@ -2119,13 +2128,13 @@ void EtamaInf::Exec()
             ++step;
             continue;
             break;
-        case 23:
-            actions[12].pos = position;
-            actions[12].value14 = angle;
-            actions[12].value10 = speed;
+        case ET_SAVE:
+            actions[ACT_SAVE].pos = position;
+            actions[ACT_SAVE].value14 = angle;
+            actions[ACT_SAVE].value10 = speed;
             ++step;
             continue;
-        case 24: {
+        case ET_ENEMY: {
             EnemySpawnInf spawn;
             spawn.position = position;
             spawn.life = 10000;
@@ -2142,18 +2151,18 @@ void EtamaInf::Exec()
             slot->getEnemy()->Spawn(op->script,spawn,nullptr);
             break;
         }
-        case 25:
+        case ET_LAYER:
             layer = op->i0;
             ++step;
             continue;
-        case 29:
+        case ET_RADIUS:
             if (op->f0 < 0)
                 size.x = size.y = getEtamaRadius(type);
             else
                 size.x = size.y = op->f0;
             break;
-        case 33:
-            mask.bit33 = op->i0;
+        case ET_NO_GRAZE_EFFECT:
+            mask.noGrazeEffect = op->i0;
             break;
         }
         ++step;

@@ -22,7 +22,7 @@ int BulletSpriteValue(SprtInf *spr, int index);
 union EtamaFuncFlags {
     std::uint64_t value;
     struct {
-        unsigned bit0 : 1;
+        unsigned initialSpeed : 1;
         unsigned bit1 : 1;
         unsigned accelerate : 1;
         unsigned turn : 1;
@@ -36,20 +36,28 @@ union EtamaFuncFlags {
         unsigned bits13 : 4;
         unsigned move : 1;
         unsigned bit18 : 1;
-        unsigned bit19 : 1;
+        unsigned addVelocity : 1;
         unsigned bit20 : 1;
         unsigned accelerateTo : 1;
-        unsigned bit22 : 1;
+        unsigned resize : 1;
         unsigned bits23 : 3;
-        unsigned bit26 : 1;
+        unsigned hide : 1;
         unsigned bits27 : 3;
-        unsigned bit30 : 1;
-        unsigned bit31 : 1;
+        unsigned wait : 1;
+        unsigned guide : 1;
         unsigned bit32 : 1;
-        unsigned bit33 : 1;
+        unsigned noGrazeEffect : 1;
     };
 };
 float getFireAngle(int player, float angle, const FVector &pos, float value, float offset);
+
+// The same action slots are used by bullets and lasers.
+enum EtamaActionSlot {
+    ACT_INITIAL_SPEED, ACT_ACCEL, ACT_TURN, ACT_CHANGE, ACT_BOUNCE, ACT_WAIT,
+    ACT_WRAP, ACT_GUIDE, ACT_MOVE, ACT_ADD_VELOCITY, ACT_ACCEL_TO, ACT_KEEP,
+    ACT_SAVE, ACT_HIDE, ETAMA_ACTION_COUNT
+};
+
 struct EtamaFuncInf {
     CTimer time;
     float value10 = 0, value14 = 0;
@@ -93,7 +101,7 @@ public:
     EffectColor color;
     EtamaFuncFlags mask = {};
     std::shared_ptr<EtamaArgInf> pattern;
-    std::array<EtamaFuncInf,14> actions;
+    std::array<EtamaFuncInf, ETAMA_ACTION_COUNT> actions;
     InterpolateInf<FVector> motion;
     InterpolateInf<float> resize;
     CTimer grazeTimer, grazeDuration, outOfRangeTime;

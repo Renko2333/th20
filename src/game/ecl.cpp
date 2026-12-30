@@ -1951,7 +1951,7 @@ int EnemyDataInf::Exec()
         if (arg->steps.size() < unsigned(index + 1))
             arg->steps.resize(index + 1);
         arg->steps[index].flags = getValueI(i++);
-        arg->steps[index].type = getValueI(i++);
+        arg->steps[index].type = EtamaCommand(getValueI(i++));
         arg->steps[index].i0 = getValueI(i++);
         arg->steps[index].i1 = getValueI(i++);
         if (cmd->code == 610 || cmd->code == 612)
