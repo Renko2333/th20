@@ -94,6 +94,14 @@ fc.exe /b .\original\th20.exe .\bin\Matched\th20.exe
 
 判断 `noexcept` 时还需检查调用方。例如 [FVector](src/core/vector.h) 的默认构造函数本身没有单独的处理入口。只去掉这个构造函数的 `noexcept`，MAP 中会少 9 个处理符号，同时多出 24 个。给两个带参构造函数加上 `noexcept` 则仍能匹配。单凭入口缺失不能判断原稿有没有写异常说明。
 
+### 预编译头里的精灵定义
+
+可以用 `Select-String -LiteralPath bin/Release/th20.map -SimpleMatch identityMatrix` 查看九份单位矩阵。在原版中搜索相同的 64 字节浮点矩阵也能找到这九个位置。只有四份在最终代码中有直接引用，分别对应 `sprtanim.obj`、`sprtdraw.obj`、`ascii.obj`、`background.obj`。
+
+另外五份中，一份来自创建预编译头的 `stdafx.obj`。[精灵重置函数](src/core/sprtlib.h)在 `sprtlib.obj`、`bullet.obj`、`laser.obj`、`smallscore.obj` 中各引用一份矩阵，链接后这些调用都指向 `sprtanim.obj` 中的定义。用工具包的 `LINK /dump /relocations` 检查 `out/game/Win32/Release` 中的目标文件，统计代码节中指向 `identityMatrix` 的 `DIR32` 重定位，共有 15 处。链接后保留 10 处。
+
+若将重置函数的定义移入 `sprtanim.cpp`，入口仍在 `0x4299D0`，矩阵却只剩四份。保留头文件内的定义、仅从预编译头移除 `sprtlib.h` 时，矩阵增至 81 份。这个对照有助于排查代码入口一致而只读数据顺序不同的情况。
+
 ## 如何复核链接输入
 
 在当前 PowerShell 会话中设置 `$env:TraceLinkLibraries = 'true'` 后运行构建命令，可查看 [LINK 搜索库和装入成员的记录](https://learn.microsoft.com/en-us/cpp/build/reference/verbose-print-progress-messages?view=msvc-170)。完成后用 `Remove-Item Env:TraceLinkLibraries` 恢复默认输出。本工程从导入库中解析了 264 个函数，其中 53 个未进入最终导入表。核对最终导入时，以 EXE 的导入表和本次生成的 MAP 为准。
