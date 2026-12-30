@@ -84,10 +84,15 @@ fc.exe /b .\original\th20.exe .\bin\Matched\th20.exe
 |---|---|
 | [预编译头](https://learn.microsoft.com/en-us/cpp/build/reference/yu-use-precompiled-header-file?view=msvc-170) | `core/stdafx.cpp` 用 `/Yc` 创建预编译头，其余 102 个单元用 `/Yu` 读取。保留全部 103 个输入并关闭预编译头后，MAP 中的 `identityMatrix` 从 9 份增至 103 份，调试目录中 `.rdata` 分组的长度从 224,800 增至 231,072 字节。 |
 | [语言模式](https://learn.microsoft.com/en-us/cpp/build/reference/permissive-standards-conformance?view=msvc-170) | `/std:c++20` 隐含 `/permissive-`，工程在其后指定 `/permissive`。去掉后一个选项，MAP 中少了 283 个 `std::forward` 和 106 个单参数 `std::move` 实例。 |
+| [异常处理](https://learn.microsoft.com/en-us/cpp/build/reference/eh-exception-handling-model?view=msvc-170) | `/EHsc` 生成的 MAP 有 814 个 `__ehhandler$` 符号。改用 `/EHs` 后增至 863 个，改用 `/EHa` 增至 1,307 个。在 `/EHsc` 上加 `/EHr` 则增至 3,863 个。 |
 | [浮点模式](https://learn.microsoft.com/en-us/cpp/build/reference/fp-specify-floating-point-behavior?view=msvc-170) | `/fp:strict` 保留了 [ShotInf::InitDriftAngle](src/game/plyshot.cpp) 中 `PI / 18` 的运行时除法。改用 `/fp:precise` 后，编译器提前计算了这个常量。 |
 | [SDL 检查](https://learn.microsoft.com/en-us/cpp/build/reference/sdl-enable-additional-security-checks?view=msvc-170) | 用 `LINK /dump /headers` 查看原版和原生输出，调试目录的 `feat` 记录都显示 `/sdl=103`。关闭该选项后计数为 0，多个类的构造过程随之改变。 |
 
 在命令行单独试编时也要留意这两个语言选项的先后顺序。以 [CharaScoreInf](src/game/score.h) 的排行榜为例，编译器展开首行 10 项的初始化，再为剩余 60 项调用数组构造例程。按工程的选项顺序编译，`score.obj` 在这里引用 `HighScoreEntry` 的默认构造函数。去掉 `/permissive` 后，同一处改为调用 `__builtin_array_init_helper<HighScoreEntry>`。这两种生成方式在链接前就能区分。
+
+可用工具包的 `ehdata.h` 和 `ehdata_values.h` 核对原版异常处理记录。按本次 MAP 解析，814 个带异常处理的函数名对应 738 个函数地址。它们登记了 252 个处理入口，最后都跳转到 `__CxxFrameHandler3`。这些入口引用的 225 份 `FuncInfo` 覆盖了原版 `.rdata` 中全部以 `EH_MAGIC_NUMBER3` 开头的记录。
+
+判断 `noexcept` 时还需检查调用方。例如 [FVector](src/core/vector.h) 的默认构造函数本身没有单独的处理入口。只去掉这个构造函数的 `noexcept`，MAP 中会少 9 个处理符号，同时多出 24 个。给两个带参构造函数加上 `noexcept` 则仍能匹配。单凭入口缺失不能判断原稿有没有写异常说明。
 
 ## 如何复核链接输入
 
