@@ -24,7 +24,7 @@ struct EffectParam {
     float angle = 0, turn = 0;
     EffectColor color = 0;
     float radius = 0;
-    bool state28 = true;
+    bool follow = true;
     FVector direction;
 };
 
@@ -39,15 +39,6 @@ struct EffectEntry {
 struct EffectSlot {
     SprtID sprite;
 };
-
-typedef int (*EffectInitFunc)(SprtInf *, void *, int);
-struct EffectDefinition {
-    short group, script;
-    EffectInitFunc init;
-    // Each entry is 32 bytes. These six words are zero in all fifteen records.
-    int parameters[6];
-};
-extern EffectDefinition g_EffectTable[];
 
 class EffectInf : public TaskInf {
 public:

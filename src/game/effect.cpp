@@ -7,7 +7,7 @@
 #include "../core/main.h"
 #include "../effect/factory.h"
 
-EffectDefinition g_EffectTable[] =
+static EffectDefinition g_EffectTable[] =
 {
     {
         2,

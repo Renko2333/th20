@@ -42,7 +42,7 @@ int EffectLineStone2Inf::Init(EffectParam *param, int index)
     turn = param->turn;
 
     position = param->position;
-    follow = param->state28;
+    follow = param->follow;
     angle = param->angle;
     timer = 1;
 

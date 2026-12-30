@@ -1,18 +1,27 @@
 #pragma once
 class SprtInf;
 
-int NewScreenSwitch(SprtInf *sprite, void *arg, int player);
-int NewChargePoint(SprtInf *sprite, void *arg, int player);
-int NewLine(SprtInf *sprite, void *arg, int player);
-int NewLine2(SprtInf *sprite, void *arg, int player);
-int NewShortLine(SprtInf *sprite, void *arg, int player);
-int NewLineStone(SprtInf *sprite, void *arg, int player);
-int NewLineStone2(SprtInf *sprite, void *arg, int player);
-int NewLineSpark(SprtInf *sprite, void *arg, int player);
-int NewFanSpark(SprtInf *sprite, void *arg, int player);
-int NewLineSpark2(SprtInf *sprite, void *arg, int player);
-int NewShortLine2(SprtInf *sprite, void *arg, int player);
-int NewShortLine3(SprtInf *sprite, void *arg, int player);
-int NewPyramid(SprtInf *sprite, void *arg, int player);
-int NewMenuWindow(SprtInf *sprite, void *arg, int player);
-int NewStoneGaugeLine(SprtInf *sprite, void *arg, int player);
+typedef int EffectInitFunc(SprtInf *sprite, void *arg, int player);
+
+struct EffectDefinition {
+    short group, script;
+    EffectInitFunc *init;
+    // Each entry is 32 bytes. These six words are zero in all fifteen records.
+    int parameters[6];
+};
+
+EffectInitFunc NewScreenSwitch;
+EffectInitFunc NewChargePoint;
+EffectInitFunc NewLine;
+EffectInitFunc NewLine2;
+EffectInitFunc NewShortLine;
+EffectInitFunc NewLineStone;
+EffectInitFunc NewLineStone2;
+EffectInitFunc NewLineSpark;
+EffectInitFunc NewFanSpark;
+EffectInitFunc NewLineSpark2;
+EffectInitFunc NewShortLine2;
+EffectInitFunc NewShortLine3;
+EffectInitFunc NewPyramid;
+EffectInitFunc NewMenuWindow;
+EffectInitFunc NewStoneGaugeLine;

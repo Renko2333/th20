@@ -522,7 +522,7 @@ void WeaponStoneInf::calcEffect()
         }
         else
         {
-            FVector pos = getCharaData(0)->GetMainStone() != 7
+            FVector pos = getCharaData(0)->GetMainStone() != STONE_GREEN2
                               ? getPlayer(0)->getPosition()
                               : *main->getPosition();
             const float radius = 120;
@@ -645,7 +645,7 @@ int WeaponStoneInf::End()
 
 void WeaponStoneInf::startEffectEnd()
 {
-    FVector pos = getCharaData(0)->GetMainStone() != 7
+    FVector pos = getCharaData(0)->GetMainStone() != STONE_GREEN2
                       ? getPlayer(0)->getPosition()
                       : *main->getPosition();
     DELETE_OBJECT(mesh);
@@ -661,7 +661,7 @@ void WeaponStoneInf::startEffectEnd()
         EffectParam param;
         Radian angle = 0;
         param.position = pos;
-        param.state28 = getCharaData(0)->GetMainStone() != 7 ? true : false;
+        param.follow = getCharaData(0)->GetMainStone() != STONE_GREEN2 ? true : false;
         param.turn = PI / 20;
         param.color = 0xffffc080;
 

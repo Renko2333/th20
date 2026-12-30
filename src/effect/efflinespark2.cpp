@@ -85,7 +85,7 @@ int EffectLineSpark2Inf::Init(EffectParam *param, int index)
     player = index;
     radius = param->radius;
     position = param->position;
-    follow = param->state28;
+    follow = param->follow;
     timer = 0;
     lines[0].Init(0x8040f010);
     lines[1].Init(0xff20f000);
