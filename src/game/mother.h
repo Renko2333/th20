@@ -1,0 +1,220 @@
+#pragma once
+#include "../core/camera.h"
+#include "../core/config.h"
+#include "../core/main.h"
+#include "../core/sprtlib.h"
+#include "../core/thread.h"
+#include <dinput.h>
+
+class LoadingInf;
+
+struct MotherFlag {
+    unsigned bit0 : 1 = 0;
+    unsigned bit1 : 1 = 0;
+    unsigned bit2 : 1 = 0;
+    unsigned bit3 : 1 = 0;
+    unsigned bit4 : 1 = 0;
+    unsigned mode : 2 = 0;
+    unsigned bit7 : 1 = 1;
+    unsigned bit8 : 1 = 0;
+    unsigned bit9 : 1 = 0;
+    unsigned bit10 : 1 = 0;
+    unsigned bit11 : 1 = 1;
+    unsigned bit12 : 1 = 0;
+    unsigned bit13 : 1 = 0;
+};
+
+// Names of fields without an identifying call or diagnostic remain provisional.
+class MotherInf {
+public:
+    MotherInf() noexcept = default;
+    HINSTANCE instance = nullptr;
+    IDirect3D9 *d3d = nullptr;
+    IDirect3DDevice9 *device = nullptr;
+    RECT windowRect = {};
+    DIDEVCAPS inputCaps = {};
+    HWND window = nullptr;
+    D3DXMATRIX view;
+    D3DXMATRIX projection;
+    D3DVIEWPORT9 viewport = {};
+    D3DPRESENT_PARAMETERS present = {};
+    D3DPRESENT_PARAMETERS windowed = {};
+    D3DPRESENT_PARAMETERS fullscreen = {};
+    D3DDISPLAYMODE desktopMode = {};
+    IDirect3DSurface9 *surface1 = nullptr;
+    IDirect3DSurface9 *surface2 = nullptr;
+    IDirect3DSurface9 *surface3 = nullptr;
+    IDirect3DSurface9 *surface4 = nullptr;
+    SprtInf *sprite1 = nullptr;
+    SprtInf *sprite2 = nullptr;
+    SprtInf *sprite3 = nullptr;
+    SprtInf *sprite4 = nullptr;
+    SprtInf *sprite5 = nullptr;
+    int spriteMode = 0;
+    SprtID spriteID;
+    ConfigInf config;
+    CameraInf camera[6];
+    CameraInf *currentCamera = nullptr;
+    int stateB04 = 0;
+    int previousMode = -2;
+    int currentMode = -2;
+    int lastMode = -2;
+    int stateB14 = 0;
+    int stateB18 = 0;
+    int stateB1c = 0;
+    int stateB20 = 0;
+    int stateB24 = 0;
+    int stateB28 = 0;
+    int stateB2c = 0;
+    int stateB30 = 0;
+    int stateB34 = 0;
+    int stateB38 = 0;
+    int stateB3c = 0;
+    SprtGroupInf *screenGroup = nullptr;
+    int stateB44 = 0;
+    MotherFlag flags;
+    unsigned seed = 0;
+    int stateB50 = 0;
+    D3DCAPS9 caps;
+    BYTE *snapshotPixels = nullptr;
+    int snapshotPitch = 0;
+    char snapshotPath[MAX_PATH] = {};
+    ThreadInf subThread;
+    ThreadInf saveThread;
+    int threadResult;
+    int stateDb4 = 0;
+    int fogEnabled = 0;
+    int zWriteEnabled = 0;
+    unsigned int fileSize;
+    void *fileData = nullptr;
+    LoadingInf *loading = nullptr;
+    int stateDcc = 0;
+    int stateDd0 = 0;
+    int stateDd4 = 0;
+    double frameTime = 0;
+    D3DCOLOR clearColor = 0;
+
+    SprtID stripScreen(int count, int script);
+    SprtID stripField(int count, int script);
+    int getMode() { return currentMode; }
+    SprtGroupInf *getScreenGroup() { return screenGroup; }
+    void initTaskMode() { previousMode = -2; currentMode = 0; }
+    void setScene(int mode) { currentMode = mode; }
+    void setScreenMode(int mode) {
+        if (!flags.bit9)
+            currentMode = mode;
+        else
+            currentMode = 2;
+    }
+    int changeMode();
+    void motherStop();
+    static int motherInit(MotherInf *mother);
+    static int motherCalc(MotherInf *mother);
+    static int motherDrawBegin(MotherInf *mother);
+    static int motherDrawFirst(MotherInf *mother);
+    static int BlitMain(MotherInf *mother);
+    static int motherDrawSecond(MotherInf *mother);
+    static int Blit2(MotherInf *mother);
+    static int motherDrawThird(MotherInf *mother);
+    static int Blit3(MotherInf *mother);
+    static int motherDrawToBackBuffer(MotherInf *mother);
+    static int BlitBackBuffer(MotherInf *mother);
+    static int motherDrawEnd(MotherInf *mother);
+    void SetInstance(HINSTANCE h) { instance = h; }
+    void SetDirect3D(IDirect3D9 *p) { d3d = p; }
+    IDirect3D9 *GetDirect3D() { return d3d; }
+    int IsWindowed() { return present.Windowed; }
+    IDirect3DDevice9 **getDeviceAddress() { return &device; }
+    int isForceRef() { return config.flags.useReferenceDevice; }
+    int isDisableFog() { return config.flags.disableFog; }
+    int isWinInputOnly() { return config.flags.noDirectInput; }
+    int getPreloadBGM() { return config.flags.preloadBGM; }
+    int MusicLoad(int index, const char *name);
+    int MusicPlay(int index, int track);
+    int MusicStop();
+    int MusicFade(float duration);
+    int isDisableVSync() { return config.flags.noVSync; }
+    int isDisableAutoFont() { return config.flags.noFontDetect; }
+    int Force16Bit() { return 0; }
+    void ReleaseD3D() {
+        if (d3d) {
+            d3d->Release();
+            d3d = nullptr;
+        }
+    }
+    void ReleaseDevice() {
+        if (device) {
+            device->Release();
+            device = nullptr;
+        }
+    }
+    void releaseSurfaces();
+    void initSurfaces();
+    int snapshot(const char *name);
+    int loadConfig(const char *name);
+    int saveConfig();
+    IDirect3DDevice9 *GetDevice() { return device; }
+    void initCamera();
+    void initRenderOffset();
+    void setRenderOffset(int x, int y);
+    HRESULT SetRenderState(D3DRENDERSTATETYPE state, DWORD value);
+    HRESULT setModeFogOn();
+    HRESULT setModeFogOff();
+    HRESULT setZWriteOn();
+    HRESULT setZWriteOff();
+    void cameraCalc(CameraInf *camera, D3DVIEWPORT9 *viewport);
+    void cameraApply(CameraInf *camera);
+    void camera3D(CameraInf *camera);
+    void setCameraStage(int id) {
+        currentCamera = &camera[id];
+        cameraCalc(currentCamera, &currentCamera->viewport);
+        camera3D(currentCamera);
+        device->SetViewport(&currentCamera->deviceViewport);
+        g_Sprt->offsetX = float(currentCamera->offsetX);
+        g_Sprt->offsetY = float(currentCamera->offsetY);
+        stateB04 = 0;
+        g_Sprt->shakeX = currentCamera->shift[2].x;
+        g_Sprt->shakeY = currentCamera->shift[2].y;
+    }
+    void setCameraForPlayer(int id, int slot) {
+        currentCamera = &camera[id];
+        slot = 0;
+        cameraCalc(currentCamera, &currentCamera->deviceViewport);
+        cameraApply(currentCamera);
+        device->SetViewport(&currentCamera->deviceViewport);
+        g_Sprt->offsetX = float(currentCamera->offsetX);
+        g_Sprt->offsetY = float(currentCamera->offsetY);
+        g_Sprt->shakeX = currentCamera->shift[0].x;
+        g_Sprt->shakeY = currentCamera->shift[0].y;
+    }
+    void setCameraField(int id, int slot) { setCameraForPlayer(id, slot); }
+    void setCamera(int id) {
+        currentCamera = &camera[id];
+        cameraCalc(currentCamera, &currentCamera->viewport);
+        cameraApply(currentCamera);
+        device->SetViewport(&currentCamera->deviceViewport);
+        g_Sprt->offsetX = float(currentCamera->offsetX);
+        g_Sprt->offsetY = float(currentCamera->offsetY);
+        g_Sprt->shakeX = currentCamera->shift[2].x;
+        g_Sprt->shakeY = currentCamera->shift[2].y;
+        stateB04 = 0;
+    }
+    int isWindowBorderless() { return config.displayMode == BORDERLESS_DOT || config.displayMode == BORDERLESS_MAX; }
+    template<class Func>
+    int StartSubThread(Func &&fn, void *param) {
+        DebugPrint("StartSubThread\n");
+        std::lock_guard lock(g_Mutex.getMutex(LOCK_THREAD));
+        subThread.Start(fn,param);
+        return 0;
+    }
+    void SyncCloseSubThread();
+    void CloseTransitionNow();
+    void CloseTransition();
+};
+
+extern MotherInf g_Mother;
+inline int isExtraDisplay() { return g_Mother.stateB18; }
+extern void (*g_DrawFirst)();
+extern void (*g_DrawSecond)();
+int startMother();
+int motherEnd(MotherInf *mother);

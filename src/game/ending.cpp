@@ -1,0 +1,422 @@
+#include "core/stdafx.h"
+#include "ending.h"
+#include "ascii.h"
+#include "game.h"
+#include "mother.h"
+#include "score.h"
+#include "trophy.h"
+#include "../core/filectrl.h"
+#include "../core/log.h"
+#include "../core/pad.h"
+#include "../core/screen.h"
+#include "../core/sound.h"
+
+EndingInf *g_Ending;
+int g_EndingIndex = -1;
+const char *g_EndingFiles[23] = {
+    "e00a0.msg",
+    "e00a1.msg",
+    "e00a2.msg",
+    "e00a3.msg",
+    "e00a4.msg",
+    "e00a5.msg",
+    "e00a6.msg",
+    "e00a7.msg",
+    "e01a0.msg",
+    "e01a1.msg",
+    "e01a2.msg",
+    "e01a3.msg",
+    "e01a4.msg",
+    "e01a5.msg",
+    "e01a6.msg",
+    "e01a7.msg",
+    "e00b.msg",
+    "e01b.msg",
+    "staff1.msg",
+    "staff2.msg",
+    "staff3.msg",
+    "staff4.msg",
+    "staff5.msg"
+};
+
+EndingInf::EndingInf() noexcept
+{
+    DebugPrint("initialize EndingInf\n");
+}
+
+int EndingInf::Load()
+{
+    return message->Load();
+}
+
+int EndingInf::Calc()
+{
+    if (message->Calc())
+    {
+        if (!flags.playback)
+        {
+            flags.finished = 1;
+            g_Mother.setScreenMode(16);
+            return FUNC_NEXT;
+        }
+        else
+        {
+            flags.finished = 1;
+        }
+    }
+    ++frame;
+    if (!message->isLoading() && !isFirstCredits() && message->isOnCredits())
+    {
+        if ((PAD_KEY(2, 0x200) || PAD_KEY_FRAMES(2, 0) >= 20) && frame % 12)
+        {
+            return FUNC_RESTART;
+        }
+    }
+    return FUNC_NEXT;
+}
+
+int EndingInf::Init()
+{
+    g_Ending = this;
+    calc = createCalcFunc(47, calcFunc, this);
+    draw = createDrawFunc(87, drawFunc, this);
+    g_Ascii->ShowLoading(480, 392);
+    number = g_GameData.getEnding();
+    flags.playback = 0;
+    if (g_EndingIndex >= 0)
+    {
+        number = g_EndingIndex;
+        g_EndingIndex = -1;
+        flags.playback = 1;
+    }
+    else
+    {
+        if (!g_Score->hasEnding(number))
+        {
+            flags.first = 1;
+        }
+        if (!g_Score->hasEnding(18) || !g_Score->hasEnding(19) ||
+            !g_Score->hasEnding(20) || !g_Score->hasEnding(21))
+        {
+            flags.firstCredits = 1;
+        }
+        g_Score->getScoreSystem()->endings[number] |= 1;
+        if (g_GameData.getDifficulty() == 1)
+        {
+            g_Score->getScoreSystem()->endings[number] |= 2;
+        }
+        else if (g_GameData.getDifficulty() == 2)
+        {
+            g_Score->getScoreSystem()->endings[number] |= 4;
+        }
+        else if (g_GameData.getDifficulty() == 3)
+        {
+            g_Score->getScoreSystem()->endings[number] |= 8;
+        }
+        g_Score->getScoreSystem()->endings[18] = 1;
+        g_Score->getScoreSystem()->endings[19] = 1;
+        g_Score->getScoreSystem()->endings[20] = 1;
+        g_Score->getScoreSystem()->endings[21] = 1;
+    }
+    file = (MessageTable *)fileLoad(getDataPath(g_EndingFiles[number]), nullptr,
+                                    0);
+    if (!file)
+    {
+        g_Log.addLog("データが壊れています\r\n");
+        return -1;
+    }
+    message = NEW_WITH(EndingMsgInf, MessageAt(file->entries[0].offset, file), number);
+
+    if (number >= 18)
+    {
+        message->startCredits();
+    }
+    return 0;
+}
+
+EndingInf::~EndingInf()
+{
+    DebugPrint("shutdown EndingInf\n");
+    g_Func->deleteFunc(calc);
+    g_Func->deleteFunc(draw);
+    DELETE_OBJECT(message);
+    message = nullptr;
+    g_Sprt->deleteSprtGroup(15);
+    g_Sprt->deleteSprtGroup(16);
+    g_Sprt->deleteSprtGroup(17);
+    g_Sprt->deleteSprtGroup(18);
+    FREE_OBJECT(file);
+    file = nullptr;
+    g_Ending = nullptr;
+    g_CancelScreen = 0;
+}
+
+MessageTable *EndingInf::read(const char *name)
+{
+    auto next = (MessageTable *)fileLoad(getDataPath(name), nullptr, 0);
+    FREE_OBJECT(file);
+    file = next;
+    return file;
+}
+
+int EndingInf::LoadThread(void *)
+{
+    g_Ending->Load();
+    return 0;
+}
+
+EndingInf *startEnding()
+{
+    auto p = NEW_OBJECT(EndingInf);
+    if (!p)
+    {
+        return nullptr;
+    }
+    if (p->Init())
+    {
+        goto error;
+    }
+    return p;
+error:
+    if (p)
+    {
+        DELETE_OBJECT(p);
+    }
+    return nullptr;
+}
+
+EndingMsgInf::EndingMsgInf(MsgCommand *source, int id)
+{
+    {
+        int i = 0;
+        for (auto &s : text) {
+            s = g_Ascii->getScreenGroup()->sprtNew("text",76+i);
+            s.getSprt()->state578 = 16;
+            s.getSprt()->state579 = 16;
+            s.getSprt()->flags.stateBit10 = 0;
+            ++i;
+        }
+    }
+    {
+        int i = 0;
+        for (auto &s : ruby) {
+            s = g_Ascii->getScreenGroup()->sprtNew("text",81+i);
+            s.getSprt()->state578 = 16;
+            s.getSprt()->state579 = 16;
+            s.getSprt()->flags.stateBit10 = 0;
+            ++i;
+        }
+    }
+    number = id;
+    data = source;
+    flags.bit0 = 1;
+}
+
+EndingMsgInf::~EndingMsgInf()
+{
+    worker.Join();
+    for (auto &s : text)
+        s.setErase();
+    for (auto &s : ruby)
+        s.setErase();
+}
+
+int EndingMsgInf::Load()
+{
+    groups[group] = g_Sprt->preloadAnim(15+group,filename);
+    flags.loading = 0;
+    g_Ascii->HideLoading();
+    return 0;
+}
+
+int EndingMsgInf::Calc()
+{
+    if (Anim())
+        return 1;
+    time++;
+    return 0;
+}
+
+int EndingMsgInf::Anim()
+{
+    if (flags.loading)
+        return 0;
+    while (time2.Get() >= data->time) {
+        switch (data->command) {
+        default:
+        case 0:
+            return -1;
+        case 3: {
+            std::pmr::string str(dialogText(data->text));
+            if (!line) {
+                for (int i = 0; i < 5; ++i) {
+                    text[i].sendInterruptNow3();
+                    ruby[i].sendInterruptNow3();
+                }
+            }
+            text[line].sendInterruptNow3();
+            ruby[line].sendInterruptNow3();
+            if (str[0] == '|') {
+                int x = atoi(&str[1]);
+                char *p = strchr(&str[1],',');
+                int spacing = atoi(&p[1]);
+                p = strchr(&p[1],',');
+                std::pmr::string annotation(&p[1]);
+                g_Ascii->addTask([this,annotation,x,spacing,sprite=ruby[line].getSprt()]() {
+                    g_Sprt->Text(sprite,edge,0x20ffffff,18,x,spacing,nullptr,
+                                      [sprite]() { sprite->sendAnimInterrupt2(); },annotation.c_str());
+                });
+            } else {
+                g_Ascii->addTask([this,str,sprite=text[line].getSprt()]() {
+                    g_Sprt->Text(sprite,color,edge,4,0,0,nullptr,
+                                      [sprite]() { sprite->sendAnimInterrupt2(); },str.c_str());
+                });
+                ++line;
+                if (line >= 5)
+                    line = 0;
+            }
+        }
+            break;
+        case 4:
+            for (int i = 0; i < 5; ++i) {
+                text[i].sendInterrupt3();
+                ruby[i].sendInterrupt3();
+            }
+            break;
+        case 5:
+            if (wait.Get() <= 0)
+                wait = data->i[0];
+            wait--;
+            if (data->i[0] < 0)
+                wait = 999;
+            if (PAD_PRESS(0,PAD_SHOT|PAD_OK) || wait.Get() <= 0) {
+                g_Sound.Play(0,0);
+                wait = 0;
+                break;
+            }
+            if (!g_Ending->isFirst() && (PAD_KEY(0,0x200) || PAD_KEY_FRAMES(0,0) >= 20) && !(wait%6)) {
+                wait = 0;
+                break;
+            }
+            goto waiting;
+        case 6:
+            if (wait.Get() <= 0)
+                wait = data->i[0];
+            wait--;
+            if (PAD_PRESS(0,PAD_SHOT|PAD_OK) || wait.Get() <= 0) {
+                g_Sound.Play(0,0);
+                wait = 0;
+                line = 0;
+                g_CancelScreen = 0;
+                break;
+            }
+            if (!g_Ending->isFirst() && (PAD_KEY(0,0x200) || PAD_KEY_FRAMES(0,0) >= 20) && !(wait%6)) {
+                wait = 0;
+                line = 0;
+                g_CancelScreen = 0;
+                break;
+            }
+            goto waiting;
+        case 7:
+            g_Ascii->ShowLoading(480,392);
+            g_Sprt->deleteSprtGroup(15+data->i[0]);
+            flags.loading = 1;
+            filename = &data->text[4];
+            group = data->i[0];
+            worker.Start(EndingInf::LoadThread,this);
+            data = (MsgCommand *)((BYTE *)&data->i[0]+data->length);
+            return 0;
+        case 8:
+            sprites[data->i[0]].setErase();
+            sprites[data->i[0]] = groups[data->i[1]]->sprtNew(nullptr,data->i[2]);
+            break;
+        case 15:
+            if (g_GameData.getDifficulty() == 1) {
+                sprites[data->i[0]].setErase();
+                sprites[data->i[0]] = groups[data->i[1]]->sprtNew(nullptr,data->i[2]);
+            }
+            break;
+        case 16:
+            if (g_GameData.getDifficulty() == 2) {
+                sprites[data->i[0]].setErase();
+                sprites[data->i[0]] = groups[data->i[1]]->sprtNew(nullptr,data->i[2]);
+            }
+            break;
+        case 17:
+            if (g_GameData.getDifficulty() == 3) {
+                sprites[data->i[0]].setErase();
+                sprites[data->i[0]] = groups[data->i[1]]->sprtNew(nullptr,data->i[2]);
+            }
+            break;
+        case 9:
+            color = data->i[0];
+            edge = data->i[1];
+            break;
+        case 10:
+            g_Mother.MusicLoad(0,data->text);
+            if (!strcmp(data->text,"bgm/th20_15"))
+                g_Mother.MusicPlay(0,15);
+            else if (!strcmp(data->text,"bgm/th20_14"))
+                g_Mother.MusicPlay(0,16);
+            else
+                g_Mother.MusicPlay(0,17);
+            break;
+        case 11:
+            g_Mother.MusicFade(3);
+            flags.bit0 = 0;
+            break;
+        case 12:
+            if (!g_Ending->isPlayback()) {
+                startTrophy(number);
+                for (int i = 0; i < 5; ++i) {
+                    text[i].setErase();
+                    ruby[i].setErase();
+                }
+                for (auto s : sprites)
+                    s.setErase();
+                MessageTable *file;
+                if (number == 16 || number == 17) {
+                    if (!(file = g_Ending->read(g_EndingFiles[22])))
+                        return -1;
+                } else {
+                    switch (g_GameData.getDifficulty()) {
+                    default:
+                    case 0:
+                        if (!(file = g_Ending->read(g_EndingFiles[18])))
+                            return -1;
+                        break;
+                    case 1:
+                        if (!(file = g_Ending->read(g_EndingFiles[19])))
+                            return -1;
+                        break;
+                    case 2:
+                        if (!(file = g_Ending->read(g_EndingFiles[20])))
+                            return -1;
+                        break;
+                    case 3:
+                        if (!(file = g_Ending->read(g_EndingFiles[21])))
+                            return -1;
+                        break;
+                    }
+                }
+                data = (MsgCommand *)(file->entries[0].offset+std::uintptr_t(file));
+                time = 0;
+                time2 = 0;
+                wait = 0;
+                color = 0xffffff;
+                flags.credits = 1;
+            } else
+                return -1;
+            continue;
+        case 13:
+            screenNew(0,data->i[0],0,0,0,109);
+            break;
+        case 14:
+            screenNew(5,data->i[0],0,0,0,109);
+        }
+        data = (MsgCommand *)((BYTE *)&data->i[0]+data->length);
+    }
+    time2++;
+waiting:
+    return 0;
+}

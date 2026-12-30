@@ -1,0 +1,163 @@
+#pragma once
+#include <windows.h>
+#include <d3d9.h>
+
+// Release logging keeps the call sites and returns without writing.
+inline void DebugPrint(const char *, ...) {}
+
+struct mainFlag {
+    unsigned bit0 : 1 = 0;
+    unsigned bit1 : 1 = 0;
+    unsigned bit2 : 1 = 0;
+    unsigned mode : 2 = 0;
+    unsigned bit5 : 1 = 0;
+    unsigned bit6 : 1 = 0;
+    unsigned bit7 : 1 = 0;
+};
+
+struct FrameWaitInf {
+    int limit = 0;
+    int wait = 0;
+    int count = 0;
+    void init(int value) {
+        limit = value;
+        wait = value;
+        count = 0;
+    }
+};
+
+class MainInf {
+public:
+    MainInf() noexcept {}
+    HWND window = nullptr;
+    HWND dialog = nullptr;
+    int quit = 0;
+    HINSTANCE instance = nullptr;
+    int baseWidth = 0;
+    int baseHeight = 0;
+    int fieldWidth = 0;
+    int fieldHeight = 0;
+    int originX = 0;
+    int originY = 0;
+    int fieldLeft[2] = {};
+    int fieldTop[2] = {};
+    int centerX[2] = {};
+    int centerY[2] = {};
+    int scaledLeft[2] = {};
+    int scaledTop[2] = {};
+    int screenCenter = 0;
+    int screenTop = 0;
+    int scaledCenter = 0;
+    int scaledScreenTop = 0;
+    bool active = false;
+    bool inactive = false;
+    int state6c = 0;
+    signed char state70 = 0;
+    LARGE_INTEGER frequency = {};
+    LARGE_INTEGER start = {};
+    bool state88 = false;
+    char dataPath[4096] = {};
+    char path[4096] = {};
+    unsigned char screensaver = 0;
+    unsigned char lowPower = 0;
+    unsigned char powerOff = 0;
+    int display = 2;
+    mainFlag flags;
+    int state2094 = 0;
+    double time2098 = 0;
+    int width = 0;
+    int height = 0;
+    int windowWidth = 0;
+    int windowHeight = 0;
+    int desktopWidth = 0;
+    int desktopHeight = 0;
+    int outputWidth = 0;
+    int outputHeight = 0;
+    float scale = 0;
+    double frameTime = 0;
+    double previousFrame = 0;
+    double updateTime = 0;
+    double timeOffset = 0;
+    double time20e8 = 0;
+    double time20f0 = 0;
+    int state20f8 = 0;
+    int remaining = 0;
+    int waitIndex = 0;
+    FrameWaitInf waits[4];
+
+    double getTime();
+    HWND getDialog() { return dialog; }
+    HWND getWindow() { return window; }
+    void setWindow(HWND h) { window = h; }
+    void setDialog(HWND handle) { dialog = handle; }
+    HINSTANCE getInstance() { return instance; }
+    void setAbort() { quit = -2; }
+    int isDisplayChanged() { return flags.bit1; }
+    void setDisplayChanged(int value) { flags.bit1 = value; }
+    void setCalcCount(signed char value) { state70 = value; }
+    void setDisplayWait(int value) { state2094 = value; }
+    int getDisplayWait() { return state2094; }
+    void addDisplayWait(int value) { state2094 += value; }
+    int SystemInit();
+    void SystemFinish();
+    int initWindow(HINSTANCE instance);
+    int d3dInitDevice();
+    int MainLoopFast();
+    int MainLoopVSync();
+    int MainLoopTimer();
+    void BeforePresent();
+    void Blit();
+    void BlitSync();
+    void AutoPresent();
+    int EndFrame() { return 0; }
+    FrameWaitInf &getActiveWait() { return waits[waitIndex]; }
+    void setWindowMode(int mode) { display = mode; }
+    int getWindowMode() { return display; }
+    void setWindowSize(int autoScale);
+    void setWidth(int x) { baseWidth = x; }
+    void setHeight(int y) { baseHeight = y; }
+    void setMainWidth(int x) { fieldWidth = x; }
+    void setMainHeight(int y) { fieldHeight = y; }
+    int getMainWidth() { return fieldWidth; }
+    int getMainHeight() { return fieldHeight; }
+    int getWidth() { return baseWidth; }
+    int getHeight() { return baseHeight; }
+    void setOffsetX(int x) { originX = x; }
+    void setOffsetY(int y) { originY = y; }
+    int getOffsetX() { return originX; }
+    int getOffsetY() { return originY; }
+    int getPlayCenterX(int i) { return centerX[i]; }
+    int getPlayCenterY(int i) { return centerY[i]; }
+    int getScreenWidth() { return width; }
+    int getScreenHeight() { return height; }
+    int getScreenCenter() { return screenCenter; }
+    int getScreenTop() { return screenTop; }
+    int getScreenCenterScaled() { return scaledCenter; }
+    int getScreenTopScaled() { return scaledScreenTop; }
+    float getWindowScale() { return scale; }
+    void setMainXBase(int i, int x) { fieldLeft[i] = x; }
+    void setMainYBase(int i, int y) { fieldTop[i] = y; }
+    void setMainX(int i, int x) { scaledLeft[i] = x; }
+    void setMainY(int i, int y) { scaledTop[i] = y; }
+    void setPlayCenterX(int i, int x) { centerX[i] = x; }
+    void setPlayCenterY(int i, int y) { centerY[i] = y; }
+    void setScreenCenter(int x) { screenCenter = x; }
+    void setScreenTop(int y) { screenTop = y; }
+    void setScreenCenterScaled(int x) { scaledCenter = x; }
+    void setScreenTopScaled(int y) { scaledScreenTop = y; }
+};
+
+extern MainInf g_Main;
+int isJapanese();
+int checkInstance(HINSTANCE instance);
+const char *getDisplayAdapterName(int index);
+void SaveDisplaySettings();
+void ShowDisplayDialog(HINSTANCE instance);
+int d3dCreate();
+int createDevice(D3DPRESENT_PARAMETERS *present);
+int d3dResetDevice(int reset);
+void ResetRenderState();
+void SwitchToGameWindow(HWND window);
+LRESULT CALLBACK procWindow(HWND window, UINT message, WPARAM wParam, LPARAM lParam);
+void RegisterJoystick(HWND window);
+INT_PTR CALLBACK SelectDisplayProc(HWND window, UINT msg, WPARAM wParam, LPARAM lParam);

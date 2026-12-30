@@ -1,0 +1,275 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectName>th20</ProjectName>
+    <Keyword>Win32Proj</Keyword>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+    <PreferredToolArchitecture>x64</PreferredToolArchitecture>
+    <ImportDirectoryBuildProps>false</ImportDirectoryBuildProps>
+    <ImportDirectoryBuildTargets>false</ImportDirectoryBuildTargets>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+    <WholeProgramOptimization>false</WholeProgramOptimization>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <PropertyGroup>
+    <TH20_KIT Condition="'$(TH20_KIT)'==''">$(ProjectDir)..\.local\msvc</TH20_KIT>
+    <CompilerRoot>$(TH20_KIT)\tools\14.44.35207</CompilerRoot>
+    <CLToolPath>$(CompilerRoot)\bin\Hostx64\x86</CLToolPath>
+    <LinkToolPath>$(CLToolPath)</LinkToolPath>
+    <RCToolPath>$(TH20_KIT)\sdk\bin</RCToolPath>
+    <MtToolPath>$(RCToolPath)</MtToolPath>
+    <ExecutablePath>$(CLToolPath);$(RCToolPath);$(ExecutablePath)</ExecutablePath>
+    <IncludePath>$(CompilerRoot)\include;$(TH20_KIT)\sdk\include\ucrt;$(TH20_KIT)\sdk\include\shared;$(TH20_KIT)\sdk\include\um;$(TH20_KIT)\sdk\include\winrt;$(TH20_KIT)\cppwinrt\2.0.250303.1\include;$(TH20_KIT)\d3dx\include</IncludePath>
+    <LibraryPath>$(CompilerRoot)\lib\x86;$(TH20_KIT)\sdk\lib\ucrt\x86;$(TH20_KIT)\sdk\lib\um\x86;$(TH20_KIT)\d3dx\lib\x86</LibraryPath>
+    <OutDir>$(ProjectDir)..\bin\$(Configuration)\</OutDir>
+    <IntDir>$(ProjectDir)..\out\game\$(Platform)\$(Configuration)\</IntDir>
+    <LinkIncremental>false</LinkIncremental>
+    <TargetName>th20</TargetName>
+    <!-- Native source and symbol names recorded in the release image. All files stay local. -->
+    <ReleaseRoot Condition="'$(ReleaseRoot)'==''">D:\cygwin\home\zun\prog\th20</ReleaseRoot>
+  </PropertyGroup>
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <Optimization>Disabled</Optimization>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <ExceptionHandling>Sync</ExceptionHandling>
+      <StringPooling>true</StringPooling>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <BufferSecurityCheck>true</BufferSecurityCheck>
+      <SDLCheck>true</SDLCheck>
+      <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
+      <FloatingPointModel>Strict</FloatingPointModel>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>core/stdafx.h</PrecompiledHeaderFile>
+      <PrecompiledHeaderOutputFile>$(IntDir)th20.pch</PrecompiledHeaderOutputFile>
+      <AdditionalIncludeDirectories>$(ProjectDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+      <ConformanceMode>false</ConformanceMode>
+      <WarningLevel>Level4</WarningLevel>
+      <PreprocessorDefinitions>WIN32;NDEBUG;_WINDOWS;DIRECTINPUT_VERSION=0x0800;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <MultiProcessorCompilation>false</MultiProcessorCompilation>
+      <UseFullPaths>true</UseFullPaths>
+      <AdditionalOptions>%(AdditionalOptions) /source-charset:utf-8 /execution-charset:.932 /experimental:deterministic /pathmap:&quot;$(MSBuildProjectDirectory)=$(ReleaseRoot)\src&quot;</AdditionalOptions>
+    </ClCompile>
+    <ResourceCompile Condition="'$(TH20IconDir)'!=''">
+      <AdditionalIncludeDirectories>$(TH20IconDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>TH20_ORIGINAL_ICON;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ResourceCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <AdditionalOptions>%(AdditionalOptions) /PDBALTPATH:&quot;$(ReleaseRoot)\bin\$(Configuration)\$(TargetName).pdb&quot;</AdditionalOptions>
+      <ShowProgress Condition="'$(TraceLinkLibraries)'=='true'">LinkVerbose</ShowProgress>
+      <AdditionalDependencies>%(AdditionalDependencies);dinput8.lib;dsound.lib;d3d9.lib;d3dx9.lib;dxguid.lib;winmm.lib;xinput.lib</AdditionalDependencies>
+      <OptimizeReferences>true</OptimizeReferences>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <LinkTimeCodeGeneration>UseFastLinkTimeCodeGeneration</LinkTimeCodeGeneration>
+      <GenerateDebugInformation>DebugFull</GenerateDebugInformation>
+      <GenerateMapFile>true</GenerateMapFile>
+      <MapFileName>$(OutDir)$(TargetName).map</MapFileName>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="core\async.cpp" />
+    <ClCompile Include="core\filectrl.cpp" />
+    <ClCompile Include="core\filelink.cpp" />
+    <ClCompile Include="core\func.cpp" />
+    <ClCompile Include="core\grpfont.cpp" />
+    <ClCompile Include="core\main.cpp" />
+    <ClCompile Include="core\mapping.cpp" />
+    <ClCompile Include="core\memory.cpp" />
+    <ClCompile Include="core\memoryresource.cpp" />
+    <ClCompile Include="core\pad.cpp" />
+    <ClCompile Include="core\random.cpp" />
+    <ClCompile Include="core\screen.cpp" />
+    <ClCompile Include="core\sedata.cpp" />
+    <ClCompile Include="core\sound.cpp" />
+    <ClCompile Include="core\sprtanim.cpp" />
+    <ClCompile Include="core\sprtdraw.cpp" />
+    <ClCompile Include="core\sprtfunc.cpp" />
+    <ClCompile Include="core\sprtlib.cpp" />
+    <ClCompile Include="core\sprtmain.cpp" />
+    <ClCompile Include="core\sprttexture.cpp" />
+    <ClCompile Include="core\stdafx.cpp">
+      <PrecompiledHeader>Create</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="core\utility.cpp" />
+    <ClCompile Include="core\zwave.cpp" />
+    <ClCompile Include="effect\effchargepoint.cpp" />
+    <ClCompile Include="effect\efffanspark.cpp" />
+    <ClCompile Include="effect\effline.cpp" />
+    <ClCompile Include="effect\efflinespark.cpp" />
+    <ClCompile Include="effect\efflinespark2.cpp" />
+    <ClCompile Include="effect\efflinestone.cpp" />
+    <ClCompile Include="effect\efflinestone2.cpp" />
+    <ClCompile Include="effect\effmenuwindow.cpp" />
+    <ClCompile Include="effect\effpyramid.cpp" />
+    <ClCompile Include="effect\effscreenswitch.cpp" />
+    <ClCompile Include="effect\effshortline.cpp" />
+    <ClCompile Include="effect\effshortline2.cpp" />
+    <ClCompile Include="effect\effshortline3.cpp" />
+    <ClCompile Include="effect\effstonegaugeline.cpp" />
+    <ClCompile Include="game\ascii.cpp" />
+    <ClCompile Include="game\background.cpp" />
+    <ClCompile Include="game\bomb.cpp" />
+    <ClCompile Include="game\bomb_marisaa.cpp" />
+    <ClCompile Include="game\bomb_reimua.cpp" />
+    <ClCompile Include="game\bullet.cpp" />
+    <ClCompile Include="game\card.cpp" />
+    <ClCompile Include="game\ecl.cpp" />
+    <ClCompile Include="game\effect.cpp" />
+    <ClCompile Include="game\ending.cpp" />
+    <ClCompile Include="game\enemy.cpp" />
+    <ClCompile Include="game\fps.cpp" />
+    <ClCompile Include="game\front.cpp" />
+    <ClCompile Include="game\game.cpp" />
+    <ClCompile Include="game\gamedata.cpp" />
+    <ClCompile Include="game\help.cpp" />
+    <ClCompile Include="game\hit.cpp" />
+    <ClCompile Include="game\item.cpp" />
+    <ClCompile Include="game\itemdata.cpp" />
+    <ClCompile Include="game\keyconfig.cpp" />
+    <ClCompile Include="game\laser.cpp" />
+    <ClCompile Include="game\loading.cpp" />
+    <ClCompile Include="game\mother.cpp" />
+    <ClCompile Include="game\notice.cpp" />
+    <ClCompile Include="game\option.cpp" />
+    <ClCompile Include="game\param.cpp" />
+    <ClCompile Include="game\paramdata.cpp" />
+    <ClCompile Include="game\pause.cpp" />
+    <ClCompile Include="game\player.cpp" />
+    <ClCompile Include="game\plyshot.cpp" />
+    <ClCompile Include="game\replay.cpp" />
+    <ClCompile Include="game\score.cpp" />
+    <ClCompile Include="game\select.cpp" />
+    <ClCompile Include="game\smallscore.cpp" />
+    <ClCompile Include="game\stage.cpp" />
+    <ClCompile Include="game\stageclear.cpp" />
+    <ClCompile Include="game\stonedata.cpp" />
+    <ClCompile Include="game\stoneenemy.cpp" />
+    <ClCompile Include="game\stonemenu.cpp" />
+    <ClCompile Include="game\title.cpp" />
+    <ClCompile Include="game\trophy.cpp" />
+    <ClCompile Include="game\weaponblue.cpp" />
+    <ClCompile Include="game\weaponblue2.cpp" />
+    <ClCompile Include="game\weaponblue2_m.cpp" />
+    <ClCompile Include="game\weaponblue_m.cpp" />
+    <ClCompile Include="game\weapondata.cpp" />
+    <ClCompile Include="game\weapongreen.cpp" />
+    <ClCompile Include="game\weapongreen2.cpp" />
+    <ClCompile Include="game\weapongreen2_m.cpp" />
+    <ClCompile Include="game\weapongreen_m.cpp" />
+    <ClCompile Include="game\weaponred.cpp" />
+    <ClCompile Include="game\weaponred2.cpp" />
+    <ClCompile Include="game\weaponred2_m.cpp" />
+    <ClCompile Include="game\weaponred_m.cpp" />
+    <ClCompile Include="game\weaponstone.cpp" />
+    <ClCompile Include="game\weaponyellow.cpp" />
+    <ClCompile Include="game\weaponyellow2.cpp" />
+    <ClCompile Include="game\weaponyellow2_m.cpp" />
+    <ClCompile Include="game\weaponyellow_m.cpp" />
+    <ClCompile Include="pack\Archive.cpp" />
+    <ClCompile Include="pack\File.cpp" />
+    <ClCompile Include="pack\IFile.cpp" />
+    <ClCompile Include="pack\LzssUtil.cpp" />
+    <ClCompile Include="pack\_ArcMngr.cpp" />
+    <ClCompile Include="script\sptcmd.cpp" />
+    <ClCompile Include="script\sptlib.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="core\angle.h" />
+    <ClInclude Include="core\async.h" />
+    <ClInclude Include="core\camera.h" />
+    <ClInclude Include="core\config.h" />
+    <ClInclude Include="core\filectrl.h" />
+    <ClInclude Include="core\func.h" />
+    <ClInclude Include="core\geometry.h" />
+    <ClInclude Include="core\grpfont.h" />
+    <ClInclude Include="core\interpolate.h" />
+    <ClInclude Include="core\link.h" />
+    <ClInclude Include="core\log.h" />
+    <ClInclude Include="core\main.h" />
+    <ClInclude Include="core\matrix.h" />
+    <ClInclude Include="core\memory.h" />
+    <ClInclude Include="core\move.h" />
+    <ClInclude Include="core\number.h" />
+    <ClInclude Include="core\pad.h" />
+    <ClInclude Include="core\random.h" />
+    <ClInclude Include="core\screen.h" />
+    <ClInclude Include="core\sound.h" />
+    <ClInclude Include="core\sprtlib.h" />
+    <ClInclude Include="core\stdafx.h" />
+    <ClInclude Include="core\task.h" />
+    <ClInclude Include="core\thread.h" />
+    <ClInclude Include="core\timer.h" />
+    <ClInclude Include="core\vector.h" />
+    <ClInclude Include="core\zwave.h" />
+    <ClInclude Include="effect\effchargepoint.h" />
+    <ClInclude Include="effect\effscreenswitch.h" />
+    <ClInclude Include="effect\effshortline.h" />
+    <ClInclude Include="effect\effshortline2.h" />
+    <ClInclude Include="effect\effshortline3.h" />
+    <ClInclude Include="effect\factory.h" />
+    <ClInclude Include="game\ascii.h" />
+    <ClInclude Include="game\background.h" />
+    <ClInclude Include="game\bomb.h" />
+    <ClInclude Include="game\bullet.h" />
+    <ClInclude Include="game\card.h" />
+    <ClInclude Include="game\effect.h" />
+    <ClInclude Include="game\ending.h" />
+    <ClInclude Include="game\enemy.h" />
+    <ClInclude Include="game\enemyid.h" />
+    <ClInclude Include="game\etama.h" />
+    <ClInclude Include="game\field.h" />
+    <ClInclude Include="game\fps.h" />
+    <ClInclude Include="game\front.h" />
+    <ClInclude Include="game\game.h" />
+    <ClInclude Include="game\help.h" />
+    <ClInclude Include="game\hit.h" />
+    <ClInclude Include="game\item.h" />
+    <ClInclude Include="game\keyconfig.h" />
+    <ClInclude Include="game\laser.h" />
+    <ClInclude Include="game\loading.h" />
+    <ClInclude Include="game\message.h" />
+    <ClInclude Include="game\mother.h" />
+    <ClInclude Include="game\notice.h" />
+    <ClInclude Include="game\option.h" />
+    <ClInclude Include="game\pause.h" />
+    <ClInclude Include="game\playdata.h" />
+    <ClInclude Include="game\player.h" />
+    <ClInclude Include="game\replay.h" />
+    <ClInclude Include="game\scenes.h" />
+    <ClInclude Include="game\score.h" />
+    <ClInclude Include="game\select.h" />
+    <ClInclude Include="game\smallscore.h" />
+    <ClInclude Include="game\stageclear.h" />
+    <ClInclude Include="game\stagedata.h" />
+    <ClInclude Include="game\stoneenemy.h" />
+    <ClInclude Include="game\stonemenu.h" />
+    <ClInclude Include="game\title.h" />
+    <ClInclude Include="game\trophy.h" />
+    <ClInclude Include="game\weaponstone.h" />
+    <ClInclude Include="pack\File.h" />
+    <ClInclude Include="pack\IFile.h" />
+    <ClInclude Include="pack\LzssUtil.h" />
+    <ClInclude Include="pack\_ArcMngr.h" />
+    <ClInclude Include="resource.h" />
+    <ClInclude Include="script\sptcmd.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="th20.rc" />
+    <Image Include="th20.ico" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+</Project>

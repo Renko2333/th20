@@ -1,0 +1,81 @@
+# th20 构建指南
+
+在 Windows x64 上构建 Win32 Release。公开版构建无需原版 EXE。若要逐字节复现原版，请自行提供对应的 EXE。两种模式均不需要游戏数据包。以下命令都在仓库根目录的 PowerShell 中执行。
+
+## 准备环境
+
+- 安装 [Visual Studio 2022 或 Build Tools 2022](https://learn.microsoft.com/en-us/visualstudio/releases/2022/release-history)，选择[使用 C++ 的桌面开发](https://learn.microsoft.com/en-us/cpp/build/walkthrough-compiling-a-native-cpp-program-on-the-command-line?view=msvc-170)，包括 MSBuild、v143 x86/x64 工具和 Windows SDK。
+- 准备 Python 3.10 或更新版本及 `curl.exe`。脚本只使用 Python 标准库。工具包由微软提供，使用时应具备相应许可。
+
+首次构建运行以下命令。先确认第一条成功，再执行第二条。
+
+~~~powershell
+python -I tools/prepare.py
+python -I tools/build.py
+~~~
+
+[准备脚本](tools/prepare.py)从微软的 Visual Studio 下载站和 NuGet 下载九个包，逐包校验 SHA-256，在 `.local/msvc` 中解包并生成 C++/WinRT 头文件。它不会安装或替换系统工具。以后重新构建只需第二条命令。
+
+| 组件 | 固定版本 |
+|---|---|
+| MSVC、CRT 与 LINK | VS 2022 17.14.7 清单，工具目录 14.44.35207，HostX64 到 x86 |
+| Windows SDK 头文件、工具和 x86 库 | [Microsoft.Windows.SDK.CPP](https://www.nuget.org/packages/Microsoft.Windows.SDK.CPP/10.0.26100.3916) 和 [CPP.x86](https://www.nuget.org/packages/Microsoft.Windows.SDK.CPP.x86/10.0.26100.3916) 10.0.26100.3916 |
+| C++/WinRT | [Microsoft.Windows.CppWinRT 2.0.250303.1](https://www.nuget.org/packages/Microsoft.Windows.CppWinRT/2.0.250303.1) |
+| D3DX | [Microsoft.DXSDK.D3DX 9.29.952.8](https://www.nuget.org/packages/Microsoft.DXSDK.D3DX/9.29.952.8) |
+
+离线准备时，把先前下载的 `.local/packages` 目录带到本机，运行 `python -I tools/prepare.py --offline .\packages`，将路径替换为包含五个 VSIX 和四个 NUPKG 的目录。已经备好同一套解包目录时，也可直接将环境变量 `TH20_KIT` 指向包含 tools、sdk、cppwinrt、d3dx 的目录。使用仓库默认位置时请勿设置该变量。
+
+## 选择构建方式
+
+两个模式都使用同一份 [Win32 Release 工程](src/th20.vcxproj)。脚本通过 vswhere 定位 MSBuild，执行全量 `Rebuild`，由 CL、RC 和 LINK 原生构建。两种模式只在资源编译时使用不同的图标。
+
+### 公开版
+
+仓库只提供 [32 × 32 的纯黑占位图标](src/th20.ico)。全新检出后直接运行 `python -I tools/build.py` 即可。即使本地备有原版，也可以显式选择公开版。
+
+~~~powershell
+python -I tools/build.py --public
+~~~
+
+验收副本为 `bin/Public/th20.exe`。固定的 SHA-256 为
+
+~~~text
+69d8bb19851216964d6edd7813f24eaf2b3cf3dd9fca707f2318610b30000ca0
+~~~
+
+### 原版匹配
+
+使用自己持有的 1.00c 版 `th20.exe`。可以在仓库根目录新建 `original` 文件夹并将原版放入其中，脚本会自动发现 `original/th20.exe`。这个目录由 Git 忽略，脚本不会向仓库的上级目录查找。也可以用 `--original` 指定其他位置的文件。下面两条命令任选其一。
+
+~~~powershell
+python -I tools/build.py
+python -I tools/build.py --original ".\original\th20.exe"
+~~~
+
+显式指定的路径优先。脚本在编译前验证原版的 SHA-256，版本不符会停止。原版仅作为文件读取，不会运行。脚本从 PE 资源目录读取图标组和图标图像，生成临时 ICO 供 RC 使用。临时目录位于 `out/`，构建结束后自动清理。不会覆盖 `src/th20.ico`，也不会把原版的程序代码用作链接输入。
+
+原版和验收副本 `bin/Matched/th20.exe` 必须具有以下 SHA-256，脚本还会比较二者的全部字节。
+
+~~~text
+e6c4371e214c95dd4dbcaaf6818c79c5e89881270f65b62b8c3c965b65851e2d
+~~~
+
+如使用默认原版位置，可另行复核。
+
+~~~powershell
+fc.exe /b .\original\th20.exe .\bin\Matched\th20.exe
+~~~
+
+## 原生输出与验收
+
+两种模式最近一次原生链接的结果位于 `bin/Release/th20.exe`，调试时配合同目录的 PDB、MAP 使用。运行 `python -I tools/build.py --native-only` 只生成原生输出，可与上述任一模式组合。请将原版放在构建输出目录 `bin/` 和 `out/` 之外。
+
+[验收脚本](tools/release.py)根据 [PE32 结构](https://learn.microsoft.com/en-us/windows/win32/debug/pe-format)，只在内存副本中恢复 COFF 时间戳、四个调试目录时间戳以及 CodeView RSDS 的 GUID 和 Age。两种验收副本均为 1,858,560 字节。每次都对完整文件验证对应的 SHA-256，图标也在校验范围之内。两份副本相差 2,669 字节，全部位于图标像素区。
+
+原生输出保留本次构建的时间戳和 PDB 标识，验收副本无法配用本次的 PDB。切换模式只更新所选模式的验收结果。若目标路径已有不同内容或校验失败，脚本会报错并保留旧文件。请以当前命令的退出状态和输出哈希为准。
+
+## 工程约定
+
+- 源文件采用 UTF-8，执行字符集为代码页 932。项目映射发布目录以复现 `__FILE__` 和 PDB 路径。分配记录还包含实际行号，修改换行位置会影响产物。
+- 目标为 32 位 x86。`FrontInf::startMessage` 开头用 MSVC 内联汇编直接表达 `FINIT`，保留原版的浮点初始化行为。原作者是否使用相同的源码写法仍未确定。
+- 本仓库只构建主程序。外部游戏资源、存档和回放均不参与构建或逐字节验收。
