@@ -974,9 +974,9 @@ int SptInf::Run(float delta)
             first = 0;
         } else {
             if (current->Run(delta)) {
-                g_Memory->debug_delete_object(current);
+                DELETE_OBJECT_NO_CLEAR(current);
                 item->Cut();
-                g_Memory->debug_delete_object(item);
+                DELETE_OBJECT_NO_CLEAR(item);
             }
         }
         item = next;

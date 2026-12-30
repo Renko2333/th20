@@ -171,8 +171,8 @@ inline void SptInf::KillThreads()
     while (item) {
         auto next = item->Next();
         auto script = item->getData();
-        g_Memory->debug_delete_object(script);
-        g_Memory->debug_delete_object(item);
+        DELETE_OBJECT_NO_CLEAR(script);
+        DELETE_OBJECT_NO_CLEAR(item);
         item = next;
     }
 }

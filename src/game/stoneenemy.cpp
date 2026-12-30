@@ -15,7 +15,7 @@ StoneEnemyCtrlInf::~StoneEnemyCtrlInf()
 {
     for (auto item : enemies)
     {
-        g_Memory->debug_delete_object(item->getData());
+        DELETE_OBJECT_NO_CLEAR(item->getData());
     }
 }
 
@@ -318,5 +318,5 @@ void StoneEnemyInf::Finish()
 {
     link.Cut();
     effect.setErase();
-    g_Memory->debug_delete_object(this);
+    DELETE_OBJECT_NO_CLEAR(this);
 }

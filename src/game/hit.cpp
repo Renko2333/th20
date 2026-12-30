@@ -258,7 +258,7 @@ void HitInf::setFree()
     id = 0;
     if (old & 0x1000000)
     {
-        g_Memory->debug_delete_object(this);
+        DELETE_OBJECT_NO_CLEAR(this);
     }
 }
 

@@ -163,7 +163,7 @@ int BombMarisaAInf::StopAttack()
 {
     effect.sendInterrupt1();
     beam.sendInterrupt1();
-    g_Memory->debug_delete_object(this);
+    DELETE_OBJECT_NO_CLEAR(this);
     return 0;
 }
 

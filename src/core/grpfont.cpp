@@ -1022,7 +1022,7 @@ SIZE grpPrint(const RECT *rect, int x, DWORD color, DWORD edge, const char *text
                 surface = nullptr;
             }
             dib->release();
-            g_Memory->debug_delete_object(dib);
+            DELETE_OBJECT_NO_CLEAR(dib);
             if (complete)
                 *complete = true;
             if (callback)

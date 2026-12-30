@@ -286,7 +286,7 @@ int BombReimuAInf::StopAttack()
 {
     list.Clear();
     effect.sendInterrupt1();
-    g_Memory->debug_delete_object(this);
+    DELETE_OBJECT_NO_CLEAR(this);
     return 0;
 }
 

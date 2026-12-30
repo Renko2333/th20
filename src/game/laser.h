@@ -726,7 +726,7 @@ class LaserInf : public TaskInf
         for (auto item : live)
         {
             item->getData()->link.Cut();
-            g_Memory->debug_delete_object(item->getData());
+            DELETE_OBJECT_NO_CLEAR(item->getData());
         }
         count = 0;
     }

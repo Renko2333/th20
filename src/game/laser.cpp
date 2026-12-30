@@ -208,7 +208,7 @@ int LaserInf::Calc()
             {
                 (**item)->Finish();
                 Delete(**item);
-                g_Memory->debug_delete_object<decltype(**item)>(**item);
+                DELETE_OBJECT_NO_CLEAR(**item);
                 continue;
             }
         }
@@ -217,7 +217,7 @@ int LaserInf::Calc()
         {
             (**item)->Finish();
             Delete(**item);
-            g_Memory->debug_delete_object<decltype(**item)>(**item);
+            DELETE_OBJECT_NO_CLEAR(**item);
             continue;
         }
 
@@ -231,7 +231,7 @@ int LaserInf::Calc()
         {
             (**item)->Finish();
             Delete(**item);
-            g_Memory->debug_delete_object<decltype(**item)>(**item);
+            DELETE_OBJECT_NO_CLEAR(**item);
             continue;
         }
 

@@ -123,7 +123,7 @@ void EnemyCtrlInf::Shutdown()
     }
     for (auto item : live)
     {
-        g_Memory->debug_delete_object(item->getData());
+        DELETE_OBJECT_NO_CLEAR(item->getData());
     }
     stage.bosses.fill(EnemyID(0));
     names.clear();
@@ -1229,7 +1229,7 @@ int EnemyCtrlInf::Calc()
     }
     for (auto item : live) {
         if ((**item)->data.flags.parentGone || (**item)->Simulate())
-            g_Memory->debug_delete_object<decltype(**item)>(**item);
+            DELETE_OBJECT_NO_CLEAR(**item);
         else
             (**item)->data.flags.updated = 0;
         ++visited;

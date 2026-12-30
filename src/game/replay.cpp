@@ -19,7 +19,7 @@ ReplayInf *g_Replay;
 
 ReplayInf::~ReplayInf()
 {
-    g_Memory->debug_delete_object(file);
+    DELETE_OBJECT_NO_CLEAR(file);
     for (int i = 0; i < 8; ++i)
         clearBlocks(i);
 
@@ -149,7 +149,7 @@ void ReplayInf::clearBlocks(int index)
     while (item)
     {
         auto next = item->Next();
-        g_Memory->debug_delete_object(item->getData());
+        DELETE_OBJECT_NO_CLEAR(item->getData());
         item = next;
     }
 }

@@ -92,7 +92,7 @@ AsciiInf::~AsciiInf()
     g_Sprt->deleteSprtGroup(0);
     g_Ascii = nullptr;
     for (auto item : japanese)
-        g_Memory->debug_delete_object<decltype(**item)>(**item);
+        DELETE_OBJECT_NO_CLEAR(**item);
     finishFonts();
 }
 
@@ -439,7 +439,7 @@ int AsciiInf::DrawJapanese(int target)
             {
                 if ((**item)->complete)
                 {
-                    g_Memory->debug_delete_object<decltype(**item)>(
+                    DELETE_OBJECT_NO_CLEAR(
                         **item);
                 }
                 else
@@ -1171,7 +1171,7 @@ void AsciiInf::JPrintf(const FVector &pos, std::string_view format,
             std::lock_guard guard(g_Mutex.getMutex(LOCK_TEXT));
             if (str->expired)
             {
-                g_Memory->debug_delete_object(str);
+                DELETE_OBJECT_NO_CLEAR(str);
                 return;
             }
             g_Sprt->Text(
