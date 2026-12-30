@@ -319,7 +319,8 @@ public:
     int stateC4 = 0, stateC8 = 0, stateCC = 0;
     CTimer timer;
     int stateE0 = 0;
-    std::array<SprtGroupInf *,8> groups = {};
+    static constexpr size_t MaxGroups = 8;
+    std::array<SprtGroupInf *,MaxGroups> groups = {};
     EclResourceInf *resource = nullptr;
     LinkListInf<EnemyInf *> live;
     LinkInf<EnemyInf *> *current = nullptr;

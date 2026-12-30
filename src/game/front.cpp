@@ -1660,7 +1660,7 @@ void FrontInf::setLives(int n, int pieces, int limit)
     FVector pos(0,0,0);
     pos.x = (7-limit) * 28.0f;
     int i;
-    for (i = 0; unsigned(i) < MaxIcons; ++i)
+    for (i = 0; i < MaxIcons; ++i)
         lifeIcons[i]->setWorld(pos);
     for (i = 0; i < n; ++i)
         lifeIcons[i]->sendInterrupt2();
@@ -1670,7 +1670,7 @@ void FrontInf::setLives(int n, int pieces, int limit)
     }
     for (; i < limit; ++i)
         lifeIcons[i]->sendInterrupt3();
-    for (; unsigned(i) < MaxIcons; ++i)
+    for (; i < MaxIcons; ++i)
         lifeIcons[i]->sendInterrupt5();
 }
 
@@ -1682,7 +1682,7 @@ void FrontInf::setBombs(int n, int pieces, int limit)
     FVector pos(0,0,0);
     pos.x = (7-limit) * 28.0f;
     int i;
-    for (i = 0; unsigned(i) < MaxIcons; ++i)
+    for (i = 0; i < MaxIcons; ++i)
         bombIcons[i]->setWorld(pos);
     for (i = 0; i < n; ++i)
         bombIcons[i]->sendInterrupt2();
@@ -1692,7 +1692,7 @@ void FrontInf::setBombs(int n, int pieces, int limit)
     }
     for (; i < limit; ++i)
         bombIcons[i]->sendInterrupt3();
-    for (; unsigned(i) < MaxIcons; ++i)
+    for (; i < MaxIcons; ++i)
         bombIcons[i]->sendInterrupt5();
 }
 

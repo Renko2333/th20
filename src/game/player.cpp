@@ -219,7 +219,7 @@ void PlayerInf::OptionCalc(int level)
     else
     {
         option = &options[0];
-        for (i = 0; unsigned(i) < 10; ++i, ++option)
+        for (i = 0; i < MaxOptions; ++i, ++option)
         {
             option->secondary.sendInterrupt1();
             option->secondary.InitValue();
@@ -252,7 +252,7 @@ void PlayerInf::OptionCalc(int level)
             option->state10c = 0;
             getWeaponStone(0)->InitOption(option, i);
         }
-        for (; unsigned(i) < 10; ++i, ++option)
+        for (; i < MaxOptions; ++i, ++option)
         {
             option->state = 0;
             option->state108 = 0;
@@ -262,7 +262,7 @@ void PlayerInf::OptionCalc(int level)
         slot->getPlayer()->OptionReset(1);
     }
     option = &subOptions[0];
-    for (i = 0; unsigned(i) < 12; ++i, ++option)
+    for (i = 0; i < MaxSubOptions; ++i, ++option)
     {
         option->state = 0;
         option->state108 = 0;

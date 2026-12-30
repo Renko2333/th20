@@ -300,8 +300,10 @@ public:
     FVector velocity;
     CTimer timer, timer2, timer3;
     int lastX = 0, lastY = 0, direction = 0, optionCount = 0;
-    std::array<PlayerOptionInf,10> options;
-    std::array<PlayerOptionInf,12> subOptions;
+    static constexpr size_t MaxOptions = 10;
+    std::array<PlayerOptionInf,MaxOptions> options;
+    static constexpr size_t MaxSubOptions = 12;
+    std::array<PlayerOptionInf,MaxSubOptions> subOptions;
     bool focused = false;
     CTimer timer4, timer5, timer6;
     PlayerCollectInf collect;
@@ -312,7 +314,8 @@ public:
     int optionRate = 0, withdrawTime = 0;
     float value20ec = 0;
     FVector pos20f0;
-    std::array<PlayerPoint,33> history;
+    static constexpr size_t HistorySize = 33;
+    std::array<PlayerPoint,HistorySize> history;
     int state2204 = 0;
     PlayerShotDataInf *data = nullptr;
     InterpolateInf<float> change;
@@ -376,7 +379,7 @@ public:
     PlayerPoint &getPoint() { return point; }
     bool setFocused(bool enabled) { focused = enabled; return enabled; }
     void resetHistory() {
-        for (int i = 0; unsigned(i) < 33; ++i)
+        for (int i = 0; i < HistorySize; ++i)
             history[i] = getPoint();
     }
     void OptionReset(int state) {

@@ -409,7 +409,7 @@ EnemyCtrlInf::~EnemyCtrlInf()
     g_EclFiles.clear();
     DELETE_OBJECT(resource);
     resource = nullptr;
-    for (int i = 0; unsigned(i) < 8; ++i)
+    for (int i = 0; i < MaxGroups; ++i)
     {
         g_Sprt->deleteSprtGroup(25 + i);
     }
