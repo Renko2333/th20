@@ -1,5 +1,5 @@
 #include "core/stdafx.h"
-#include "pad.h"
+#include "mapping.h"
 
 #include <Xinput.h>
 

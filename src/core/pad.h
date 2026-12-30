@@ -1,7 +1,6 @@
 #pragma once
 #include <array>
 #include <cstring>
-#include <windows.h>
 #include "config.h"
 
 enum PadKey {
@@ -62,8 +61,6 @@ extern InputInf *g_Input;
 extern PadInf *g_Pad[4];
 extern PadInf g_PadData[4];
 extern PadInf g_PadDataBackup[4];
-extern unsigned g_XInputButtons[20];
-extern BYTE g_AssignableKeys[72];
 extern PadKeyConfigInf g_PadDefaults;
 
 #define PAD_HOLD_FRAMES(i, bit) ((i) < 0 || !g_Pad[i] ? 0 : g_Pad[i]->PadGameFrames(bit))
@@ -74,10 +71,6 @@ extern PadKeyConfigInf g_PadDefaults;
 #define PAD_HELD(i, mask) ((i) < 0 || !g_Pad[i] ? 0 : g_Pad[i]->KeyGame(mask))
 #define PAD_REPEAT(i, mask) ((i) < 0 || !g_Pad[i] ? 0 : g_Pad[i]->Repeat(mask))
 
-unsigned GetButton(unsigned &keys, short button, unsigned bit, unsigned buttons);
-unsigned GetButton(unsigned &keys, short button, unsigned bit, const BYTE *buttons);
-unsigned GetJoystickState(int id);
 unsigned GetJoyPad();
 int InitJoystick();
 void InitKeyboard();
-const char *getKeyName(int type, int button);

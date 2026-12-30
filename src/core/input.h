@@ -2,14 +2,11 @@
 #include <dinput.h>
 #include "task.h"
 #include "pad.h"
-
-enum DeviceType {
-    PAD_KEYBOARD, PAD_DINPUT, PAD_XINPUT
-};
+#include "mapping.h"
 
 class PadSourceInf {
 public:
-    int type = 0;
+    DeviceType type = PAD_KEYBOARD;
     int id = 0;
     LPDIRECTINPUTDEVICE8 device = nullptr;
     int port = 0;
@@ -18,7 +15,7 @@ public:
     int state3d0 = 0;
 
     void Reset() {
-        type = 0;
+        type = PAD_KEYBOARD;
         id = 0;
         device = nullptr;
         port = 0;
@@ -45,7 +42,7 @@ class InputInf : public TaskInf {
 public:
     int frame = 0;
     int deviceCount = 0;
-    int lastDevice = 0;
+    DeviceType lastDevice = PAD_KEYBOARD;
     LPDIRECTINPUT8 directInput = nullptr;
     PadSourceInf devices[12];
     LPDIRECTINPUTDEVICE8 keyboard = nullptr;
@@ -79,7 +76,7 @@ public:
     void setTargetDevice(int player, int index) { selected[player] = index; }
     void resetKeys(int player) { keys[player] = g_PadDefaults; }
     int getSelectedDevice(int player) { return player == 1 ? -1 : selected[player]; }
-    void SetLastDevice(int type) { lastDevice = type; }
+    void SetLastDevice(DeviceType type) { lastDevice = type; }
 };
 
 void deleteInput(void *input);

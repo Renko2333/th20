@@ -343,7 +343,7 @@ void PadInf::setKeyState()
     release = (key ^ last) & ~key;
 }
 
-unsigned GetButton(unsigned &keys, short button, unsigned bit, unsigned buttons)
+static unsigned GetButton(unsigned &keys, short button, unsigned bit, unsigned buttons)
 {
     if (button < 0)
     {
@@ -371,7 +371,7 @@ int InitJoystick()
     return 0;
 }
 
-unsigned GetJoystickState(int id)
+static unsigned GetJoystickState(int id)
 {
     unsigned key = 0;
     PadInf *pad = &g_PadData[id];
@@ -468,7 +468,7 @@ unsigned GetJoyPad()
     return g_PadData[2].key;
 }
 
-unsigned GetButton(unsigned &keys, short button, unsigned bit, const BYTE *buttons)
+static unsigned GetButton(unsigned &keys, short button, unsigned bit, const BYTE *buttons)
 {
     if (button < 0)
     {
@@ -1142,7 +1142,7 @@ unsigned PadSourceInf::read()
     return key;
 }
 
-const char *getKeyName(int type, int button)
+const char *getKeyName(DeviceType type, int button)
 {
     std::lock_guard lock(g_Mutex.getMutex(LOCK_INPUT));
     switch (type)
