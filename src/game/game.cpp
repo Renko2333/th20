@@ -225,9 +225,9 @@ int GameInf::LoadStage()
 {
     g_FPS->start(0);
     state30 = 0;
-    resetFlag6();
+    resetClear();
     ++state30;
-    state.bit2 = 1;
+    state.loading = 1;
     const char *background;
     while (g_Sprt->request[0].group >= 0)
     {
@@ -244,8 +244,8 @@ int GameInf::LoadStage()
     g_Mother.sprite1->sendInterrupt(2);
     g_Mother.sprite1->anim();
     g_GameSpeed = 1;
-    g_Game->state.bit7 = 0;
-    g_Game->state.bit6 = 0;
+    g_Game->state.ending = 0;
+    g_Game->state.clear = 0;
     setBit23(0);
     getGamePlayData()->setCounterTotal(0);
     getGamePlayData()->setCounterStage(0);
@@ -482,7 +482,7 @@ int GameInf::LoadStage()
     getPlayer(0)->OptionCalc(-1);
     stateF4 = 60;
     g_Mother.CloseTransitionNow();
-    state.bit2 = 0;
+    state.loading = 0;
     g_GameData.setReset(0);
     g_GameData.setInternal2(0);
     g_GameData.setCarry(0);
@@ -504,7 +504,7 @@ int GameInf::LoadStage()
     Play();
     return 0;
 error:
-    state.bit3 = 1;
+    state.loadFailed = 1;
     g_Mother.CloseTransition();
     g_Mother.subThread.Finish();
     Play();
@@ -514,7 +514,7 @@ error:
 GameInf::~GameInf()
 {
     DebugPrint("shutdown GameTaskInf\n");
-    resetFlag6();
+    resetClear();
     if (g_Score)
         g_Score->Save();
     g_GameSpeed = 1;
@@ -596,7 +596,7 @@ GameInf *GameInf::start(ReplayMode mode)
     g_Mother.GetDevice()->EvictManagedResources();
     g_Game = game;
     game->playMode = mode;
-    game->state.bit2 = 1;
+    game->state.loading = 1;
     getWeaponStone(0)->Stop();
     getUpgradeMenu()->Stop();
     g_Mother.StartSubThread(StageThread,nullptr);
@@ -620,7 +620,7 @@ int GameInf::isStageEmpty()
 int GameInf::InitStage()
 {
     state.started = 1;
-    if (state.bit3) {
+    if (state.loadFailed) {
         g_Mother.SyncCloseSubThread();
         g_Mother.setScreenMode(3);
         return 1;
@@ -723,7 +723,7 @@ int GameInf::StageEnd()
                 g_Score->getPlayerTable()->cards[g_GameData.getStageCard()].setScoreValue(g_GameData.getSumScore()/10);
             if (!g_Game->isReplay() && !g_GameData.isSpellPractice())
                 g_Score->getPlayerTable()->stageScore[g_GameData.getDifficulty()][g_GameData.getStage()-1].cleared = 1;
-            g_Pause->OpenGameOver();
+            g_Pause->OpenClear();
         }
     } else if (g_GameData.getStage() == 6) {
         setActiveEnding();
@@ -798,14 +798,14 @@ int GameInf::Calc()
     if (g_Mother.flags.mode)
         return FUNC_REMOVE;
     if (isBlocked()) {
-        if (state.bit4)
+        if (state.suspended)
             return FUNC_RETURN_ONE;
-        ++state10c;
-        if (isReplay() && state10c == 120)
+        ++endingFrames;
+        if (isReplay() && endingFrames == 120)
             g_Pause->OpenReplayEnd();
-        if (!isReplay() && state10c == 180)
+        if (!isReplay() && endingFrames == 180)
             screenNew(5,60,0,0,0,103);
-        if (!isReplay() && state10c >= 240) {
+        if (!isReplay() && endingFrames >= 240) {
             if (g_GameData.getDifficulty() != 4)
                 g_Mother.setScreenMode(15);
             else
@@ -821,12 +821,12 @@ int GameInf::Calc()
         DeleteTask(g_BackGround2);
     if (time == 5)
         g_Main.waitIndex = 2;
-    if (state.bit2) {
+    if (state.loading) {
         state.bit8 = 1;
         return FUNC_NEXT;
     }
     if (g_GameData.flags.bit5) {
-        if (PAD_KEY(0,PAD_MENU) || state.bit4 || state.bit5 || state.bit6)
+        if (PAD_KEY(0,PAD_MENU) || state.suspended || state.bit5 || state.clear)
             g_Mother.setScreenMode(4);
         if (time == 3540)
             screenNew(5,60,0,0,0,109);
@@ -834,7 +834,7 @@ int GameInf::Calc()
             g_Mother.setScreenMode(4);
     }
     g_Front->CalcScore();
-    if (state.bit4)
+    if (state.suspended)
         return FUNC_RETURN_ONE;
     if (state.bit5)
         return FUNC_RETURN_ONE;
@@ -855,7 +855,7 @@ int GameInf::Calc()
 int GameInf::Draw()
 {
     g_Sprt->resetStats();
-    if (state.bit2)
+    if (state.loading)
         return FUNC_NEXT;
     return FUNC_NEXT;
 }

@@ -967,7 +967,7 @@ dead:
                 slot->getBullet()->BreakCircle(getPosition(),80,0);
             if (getCharaData(0)->getLife() < 0 && timer == 30) {
                 if (!g_Replay->isPlaying())
-                    g_Pause->OpenPracticeEnd();
+                    g_Pause->OpenGameOver();
                 timer++;
                 break;
             }

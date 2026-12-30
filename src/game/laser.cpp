@@ -151,7 +151,7 @@ int LaserInf::calcFunc(void *p)
 
 int LaserInf::drawFunc(void *p)
 {
-    if (g_Game->isState2())
+    if (g_Game->isLoading())
     {
         return 1;
     }

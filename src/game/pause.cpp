@@ -57,21 +57,21 @@ void PauseInf::RankCheck()
 {
     if (g_GameData.isSpellPractice())
     {
-        stateE4 = 1;
+        skipName = 1;
         return;
     }
     else if (g_GameData.isPractice())
     {
         g_Score->getPlayerTable()->InsertPractice();
-        stateE4 = 1;
+        skipName = 1;
         return;
     }
-    if (g_GameData.getStage() == 7 && stateE0)
+    if (g_GameData.getStage() == 7 && clearResult)
     {
         g_GameData.setStageNumber(9);
     }
     int index = g_Score->getPlayerTable()->Insert();
-    if (g_GameData.getStage() == 9 && stateE0)
+    if (g_GameData.getStage() == 9 && clearResult)
     {
         g_GameData.setStageNumber(7);
     }
@@ -84,7 +84,7 @@ void PauseInf::RankCheck()
         sub.SetCount(int(strlen(g_NameChars)));
         sub.setLoop(1);
         strcpy_s(name, 9, g_Score->getScoreSystem()->name);
-        stateDc = 0;
+        namePos = 0;
         if (strcmp(name, "        "))
         {
             sub--;
@@ -97,12 +97,12 @@ void PauseInf::RankCheck()
                 break;
             }
         }
-        stateDc = i;
-        stateE4 = 0;
+        namePos = i;
+        skipName = 0;
     }
     else
     {
-        stateE4 = 1;
+        skipName = 1;
     }
 }
 
@@ -124,11 +124,11 @@ PauseInf::~PauseInf()
     g_Pause = nullptr;
 }
 
-void PauseInf::setState(int n)
+void PauseInf::setState(State n)
 {
-    stateD4 = state;
+    previous = state;
     state = n;
-    stateD8 = 0;
+    menu = StartPause;
     timer = 0;
     timer2 = 0;
     select.resetDisabled();
@@ -188,27 +188,27 @@ void PauseInf::End()
     g_GameData.initTime();
     cursor.sendInterrupt1();
     sprite.sendInterrupt1();
-    g_GameSpeed = value1c4;
+    g_GameSpeed = savedSpeed;
 }
 
 void PauseInf::EndPause()
 {
     g_GameData.initTime();
-    g_Game->state.bit4 = 0;
-    g_GameSpeed = value1c4;
+    g_Game->state.suspended = 0;
+    g_GameSpeed = savedSpeed;
     if (g_Front->isMessage())
     {
         g_Front->getLastMessage()->setDisplay();
     }
     g_Front->setBonusDraw();
-    g_Main.waitIndex = stateEc;
+    g_Main.waitIndex = savedWaitIndex;
 }
 
 int PauseInf::Calc()
 {
     switch (state)
     {
-    case 0:
+    case Closed:
         if (!g_GameData.hasFlag5() && !g_Game->state.bit16 &&
             g_ExtraGalleryMode < 0 &&
             (PAD_PRESS(0, PAD_PAUSE) || g_Mother.flags.bit3) &&
@@ -223,9 +223,9 @@ int PauseInf::Calc()
             return FUNC_NEXT;
         }
         break;
-    case 1:
-    case 2:
-    case 3:
+    case Paused:
+    case GameOver:
+    case Cleared:
         CalcMenu();
     }
     timer++;
@@ -252,8 +252,8 @@ error:
 void PauseInf::OpenRegular()
 {
     g_GameData.addPlayTime();
-    setState(1);
-    g_Game->state.bit4 = 1;
+    setState(Paused);
+    g_Game->state.suspended = 1;
     group = g_Front->getSprtGroup();
     sprite.setErase();
     if (g_Game->isReplay())
@@ -268,23 +268,23 @@ void PauseInf::OpenRegular()
     while (g_Sound.Process())
         ;
     PauseCapture();
-    value1c4 = g_GameSpeed.Get();
+    savedSpeed = g_GameSpeed.Get();
     g_GameSpeed = 1;
-    stateEc = g_Main.waitIndex;
+    savedWaitIndex = g_Main.waitIndex;
     g_Main.waitIndex = 0;
     if (g_Front->isMessage())
         g_Front->getLastMessage()->setLinesHidden();
     g_Front->setBonusHidden();
     g_Front->sprtHidePair();
-    flags.bit2 = 0;
+    flags.cleared = 0;
 }
 
 void PauseInf::DrawName(FVector pos)
 {
     int length = int(strlen(g_NameChars));
     g_Ascii->Printf(pos,"%s",name);
-    pos.x += stateDc*9;
-    if (stateDc == 8)
+    pos.x += namePos*9;
+    if (namePos == 8)
         pos.x -= 9;
     g_Ascii->setColor(0xffffff00);
     g_Ascii->Printf(pos,"_");
@@ -363,7 +363,7 @@ void PauseInf::DrawScores()
     g_Ascii->Printf(pos,"            Score Ranking!!");
     pos.y = index*18.f+96;
     pos.x += 27;
-    if (!stateE4)
+    if (!skipName)
         DrawName(pos);
     else
         index = -1;
@@ -396,26 +396,26 @@ int PauseInf::Draw()
             g_Mother.sprite3->setColor(child->getColor() | 0xff000000);
     }
     switch (state) {
-    case 1:
-    case 3:
-        if (flags.mode == 1)
+    case Paused:
+    case Cleared:
+        if (flags.mode == PauseFlags::ReplayList)
             DrawReplayList();
-        else if (flags.mode == 2)
+        else if (flags.mode == PauseFlags::ReplayName)
             DrawReplaySave();
         break;
-    case 2:
-        if (stateD8 == 15)
+    case GameOver:
+        if (menu == EnterScoreName)
             DrawScores();
-        if (flags.mode == 1)
+        if (flags.mode == PauseFlags::ReplayList)
             DrawReplayList();
-        else if (flags.mode == 2)
+        else if (flags.mode == PauseFlags::ReplayName)
             DrawReplaySave();
-        else if (stateD8 != 14 && stateD8 != 16 && !g_GameData.isSpellPractice()) {
+        else if (menu != ViewHelp && menu != ViewOptions && !g_GameData.isSpellPractice()) {
             FVector pos(184,448,0);
             g_Ascii->Printf(pos,"Credit %d",g_GameData.getCredits());
         }
         if (g_GameData.getStage() >= 4 && g_GameData.getStage() <= 6 && !g_GameData.isPractice() &&
-            stateD8 == 6 && !g_Game->isReplay() && g_Score->getStoneCount(getCharaData(0)->GetMainStone()) < 9) {
+            menu == SelectAction && !g_Game->isReplay() && g_Score->getStoneCount(getCharaData(0)->GetMainStone()) < 9) {
             FVector pos(64,400,0);
             g_Ascii->reset();
             g_Ascii->setColor(0xffffff80);
@@ -428,16 +428,16 @@ int PauseInf::Draw()
     return FUNC_NEXT;
 }
 
-void PauseInf::OpenPracticeEnd()
+void PauseInf::OpenGameOver()
 {
     g_GameData.addPlayTime();
     if (g_Game->playMode == REPLAY_PLAYBACK) {
         g_Mother.setScreenMode(4);
         return;
     }
-    setState(2);
-    setMenuSub(2);
-    g_Game->state.bit4 = 1;
+    setState(GameOver);
+    setMenuSub(StartGameOver);
+    g_Game->state.suspended = 1;
     g_Sound.AllStopSE();
     g_Sound.Play(14,0);
     if (!g_GameData.isSpellPractice())
@@ -447,26 +447,26 @@ void PauseInf::OpenPracticeEnd()
     PauseCapture();
     group = g_Front->getSprtGroup();
     if (!g_GameData.isSpellPractice()) {
-        strcpy_s(path,256,g_Sound.getLastName());
-        value1c8 = g_Sound.getSoundTime();
+        strcpy_s(savedSoundName,256,g_Sound.getLastName());
+        savedSoundTime = g_Sound.getSoundTime();
         g_Mother.MusicLoad(0,"th128_08");
         g_Mother.MusicPlay(0,0);
     }
-    stateE0 = 0;
-    value1c4 = g_GameSpeed.Get();
+    clearResult = 0;
+    savedSpeed = g_GameSpeed.Get();
     g_GameSpeed = 1;
-    stateEc = g_Main.waitIndex;
+    savedWaitIndex = g_Main.waitIndex;
     g_Main.waitIndex = 1;
-    flags.bit2 = 0;
+    flags.cleared = 0;
 }
 
 void PauseInf::OpenReplayEnd()
 {
     if (g_Replay->isStopped())
         return;
-    setState(1);
-    setMenuSub(1);
-    g_Game->state.bit4 = 1;
+    setState(Paused);
+    setMenuSub(StartReplayEnd);
+    g_Game->state.suspended = 1;
     PauseCapture();
     group = g_Front->getSprtGroup();
     sprite.setErase();
@@ -474,30 +474,30 @@ void PauseInf::OpenReplayEnd()
     sprite.sendInterrupt3();
     g_Sound.AllStopSE();
     g_Sound.PauseBGM();
-    value1c4 = g_GameSpeed.Get();
+    savedSpeed = g_GameSpeed.Get();
     g_GameSpeed = 1;
-    stateEc = g_Main.waitIndex;
+    savedWaitIndex = g_Main.waitIndex;
     g_Main.waitIndex = 0;
     if (g_Front->isMessage())
         g_Front->getLastMessage()->setLinesHidden();
     g_Front->setBonusHidden();
     g_Front->sprtHidePair();
-    flags.bit2 = 0;
+    flags.cleared = 0;
     g_Replay->setPlaybackEnd();
 }
 
-void PauseInf::OpenGameOver()
+void PauseInf::OpenClear()
 {
     g_GameData.addPlayTime();
     if (g_Game->playMode == REPLAY_PLAYBACK) {
         g_Mother.setScreenMode(4);
         return;
     }
-    g_Game->state.bit4 = 1;
-    setState(3);
-    setMenuSub(3);
+    g_Game->state.suspended = 1;
+    setState(Cleared);
+    setMenuSub(StartClear);
     if (g_GameData.isSpellPractice())
-        setMenuSub(5);
+        setMenuSub(StartSpellClear);
     if (!g_GameData.isPractice() && !g_GameData.isSpellPractice()) {
         cursor = g_Ascii->getScreenGroup()->sprtNewFront("text",87);
         g_Sprt->copyRequest(cursor, int(FIELD_OFFSET_X * g_Main.scale),
@@ -506,15 +506,15 @@ void PauseInf::OpenGameOver()
                             int(FIELD_HEIGHT * g_Main.scale));
     }
     group = g_Front->getSprtGroup();
-    stateE0 = 1;
-    value1c4 = g_GameSpeed.Get();
+    clearResult = 1;
+    savedSpeed = g_GameSpeed.Get();
     g_GameSpeed = 1;
-    stateEc = g_Main.waitIndex;
+    savedWaitIndex = g_Main.waitIndex;
     g_Main.waitIndex = 1;
     if (g_Front->isMessage())
         g_Front->getLastMessage()->setLinesHidden();
     g_Front->setBonusHidden();
-    flags.bit2 = 1;
+    flags.cleared = 1;
 }
 
 void PauseInf::CalcMenu()
@@ -522,10 +522,10 @@ void PauseInf::CalcMenu()
     enum PauseItem {
         PAUSE_RESUME, PAUSE_TITLE, PAUSE_REPLAY, PAUSE_HELP, PAUSE_OPTIONS, PAUSE_RETRY
     };
-    switch (stateD8) {
-    case 0:
+    switch (menu) {
+    case StartPause:
         if (timer >= 10) {
-            setMenuSub(6);
+            setMenuSub(SelectAction);
             select.SetCount(6);
             if (g_Game->isReplay()) {
                 select.addDisabled(PAUSE_REPLAY);
@@ -541,12 +541,12 @@ void PauseInf::CalcMenu()
             select.setLoop(1);
             select = PAUSE_RESUME;
             sprite.sendInterrupt(short(select.Get()+7));
-            stateE8 = 0;
+            replayEnded = 0;
         }
         break;
-    case 1:
+    case StartReplayEnd:
         if (timer >= 10) {
-            setMenuSub(6);
+            setMenuSub(SelectAction);
             select.SetCount(6);
             select.addDisabled(PAUSE_HELP);
             select.addDisabled(PAUSE_REPLAY);
@@ -555,25 +555,25 @@ void PauseInf::CalcMenu()
             select.setLoop(1);
             select = PAUSE_TITLE;
             sprite.sendInterrupt(short(select.Get()+7));
-            stateE8 = 1;
+            replayEnded = 1;
         }
         break;
-    case 2:
-    case 3:
-    case 4:
-    case 5:
+    case StartGameOver:
+    case StartClear:
+    case Result4:
+    case StartSpellClear:
         if (timer >= 10) {
             g_Front->OnStageEnd();
             RankCheck();
-            if (!stateE4) {
-                setMenuSub(15);
+            if (!skipName) {
+                setMenuSub(EnterScoreName);
                 sprite.setHidden();
             } else {
 showMenu:
-                setMenuSub(6);
+                setMenuSub(SelectAction);
                 select.SetCount(6);
                 select.setLoop(1);
-                if (!flags.bit2 && !g_GameData.isPractice()) {
+                if (!flags.cleared && !g_GameData.isPractice()) {
                     sprite = group->sprtNewFront("front",147);
                     if (g_GameData.getContinues() > 0)
                         select.addDisabled(PAUSE_REPLAY);
@@ -587,7 +587,7 @@ showMenu:
                     select.addDisabled(PAUSE_RESUME);
                     select.addDisabled(PAUSE_HELP);
                     select = PAUSE_RESUME;
-                    if (!flags.bit2)
+                    if (!flags.cleared)
                         select = PAUSE_RETRY;
                 }
                 sprite.sendInterruptNow3();
@@ -595,8 +595,8 @@ showMenu:
             }
         }
         break;
-    case 6:
-        if (timer <= 1 && state == 2 && g_GameData.getCredits() <= 0)
+    case SelectAction:
+        if (timer <= 1 && state == GameOver && g_GameData.getCredits() <= 0)
             select.addDisabled(PAUSE_RESUME);
         select.setPrevious();
         if (PAD_REPEAT(0,PAD_UP))
@@ -613,7 +613,7 @@ showMenu:
             case PAUSE_RESUME:
                 cursor.sendInterrupt1();
                 sprite.sendInterrupt1();
-                setMenuSub(18);
+                setMenuSub(FinishMenu);
                 break;
             case PAUSE_TITLE:
                 sprite.getChildID(120).sendInterrupt6();
@@ -621,46 +621,46 @@ showMenu:
                 sprite.getChildID(132).sendInterrupt6();
                 sprite.getChildID(135).sendInterrupt6();
                 sprite.getChildID(137).sendInterrupt6();
-                if (!g_Game->isReplay() && state == 1)
-                    setMenuSub(7);
+                if (!g_Game->isReplay() && state == Paused)
+                    setMenuSub(ConfirmLeave);
                 else
-                    setMenuSub(18);
+                    setMenuSub(FinishMenu);
                 break;
             case PAUSE_REPLAY:
                 sprite.getChildID(121).sendInterrupt6();
                 sprite.getChildID(127).sendInterrupt6();
                 sprite.getChildID(138).sendInterrupt6();
-                if (state == 1)
-                    setMenuSub(9);
+                if (state == Paused)
+                    setMenuSub(ConfirmSave);
                 else
-                    setMenuSub(10);
+                    setMenuSub(LoadSlots);
                 break;
             case PAUSE_HELP:
                 sprite.getChildID(122).sendInterrupt6();
                 sprite.getChildID(128).sendInterrupt6();
-                setMenuSub(14);
+                setMenuSub(ViewHelp);
                 break;
             case PAUSE_OPTIONS:
                 sprite.getChildID(123).sendInterrupt6();
                 sprite.getChildID(129).sendInterrupt6();
-                setMenuSub(16);
+                setMenuSub(ViewOptions);
                 break;
             case PAUSE_RETRY:
                 goto retry;
             }
             timer = 0;
         }
-        if (!stateE8) {
+        if (!replayEnded) {
             if (PAD_PRESS(0,PAD_RETRY) && !select.isDisabled(PAUSE_RETRY)) {
 retry:
                 g_Sound.Play(7,0);
                 sprite.getChildID(124).sendInterrupt6();
                 select = PAUSE_RETRY;
-                if (!g_Game->isReplay() && state == 1)
-                    setMenuSub(7);
+                if (!g_Game->isReplay() && state == Paused)
+                    setMenuSub(ConfirmLeave);
                 else {
                     cursor.setErase();
-                    setMenuSub(18);
+                    setMenuSub(FinishMenu);
                 }
                 break;
             }
@@ -669,7 +669,7 @@ resume:
                 cursor.sendInterrupt1();
                 sprite.sendInterrupt1();
                 select = PAUSE_RESUME;
-                setMenuSub(18);
+                setMenuSub(FinishMenu);
                 break;
             }
         }
@@ -677,11 +677,11 @@ resume:
             g_Sound.Play(7,0);
             sprite.getChildID(120).sendInterrupt6();
             select = PAUSE_TITLE;
-            setMenuSub(18);
+            setMenuSub(FinishMenu);
         }
         break;
-    case 7:
-    case 9:
+    case ConfirmLeave:
+    case ConfirmSave:
         if (timer < 20)
             break;
         else if (timer == 20) {
@@ -708,15 +708,15 @@ resume:
             switch (select.Get()) {
             case 0:
                 sprite.getChildID(142).sendInterrupt6();
-                if (stateD8 == 9)
-                    setMenuSub(10);
+                if (menu == ConfirmSave)
+                    setMenuSub(LoadSlots);
                 else
-                    setMenuSub(8);
+                    setMenuSub(FinishConfirm);
                 g_Sound.Play(7,0);
                 break;
             case 1:
                 sprite.getChildID(143).sendInterrupt6();
-                setMenuSub(8);
+                setMenuSub(FinishConfirm);
                 g_Sound.Play(9,0);
             }
         }
@@ -729,33 +729,33 @@ resume:
                 break;
             case 1:
                 sprite.getChildID(143).sendInterrupt6();
-                setMenuSub(8);
+                setMenuSub(FinishConfirm);
             }
         }
-        if (PAD_PRESS(0,PAD_PAUSE) && state == 1)
+        if (PAD_PRESS(0,PAD_PAUSE) && state == Paused)
             goto resume;
         break;
-    case 8:
+    case FinishConfirm:
         if (timer >= 20) {
             switch (select.Get()) {
             case 0:
                 sprite.sendInterrupt1();
                 select.pop();
-                setMenuSub(18);
+                setMenuSub(FinishMenu);
                 break;
             case 1:
                 select.pop();
                 if (g_GameData.getContinues() > 0)
                     select.addDisabled(PAUSE_REPLAY);
                 sprite.sendInterrupt(short(select.Get()+7));
-                setMenuSub(6);
+                setMenuSub(SelectAction);
             }
         }
         break;
-    case 10:
+    case LoadSlots:
         if (timer >= 20) {
-            flags.mode = 1;
-            setMenuSub(11);
+            flags.mode = PauseFlags::ReplayList;
+            setMenuSub(SelectSlot);
             sprite.setHidden();
             select.push();
             select.SetCount(REPLAY_PAGE_SIZE);
@@ -768,8 +768,8 @@ resume:
             }
         }
         break;
-    case 12:
-    case 15:
+    case EnterReplayName:
+    case EnterScoreName:
         if (timer < 10)
             break;
         sub.setPrevious();
@@ -794,38 +794,38 @@ resume:
         if (PAD_PRESS(0,PAD_CONFIRM)) {
             int length = int(strlen(g_NameChars));
             if (sub < length-3) {
-                if (stateDc < 8) {
-                    name[stateDc] = g_NameChars[sub.Get()];
-                    ++stateDc;
-                    if (stateDc >= 8)
+                if (namePos < 8) {
+                    name[namePos] = g_NameChars[sub.Get()];
+                    ++namePos;
+                    if (namePos >= 8)
                         sub = length-1;
                 } else
-                    name[stateDc-1] = g_NameChars[sub.Get()];
+                    name[namePos-1] = g_NameChars[sub.Get()];
             } else if (sub == length-3) {
-                if (stateDc < 8) {
-                    name[stateDc] = ' ';
-                    ++stateDc;
-                    if (stateDc >= 8)
+                if (namePos < 8) {
+                    name[namePos] = ' ';
+                    ++namePos;
+                    if (namePos >= 8)
                         sub = length-1;
                 } else
-                    name[stateDc-1] = ' ';
+                    name[namePos-1] = ' ';
             } else if (sub == length-2) {
-                if (!stateDc)
+                if (!namePos)
                     break;
-                --stateDc;
-                name[stateDc] = ' ';
+                --namePos;
+                name[namePos] = ' ';
                 g_Sound.Play(9,0);
                 break;
             } else if (sub == length-1) {
-                if (stateD8 == 12) {
-                    flags.mode = 1;
+                if (menu == EnterReplayName) {
+                    flags.mode = PauseFlags::ReplayList;
                     g_Sound.Play(17,0);
                     char file[64];
                     sprintf_s(file,64,"th20_%.2d.rpy",select.Get()+1);
                     DeleteTask(replays[select.Get()]);
                     g_Replay->Save(file,name,0,1);
                     replays[select.Get()] = startReadReplay(file);
-                    setMenuSub(11);
+                    setMenuSub(SelectSlot);
                     strcpy_s(g_Score->getScoreSystem()->name,10,name);
                 } else {
                     g_Sound.Play(7,0);
@@ -839,18 +839,18 @@ resume:
         }
         if (PAD_PRESS(0,PAD_CANCEL)) {
             g_Sound.Play(9,0);
-            if (!stateDc) {
-                if (stateD8 == 12) {
-                    flags.mode = 1;
-                    setMenuSub(11);
+            if (!namePos) {
+                if (menu == EnterReplayName) {
+                    flags.mode = PauseFlags::ReplayList;
+                    setMenuSub(SelectSlot);
                 }
             } else {
-                --stateDc;
-                name[stateDc] = ' ';
+                --namePos;
+                name[namePos] = ' ';
             }
         }
         break;
-    case 11:
+    case SelectSlot:
         if (timer < 10)
             break;
         select.setPrevious();
@@ -861,29 +861,29 @@ resume:
         if (select.Passed())
             g_Sound.Play(10,0);
         if (PAD_PRESS(0,PAD_CONFIRM)) {
-            flags.mode = 2;
-            setMenuSub(12);
+            flags.mode = PauseFlags::ReplayName;
+            setMenuSub(EnterReplayName);
             sub = 0;
             sub.SetCount(int(strlen(g_NameChars)));
             sub.setLoop(1);
-            if (!stateE0 || g_GameData.isPractice())
+            if (!clearResult || g_GameData.isPractice())
                 g_Replay->CalcSummary(0);
             else
                 g_Replay->CalcSummary(1);
             strcpy_s(name,9,g_Score->getScoreSystem()->name);
-            stateDc = 0;
+            namePos = 0;
             if (strcmp(name,"        "))
                 sub--;
             int i;
             for (i = 8; i > 0; --i)
                 if (name[i-1] != ' ')
                     break;
-            stateDc = i;
+            namePos = i;
             g_Sound.Play(7,0);
             break;
         }
         if (PAD_PRESS(0,PAD_CANCEL)) {
-            flags.mode = 0;
+            flags.mode = PauseFlags::Normal;
             select.pop();
             select.SetCount(6);
             select.setLoop(1);
@@ -892,11 +892,11 @@ resume:
                 DeleteTask(replays[i]);
                 replays[i] = nullptr;
             }
-            if (state == 1) {
-                setMenuSub(18);
+            if (state == Paused) {
+                setMenuSub(FinishMenu);
                 select = PAUSE_TITLE;
             } else {
-                setMenuSub(6);
+                setMenuSub(SelectAction);
                 sprite.setDraw();
                 if (g_GameData.isPractice()) {
                     select.addDisabled(PAUSE_RESUME);
@@ -906,7 +906,7 @@ resume:
             g_Sound.Play(9,0);
         }
         break;
-    case 14:
+    case ViewHelp:
         if (timer == 20) {
             sprite.setHidden();
             startHelp();
@@ -914,11 +914,11 @@ resume:
         }
         if (g_Help && g_Help->isFinished()) {
             DeleteTask(g_Help);
-            setMenuSub(6);
+            setMenuSub(SelectAction);
             sprite.setDraw();
         }
         break;
-    case 16:
+    case ViewOptions:
         if (timer == 20) {
             sprite.setHidden();
             {
@@ -928,25 +928,25 @@ resume:
             }
         }
         if (timer > 20 && !g_Option) {
-            setMenuSub(6);
+            setMenuSub(SelectAction);
             sprite.setDraw();
         }
         break;
-    case 18:
+    case FinishMenu:
         if (timer >= 12) {
-            if (state == 1)
+            if (state == Paused)
                 EndPause();
-            else if (state == 2)
+            else if (state == GameOver)
                 End();
-            else if (state == 3)
+            else if (state == Cleared)
                 End();
             switch (select.Get()) {
             case PAUSE_RESUME:
-                if (state == 1) {
+                if (state == Paused) {
                     g_Sound.AllResumeSE();
                     g_Sound.ResumeBGM();
-                } else if (state == 2) {
-                    if (stateE0)
+                } else if (state == GameOver) {
+                    if (clearResult)
                         g_Mother.setScene(10);
                     else if (g_GameData.getStage() == 7)
                         g_Mother.setScene(14);
@@ -965,19 +965,19 @@ resume:
                             g_GameData.setCredits(g_GameData.getCredits()-1);
                             g_GameData.setScore(0);
                         }
-                        g_Game->state.bit4 = 0;
+                        g_Game->state.suspended = 0;
                         {
                             g_Sound.AllResumeSE();
-                            g_Sound.addCommand(2,-1,path);
+                            g_Sound.addCommand(2,-1,savedSoundName);
                             while (g_Sound.Process())
                                 ;
-                            g_Sound.seek(value1c8);
+                            g_Sound.seek(savedSoundTime);
                         }
-                        g_GameSpeed = value1c4;
+                        g_GameSpeed = savedSpeed;
                         if (g_Front->isMessage())
                             g_Front->getLastMessage()->setDisplay();
                         g_Front->setBonusDraw();
-                        g_Main.waitIndex = stateEc;
+                        g_Main.waitIndex = savedWaitIndex;
                     }
                 }
                 break;
@@ -986,7 +986,7 @@ resume:
                 cursor.setErase();
                 sprite.setErase();
                 g_Mother.setScreenMode(4);
-                if (g_GameData.getStage() >= 4 && g_GameData.getStage() <= 6 && state == 2 &&
+                if (g_GameData.getStage() >= 4 && g_GameData.getStage() <= 6 && state == GameOver &&
                     !g_GameData.isPractice() && !g_Game->isReplay() &&
                     g_Score->getStoneCount(getCharaData(0)->GetMainStone()) < 9) {
                     g_Score->setItemNotice(getCharaData(0)->GetMainStone()+1);
@@ -1006,7 +1006,7 @@ resume:
                 else
                     g_Mother.setScene(24);
             }
-            setState(0);
+            setState(Closed);
         }
     }
 }

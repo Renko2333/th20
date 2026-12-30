@@ -66,14 +66,14 @@ int ItemInf::calcFunc(void *p)
 
 int ItemInf::drawFunc(void *p)
 {
-    if (g_Game && g_Game->isState2())
+    if (g_Game && g_Game->isLoading())
         return FUNC_NEXT;
     return static_cast<ItemInf *>(p)->Draw(1);
 }
 
 int ItemInf::drawFunc2(void *p)
 {
-    if (g_Game && g_Game->isState2())
+    if (g_Game && g_Game->isLoading())
         return FUNC_NEXT;
     return static_cast<ItemInf *>(p)->Draw(0);
 }

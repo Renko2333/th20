@@ -262,8 +262,8 @@ int screenCalcShake(ScreenInf *screen)
     if (g_Game)
     {
         if (g_Game->isPaused() || g_Game->isStopped() ||
-            g_Game->state.bit4 || g_Game->state.bit5 ||
-            g_Game->state.bit6)
+            g_Game->state.suspended || g_Game->state.bit5 ||
+            g_Game->state.clear)
         {
             return FUNC_NEXT;
         }

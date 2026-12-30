@@ -696,7 +696,7 @@ int BulletInf::calcFunc(void *p)
 
 int BulletInf::drawFunc(void *p)
 {
-    if (g_Game && g_Game->isState2())
+    if (g_Game && g_Game->isLoading())
         return 1;
     return static_cast<BulletInf *>(p)->Draw();
 }

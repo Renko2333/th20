@@ -7,8 +7,9 @@ class ReplayInf;
 struct ReplayDataHeaderInf;
 
 struct PauseFlags {
-    unsigned mode : 2 = 0;
-    unsigned bit2 : 1 = 0;
+    enum View : unsigned { Normal, ReplayList, ReplayName };
+    View mode : 2 = Normal;
+    unsigned cleared : 1 = 0;
     PauseFlags() {}
 };
 
@@ -17,13 +18,22 @@ public:
     CTimer timer, timer2;
     CursorInf select, sub;
     SprtID sprite, cursor;
-    int state = 0, stateD4 = 0, stateD8 = 0, stateDc = 0;
-    int stateE0 = 0, stateE4 = 0, stateE8 = 0, stateEc = 0;
+    enum State { Closed, Paused, GameOver, Cleared };
+    enum Menu {
+        StartPause, StartReplayEnd, StartGameOver, StartClear, Result4, StartSpellClear,
+        SelectAction, ConfirmLeave, FinishConfirm, ConfirmSave, LoadSlots, SelectSlot,
+        EnterReplayName, ViewHelp = 14, EnterScoreName, ViewOptions, FinishMenu = 18
+    };
+
+    State state = Closed, previous = Closed;
+    Menu menu = StartPause;
+    int namePos = 0;
+    int clearResult = 0, skipName = 0, replayEnded = 0, savedWaitIndex = 0;
     std::array<ReplayInf *,50> replays = {nullptr};
     char name[9] = {};
-    float value1c4 = 0;
-    double value1c8 = 0;
-    char path[256] = {};
+    float savedSpeed = 0;
+    double savedSoundTime = 0;
+    char savedSoundName[256] = {};
     PauseFlags flags;
     SprtGroupInf *group = nullptr;
 
@@ -32,12 +42,12 @@ public:
     void Play() override;
     int Init();
     int isPaused() { return state; }
-    void setState(int n);
-    void setMenuSub(int n) { stateD8 = n; timer = 0; }
+    void setState(State n);
+    void setMenuSub(Menu n) { menu = n; timer = 0; }
     void PauseCapture();
-    void OpenPracticeEnd();
-    void OpenReplayEnd();
     void OpenGameOver();
+    void OpenReplayEnd();
+    void OpenClear();
     int Calc();
     int Draw();
     void OpenRegular();

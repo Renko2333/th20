@@ -377,7 +377,7 @@ int ReplayInf::CalcPlay()
 
 int ReplayInf::calcSkipFunc(void *p)
 {
-    if (g_Game && g_Game->isState2())
+    if (g_Game && g_Game->isLoading())
     {
         return FUNC_NEXT;
     }
@@ -421,7 +421,7 @@ int ReplayInf::CalcSkip()
 
 int ReplayInf::drawFunc(void *p)
 {
-    if (g_Game && g_Game->isState2())
+    if (g_Game && g_Game->isLoading())
     {
         return FUNC_NEXT;
     }

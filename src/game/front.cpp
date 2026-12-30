@@ -1188,7 +1188,7 @@ void FrontInf::startMessage(int index)
         g_Front->getSprtGroupLogo()->sprtNew(nullptr,track+1);
     } else if (index == -2) {
         if (getCard(0)->isTimeOver())
-            g_Pause->OpenPracticeEnd();
+            g_Pause->OpenGameOver();
         else
             g_Game->StageEnd();
     } else {
