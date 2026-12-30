@@ -258,6 +258,7 @@
     <ClInclude Include="game\score.h" />
     <ClInclude Include="game\scoretext.h" />
     <ClInclude Include="game\select.h" />
+    <ClInclude Include="game\shotdata.h" />
     <ClInclude Include="game\smallscore.h" />
     <ClInclude Include="game\stageclear.h" />
     <ClInclude Include="game\stagedata.h" />

@@ -1,5 +1,6 @@
 #pragma once
 #include "playdata.h"
+#include "shotdata.h"
 #include "../core/task.h"
 #include "../core/sprtlib.h"
 #include "../core/move.h"
@@ -29,32 +30,6 @@ struct PlayerPoint {
 inline bool operator!=(const PlayerPoint &p, int n) { return p.x == n && p.y == n ? 0 : 1; }
 
 class PlayerShotCtrlInf;
-
-struct ShotDefinitionInf {
-    signed char period, phase;
-    short damage;
-    float x, y, width, height, angle, value18, speed, value20, value24;
-    signed char option, type;
-    short sprite, sound, value2e, value30;
-    signed char period2, phase2;
-    int duration, group, value3c, value40, value44;
-    int init, calc, draw, hit;
-    int args[4];
-    float f0, f1, f2, f3;
-};
-
-// The indexed tables start at 0x28, 0x88, 0xa8 and 0xd4.
-struct PlayerShotDataInf {
-    unsigned short state00, patternCount;
-    int state04[3];
-    float speed, slow, diagonal, slowDiagonal;
-    int levels, step;
-    int shots[8][3];
-    int options[8], fullPower[8];
-    int stateC8[3];
-    Vector2 points[8][2][10];
-    ShotDefinitionInf *patterns[1];  // Trailing patternCount entries in the file.
-};
 
 class PlayerOptionInf {
 public:
@@ -114,7 +89,7 @@ public:
     Radian angle;
     int state9c = 0;
     EnemyID target;
-    int stateA4 = 1, stateA8 = 0, stateAc = 0;
+    int stateA4 = 1, stateA8 = 0, damage = 0;
     Vector2 size;
     std::array<float,8> vars = {};
     int shotID = 0;

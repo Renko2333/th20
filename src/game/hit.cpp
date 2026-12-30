@@ -285,8 +285,8 @@ static int BeamHit(HitInf *hit, const FVector &pos, const Vector2 *, float, floa
     FVector point = hit->getPosition() + pos;
     point /= 2;
     point.z = 0;
-    int damage = shot->stateAc;
-    shot->stateAc = 1;
+    int damage = shot->damage;
+    shot->damage = 1;
     return damage;
 }
 

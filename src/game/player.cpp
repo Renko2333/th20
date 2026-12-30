@@ -210,8 +210,8 @@ void PlayerInf::OptionCalc(int level)
                 option->secondary =
                     slot->getPlayer()->getSprtGroup()->startSprt(
                         nullptr,
-                        data->fullPower[getWeaponStone(0)
-                                            ->getOptionType()]);
+                        data->fullPowerScript[
+                            getWeaponStone(0)->getOptionType()]);
             }
             option->secondary.getSprt()->getOrigin().y = -999;
         }
@@ -243,7 +243,7 @@ void PlayerInf::OptionCalc(int level)
                                                : options[i].trail[0]);
             option->sprite = slot->getPlayer()->getSprtGroup()->sprtNew(
                 nullptr,
-                data->options[getWeaponStone(0)->getOptionType()],
+                data->optionScript[getWeaponStone(0)->getOptionType()],
                 LAYER_PLAYER_OPTION);
             option->sprite.getSprt()->getOrigin().y = -999;
             option->state = 2;
@@ -295,10 +295,10 @@ float PlayerInf::getAimTo(const FVector &pos)
 int PlayerInf::getAttackLimit()
 {
     return getWeaponStone(0)->isStoneActive()
-               ? data->shots[getCharaData(0)->GetFocusedStone()][2]
+               ? data->damageLimit[getCharaData(0)->GetFocusedStone()][PlayerShotDataInf::StoneAttack]
            : getFocus()
-               ? data->shots[getCharaData(0)->GetFocusedStone()][1]
-               : data->shots[getCharaData(0)->GetNormalStone()][0];
+               ? data->damageLimit[getCharaData(0)->GetFocusedStone()][PlayerShotDataInf::Focused]
+               : data->damageLimit[getCharaData(0)->GetNormalStone()][PlayerShotDataInf::Normal];
 }
 
 void PlayerInf::Play()
@@ -713,11 +713,13 @@ int PlayerInf::MoveOption(PlayerOptionInf *option)
     if (option->flags.focused != getPlayer(0)->getFocus()) {
         if (slot->getData()->getPower() >= slot->getData()->getPowerMax()) {
             option->secondary.setErase();
-            option->secondary = getSprtGroup()->sprtNew(nullptr,data->fullPower[getWeaponStone(0)->getOptionType()]);
+            option->secondary = getSprtGroup()->sprtNew(
+                nullptr, data->fullPowerScript[getWeaponStone(0)->getOptionType()]);
             option->secondary.sendInterruptNowVariant(0);
         }
         option->sprite.setErase();
-        option->sprite = getSprtGroup()->sprtNew(nullptr,data->options[getWeaponStone(0)->getOptionType()],LAYER_PLAYER_OPTION);
+        option->sprite = getSprtGroup()->sprtNew(
+            nullptr, data->optionScript[getWeaponStone(0)->getOptionType()], LAYER_PLAYER_OPTION);
         option->sprite.sendInterruptNowVariant(0);
         option->flags.focused = getPlayer(0)->getFocus();
     }

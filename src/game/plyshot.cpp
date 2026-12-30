@@ -267,7 +267,7 @@ int ShotInf::New(int id, int t, const FVector &pos, PlayerOptionInf *opt, int in
     state9c = 1;
     shotID = id;
     timer = 0;
-    stateAc = def->damage;
+    damage = def->damage;
     size.x = def->width;
     size.y = def->height;
     option = opt;
@@ -275,9 +275,9 @@ int ShotInf::New(int id, int t, const FVector &pos, PlayerOptionInf *opt, int in
     flags.focused = slot->getPlayer()->getFocus();
     if (def->option&15) {
         if (flags.focused)
-            stateAc += stateAc*getCharaData(0)->getInputFocusBonus()/100;
+            damage += damage*getCharaData(0)->getInputFocusBonus()/100;
         else
-            stateAc += stateAc*getCharaData(0)->getWideShotBonus()/100;
+            damage += damage*getCharaData(0)->getWideShotBonus()/100;
     }
     initFunc = g_ShotInit[def->init];
     calcFunc = g_ShotCalc[def->calc];
@@ -361,7 +361,7 @@ int ShotInf::New(int id, int t, const FVector &pos, PlayerOptionInf *opt, int in
         else
             spr->setScale2(1,1);
     }
-    hit = slot->getHit()->newBox(move.getPosition(),size.x,size.y,move.GetAngle(),9999999,stateAc);
+    hit = slot->getHit()->newBox(move.getPosition(),size.x,size.y,move.GetAngle(),9999999,damage);
     auto area = hit.getHit();
     if (area) {
         area->setHitCallback(1);
@@ -425,7 +425,7 @@ int ShotInf::Calc()
             area->setPosition(move.getPosition());
             area->setAngle(move.GetAngle());
             area->setBoxSize(size);
-            area->setDamage(stateAc);
+            area->setDamage(damage);
         }
     }
     spr->world = move.getPosition();
@@ -485,7 +485,7 @@ int ShotInf::Hit()
         hit.setFree();
         hit = 0;
     }
-    return stateAc;
+    return damage;
 }
 
 int ShotInf::InitClearTarget(int)
@@ -926,7 +926,7 @@ int ShotInf::CalcTrail()
         area->setAngle(move.GetAngle());
         extent = {length,28};
         area->setBoxSize(extent);
-        area->setDamage(stateAc);
+        area->setDamage(damage);
     }
     if (timer >= 130)
         return 1;
@@ -1187,7 +1187,7 @@ int ShotInf::HitBurst(const FVector &, const Vector2 *, float, float)
     area->setPositionMove(move);
     g_Sound.Play(65,move.getPosition().x);
     ShotHitValue(200);
-    return stateAc;
+    return damage;
 }
 
 int ShotInf::HitExpanding(const FVector &, const Vector2 *, float, float)
@@ -1208,7 +1208,7 @@ int ShotInf::HitExpanding(const FVector &, const Vector2 *, float, float)
     area->setFree();
     hit = 0;
     g_Sound.Play(65,move.getPosition().x);
-    return stateAc;
+    return damage;
 }
 
 int ShotInf::HitWideBeam(const FVector &, const Vector2 *, float, float)
