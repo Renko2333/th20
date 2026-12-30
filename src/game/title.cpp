@@ -7,7 +7,7 @@
 #include "loading.h"
 #include "front.h"
 #include "enemy.h"
-#include "card.h"
+#include "carddata.h"
 #include "replay.h"
 #include "pause.h"
 #include "stonemenu.h"
@@ -2613,7 +2613,7 @@ void ScoreInf::AllOpenPractice()
 {
     std::lock_guard lock(g_Mutex.getMutex(LOCK_SCORE));
 
-    for (int i = 0; i < 113; ++i)
+    for (int i = 0; i < CARD_COUNT; ++i)
     {
         getCurrent()->cards[i].addTry(0);
     }
@@ -3000,12 +3000,12 @@ int TitleInf::SelectResultDraw()
                     int b = 255 - i * 16;
                     g_Ascii->setColor2(0xffffff00 | b);
 
-                    while (id < 113 && g_CardDifficulty[id] != select3.Get())
+                    while (id < CARD_COUNT && g_CardDifficulty[id] != select3.Get())
                     {
                         ++id;
                     }
 
-                    if (id >= 113)
+                    if (id >= CARD_COUNT)
                     {
                         break;
                     }
@@ -4174,7 +4174,7 @@ int TitleInf::SelectMusicDraw()
 
 inline int TitleInf::isUnlocked(int stage, int groupIndex)
 {
-    for (int i = 0; i < 5; ++i)
+    for (int i = 0; i < CARD_GROUP_SIZE; ++i)
     {
         if (g_PracticeCards[stage][groupIndex][i] < 0)
         {
@@ -4232,7 +4232,7 @@ int TitleInf::SelectCardInfo(
     int last = 0;
     FVector pos(220, 168, 0);
 
-    for (int i = 0; i < 5; ++i)
+    for (int i = 0; i < CARD_GROUP_SIZE; ++i)
     {
         id = g_PracticeCards[stage][groupIndex][i];
 
@@ -4473,7 +4473,7 @@ int TitleInf::SelectSpellStage()
 
             setMenu(1);
 
-            for (int i = 0; i < 13 - count[cardStage]; ++i)
+            for (int i = 0; i < MAX_CARD_GROUPS - count[cardStage]; ++i)
             {
                 sendInterruptNow(menu, short(32 - i + 7));
             }

@@ -1,12 +1,8 @@
 #pragma once
 #include "playdata.h"
+#include "carddata.h"
 #include "../core/sprtlib.h"
 #include "../core/task.h"
-
-extern int g_CardDifficulty[113];
-extern int g_PracticeCards[8][13][5];
-extern BYTE g_CardStage[113];
-int getCardCount(int difficulty);
 
 class CardInf : public TaskInf {
 public:

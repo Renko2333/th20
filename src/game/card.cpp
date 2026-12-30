@@ -14,7 +14,7 @@
 #include "../core/sound.h"
 #include <cmath>
 
-int g_CardDifficulty[113] =
+int g_CardDifficulty[CARD_COUNT] =
 {
     0,  // 0
     1,  // 1
@@ -131,8 +131,8 @@ int g_CardDifficulty[113] =
     4,  // 112
 };
 
-// Seven playable stages. The following gap fits another complete 13-group row.
-int g_PracticeCards[8][13][5] =
+// Seven stages are selected. The table has space for an eighth row.
+int g_PracticeCards[8][MAX_CARD_GROUPS][CARD_GROUP_SIZE] =
 {
     {
         {
@@ -377,8 +377,8 @@ int g_PracticeCards[8][13][5] =
     },
 };
 
-// Apparent older card-to-stage map. Its group counts differ from the current practice menu.
-BYTE g_CardStage[113] =
+// Only 88 stage numbers are present. The exact array bound is uncertain.
+unsigned char g_CardStage[CARD_COUNT] =
 {
     1,  // 0
     1,  // 1
@@ -473,7 +473,7 @@ BYTE g_CardStage[113] =
 int getCardCount(int difficulty)
 {
     int count = 0;
-    for (int i = 0; i < 113; ++i)
+    for (int i = 0; i < CARD_COUNT; ++i)
     {
         if (g_CardDifficulty[i] == difficulty)
         {
@@ -733,7 +733,7 @@ void CardInf::End()
             g_Score->getPlayerTable()->cards[number].addCapture(n);
             g_Score->getCurrent()->cards[number].addCapture(n);
             n = 0;
-            for (int i = 0; i < 113; ++i)
+            for (int i = 0; i < CARD_COUNT; ++i)
             {
                 if (g_Score->getCurrent()->cards[i].captures[0] ||
                     g_Score->getCurrent()->cards[i].captures[1])
@@ -741,7 +741,7 @@ void CardInf::End()
                     ++n;
                 }
             }
-            if (n >= 113)
+            if (n >= CARD_COUNT)
             {
                 startTrophy(40);
             }

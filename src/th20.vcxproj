@@ -229,6 +229,7 @@
     <ClInclude Include="game\bomb.h" />
     <ClInclude Include="game\bullet.h" />
     <ClInclude Include="game\card.h" />
+    <ClInclude Include="game\carddata.h" />
     <ClInclude Include="game\effect.h" />
     <ClInclude Include="game\ending.h" />
     <ClInclude Include="game\enemy.h" />

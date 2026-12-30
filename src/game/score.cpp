@@ -1,7 +1,7 @@
 #include "core/stdafx.h"
 #include "score.h"
 #include "fps.h"
-#include "card.h"
+#include "carddata.h"
 #include "stone.h"
 #include "../core/log.h"
 #include "../pack/LzssUtil.h"
@@ -56,7 +56,7 @@ void CharaScoreInf::Init()
             best[i][j].slow = 0;
         }
     }
-    for (int i = 0; i < 113; ++i)
+    for (int i = 0; i < CARD_COUNT; ++i)
     {
         cards[i].number = i;
         cards[i].difficulty = g_CardDifficulty[i];
