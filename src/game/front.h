@@ -30,7 +30,7 @@ public:
     float value134 = 0;
     int state138 = 0, state13c = 0;
 
-    explicit MsgInf(void *data);
+    explicit MsgInf(MsgCommand *data);
     ~MsgInf();
     int getTextResult() { return state100; }
     int Anim();
@@ -85,7 +85,7 @@ public:
     CTimer timer2;
     int state1b8 = 0;
     MsgInf *message = nullptr;
-    void *messageData = nullptr;
+    MessageTable *messageData = nullptr;
     int state1c4 = 0, state1c8 = 0;
     int state1cc = 0;
     struct {

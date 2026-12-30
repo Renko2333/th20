@@ -22,7 +22,7 @@
 #include "../core/log.h"
 
 static ThreadInf frontThread;
-static void *savedMessages;
+static MessageTable *savedMessages;
 static int frontLoaded;
 
 FrontInf::FrontInf()
@@ -69,7 +69,7 @@ int FrontInf::LoadStage()
     }
     else
     {
-        messageData = fileLoad(
+        messageData = (MessageTable *)fileLoad(
             getDataPath(g_Stage->messages[g_GameData.getCharacter() * 8 +
                                           g_GameData.getWeaponType()]),
             nullptr, 0);
@@ -292,13 +292,13 @@ int FrontInf::drawFunc(void *p)
     return static_cast<FrontInf *>(p)->DrawFront();
 }
 
-MsgInf::MsgInf(void *source)
+MsgInf::MsgInf(MsgCommand *source)
 {
     time = 0;
     time2 = 0;
     stateC8 = 0;
     time3 = 0;
-    data = (MsgCommand *)source;
+    data = source;
     id58 = g_Ascii->getScreenGroup()->sprtNew("text", 20);
     id5c = g_Ascii->getScreenGroup()->sprtNew("text", 20);
     id5c.sendInterruptNowVariant(0);
@@ -1196,7 +1196,7 @@ void FrontInf::startMessage(int index)
             DELETE_OBJECT(message);
             message = nullptr;
         }
-        message = NEW_WITH(MsgInf,(void *)(((MessageTable *)messageData)->entries[index].offset+(DWORD)messageData));
+        message = NEW_WITH(MsgInf, (MsgCommand *)(messageData->entries[index].offset + std::uintptr_t(messageData)));
         message->state = index;
     }
 }
