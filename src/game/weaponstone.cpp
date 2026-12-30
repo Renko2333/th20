@@ -212,7 +212,7 @@ void WeaponStoneInf::InitOption(PlayerOptionInf *option, int index)
     normal->OptionInit(option, index);
 }
 
-void StoneGaugeInf::addGauge(const FVector &pos, int n, int type)
+void StoneGaugeInf::addGauge(const FVector &pos, int n, ItemType type)
 {
     value += n;
     while (value > limit)

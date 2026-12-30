@@ -34,7 +34,7 @@ void EnemyItemInf::Drop(const FVector &pos, bool bomb)
     else if (item)
         ::getItem(player)->New(item, pos, -1, -PI / 2, 2.2f, 0, 0, -1);
     CreateItems(pos);
-    item = 0;
+    item = ITEM_NONE;
 }
 
 int EnemyCtrlInf::getNum()

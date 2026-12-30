@@ -440,7 +440,7 @@ void EnemyItemInf::Init()
     std::memset(this,0,sizeof(*this));
     height = 32;
     width = 32;
-    item = 0;
+    item = ITEM_NONE;
     duration = 0;
     timer = 0;
 }
@@ -449,7 +449,7 @@ void EnemyItemInf::CreateItems(const FVector &pos)
 {
     FVector offset;
     float angle = g_GameRandom.GetRandAngle();
-    for (int i = 0; i < 15; ++i) {
+    for (int i = 0; i < ITEM_TYPE_COUNT - 1; ++i) {
         int n = counts[i];
         if (duration && timer < duration && timed[i] > 0)
             n += timed[i] - timed[i]*timer.Get()/duration;
@@ -458,7 +458,7 @@ void EnemyItemInf::CreateItems(const FVector &pos)
             offset *= g_GameRandom.GetRandFloat()*.5f+.5f;
             offset.z = 0;
             offset += pos;
-            ::getItem(player)->New(i+1,offset,-1,-PI/2,2.2f,0,0,-1);
+            ::getItem(player)->New(ItemType(i+1),offset,-1,-PI/2,2.2f,0,0,-1);
             angle = normalizeAngle(angle+PI/2+g_GameRandom.GetRandAngle()/4);
         }
     }
@@ -492,7 +492,7 @@ int EnemyInf::Die()
         if (!getStoneEnemy()->isActive())
             getCharaData(0)->addStonePower(value);
         int r = g_GameRandom.Rand()%5;
-        getWeaponStone(0)->addGauge(getPosition(),2000,r+9);
+        getWeaponStone(0)->addGauge(getPosition(),2000,ItemType(ITEM_RED+r));
         if (!getStoneEnemy()->isActive()) {
             if (r != 4)
                 getCharaData(0)->addChargeColor(getCharaData(0)->getStone(r),value);

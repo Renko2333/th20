@@ -241,9 +241,9 @@ void StoneEnemyInf::Start(EnemyID id, int index)
     level = levels[index];
     actor = getEnemy(0)->Spawn(stoneAttack[index][level],info,actor);
     switch (getCharaData(0)->getStoneCountSum()%3) {
-    case 0: actor->getRewards()->SetItem(6); break;
-    case 1: actor->getRewards()->SetItem(6); break;
-    case 2: actor->getRewards()->SetItem(4); break;
+    case 0: actor->getRewards()->SetItem(ITEM_BOMB_PIECE); break;
+    case 1: actor->getRewards()->SetItem(ITEM_BOMB_PIECE); break;
+    case 2: actor->getRewards()->SetItem(ITEM_LIFE_PIECE); break;
     }
     switch (level) {
     case 0:

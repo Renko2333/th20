@@ -360,7 +360,7 @@ void PlayerInf::Graze(const FVector &pos, DWORD color)
         param.color.rgba.a = 255;
         slot->getEffect()->NewDelayed(g_GameRandom.Rand()%4,4,&param,nullptr);
     }
-    getWeaponStone(0)->addGauge(pos,getStoneEnemy()->isActive() ? 1500 : 1000,13);
+    getWeaponStone(0)->addGauge(pos,getStoneEnemy()->isActive() ? 1500 : 1000,ITEM_RANDOM_STONE);
     {
         int n = getEnemy(0)->hasBoss() ? 50 : 10;
         getCharaData(0)->addTally(n);
@@ -954,7 +954,8 @@ dead:
                 getCharaData(0)->subPower(getCharaData(0)->getPowerBase()*40/100);
             FVector target(0,getPosition().y-224,0);
             float heading = getAimTo(target);
-            int drop[] = {1,1,1,1,1,1,1};
+            ItemType drop[] = {ITEM_POWER, ITEM_POWER, ITEM_POWER, ITEM_POWER,
+                               ITEM_POWER, ITEM_POWER, ITEM_POWER};
             for (int i = 0; i < 7; ++i) {
                 float a = i*PI/28+heading-PI*3.5f/28;
                 getItem(0)->New(drop[i],getPosition(),-1,a,3,0,0,-1);

@@ -1,6 +1,7 @@
 #pragma once
 #include "player.h"
 #include "stone.h"
+#include "itemdata.h"
 #include "scenes.h"
 
 // The slot numbers on unidentified virtual functions refer to the base class.
@@ -81,7 +82,7 @@ public:
 struct StoneGaugeInf {
     int value = 0, limit = 1500;
     void Reset() { value = 0; }
-    void addGauge(const FVector &pos, int n, int type);
+    void addGauge(const FVector &pos, int n, ItemType type);
 };
 
 int getStoneTime();
@@ -151,7 +152,7 @@ public:
     int getStoneState() { return state54; }
     void setState(int n) { state54 = n; }
     StoneBaseInf *getStoneAttack() { return attack; }
-    void addGauge(const FVector &pos, int n, int type) { gauge.addGauge(pos,n,type); }
+    void addGauge(const FVector &pos, int n, ItemType type) { gauge.addGauge(pos,n,type); }
     Vector2 *getNarrowPoint(int level, int n) { return focused->getNarrowPoint(level,n); }
     Vector2 *getWidePoint(int level, int n) { return normal->getWidePoint(level,n); }
     int getOptionType();

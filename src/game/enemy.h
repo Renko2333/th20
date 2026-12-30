@@ -2,6 +2,7 @@
 #include "playdata.h"
 #include "../script/sptcmd.h"
 #include "enemyid.h"
+#include "itemdata.h"
 #include "etama.h"
 #include "effect.h"
 #include "../core/move.h"
@@ -78,8 +79,9 @@ struct EnemyHPInf {
 };
 
 struct EnemyItemInf {
-    int player = 0, item = 0, alternate = 0;
-    std::array<int,16> counts = {}, timed = {};
+    int player = 0;
+    ItemType item = ITEM_NONE, alternate = ITEM_NONE;
+    std::array<int,ITEM_TYPE_COUNT> counts = {}, timed = {};
     int duration = 0;
     CTimer timer;
     float width = 0, height = 0;
@@ -99,9 +101,9 @@ struct EnemyItemInf {
     void setNumTimed(int type, int n) { timed[type-1] = n; }
     void setItemTime(int frames) { duration = frames; timer = 0; }
     void setPositionRange(float w, float h) { width = w; height = h; }
-    void setItemAlternate(int type) { alternate = type; }
+    void setItemAlternate(int type) { alternate = ItemType(type); }
     int getItem() { return item; }
-    void SetItem(int n) { item = n; }
+    void SetItem(int n) { item = ItemType(n); }
 };
 
 struct EnemyScriptFlags {

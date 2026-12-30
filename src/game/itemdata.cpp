@@ -1,5 +1,5 @@
 #include "core/stdafx.h"
-#include "item.h"
+#include "itemdata.h"
 
 int g_ItemScript[][2] = {
     {-1, -1},
@@ -18,7 +18,7 @@ int g_ItemScript[][2] = {
     {127, -1},
     {128, -1},
     {-1, -1},
-    // The remaining pairs are not reachable through Create.
+    // ItemInf::New rejects the remaining indices.
     {-1, -1},
     {-1, -1},
     {-1, -1},

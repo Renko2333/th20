@@ -1,5 +1,6 @@
 #pragma once
 #include "playdata.h"
+#include "itemdata.h"
 #include <cstring>
 #include "../core/task.h"
 #include "../core/sprtlib.h"
@@ -13,8 +14,11 @@ public:
     FVector position, velocity;
     float speed = 0, angle = 0;
     CTimer time, timer;
-    int state = 0, type = 0, state2c = 0;
-    float value30 = 0;
+    enum State { Free, Falling, StoneRise, AutoCollect, Attracted, StoneWait };
+    State state = Free;
+    ItemType type = ITEM_NONE;
+    int aboveTop = 0;
+    float collectSpeed = 0;
     int delay = 0, state38 = 0, state3c = 0, sound = 0;
     int player = 0;
     PlayerSlotInf *slot = nullptr;
@@ -32,7 +36,9 @@ class ItemInf : public TaskInf {
 public:
     int state10 = 0;
     funcChainInf *draw2 = nullptr;
-    std::array<ItemDataInf,1536> pool;
+    static constexpr int NormalCapacity = 512;
+    static constexpr int StoneCapacity = 1024;
+    std::array<ItemDataInf,NormalCapacity + StoneCapacity> pool;
     LinkListInf<ItemDataInf *> live, free, smallFree;
     float value60 = 0;
     int state64 = 0, created = 0, meter = 0, count = 0, state74 = 0, duplicates = 0;
@@ -54,16 +60,16 @@ public:
         std::memset(pool.data(),0,sizeof(ItemDataInf)*pool.size());
         live.Init(nullptr);
         free.Init(nullptr);
-        for (int i = 0; i < 512; ++i) {
+        for (int i = 0; i < NormalCapacity; ++i) {
             pool[i].link.InitData(&pool[i]);
             pool[i].freeList = &free;
             free.Insert(&pool[i].link);
         }
         smallFree.Init(nullptr);
-        for (int i = 0; i < 1024; ++i) {
-            pool[i+512].link.InitData(&pool[i+512]);
-            pool[i+512].freeList = &smallFree;
-            smallFree.Insert(&pool[i+512].link);
+        for (int i = 0; i < StoneCapacity; ++i) {
+            pool[i+NormalCapacity].link.InitData(&pool[i+NormalCapacity]);
+            pool[i+NormalCapacity].freeList = &smallFree;
+            smallFree.Insert(&pool[i+NormalCapacity].link);
         }
         value60 = 1;
         state80 = 0;
@@ -75,12 +81,10 @@ public:
     static int calcFunc(void *p);
     static int drawFunc(void *p);
     static int drawFunc2(void *p);
-    ItemDataInf *New(int type, const FVector &pos, int color, float angle, float speed,
+    ItemDataInf *New(ItemType type, const FVector &pos, int color, float angle, float speed,
                         int delay, int mode, int sound);
-    void NewWithSpread(const FVector &pos, int n, int type);
+    void NewWithSpread(const FVector &pos, int n, ItemType type);
 };
 
 ItemInf *startItem(int index);
 void endItem(int index);
-
-extern int g_ItemScript[][2];

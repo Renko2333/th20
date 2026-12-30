@@ -86,7 +86,7 @@ void StoneGreenReimuInf::Start()
 int StoneGreenReimuInf::OnStoneAttack()
 {
     if (timer <= 0) {
-        getItem(0)->New(6,FVector(0,64,0),-1,-PI/2,2.2f,0,0,-1);
+        getItem(0)->New(ITEM_BOMB_PIECE,FVector(0,64,0),-1,-PI/2,2.2f,0,0,-1);
         sprite.setErase();
         return 1;
     } else {

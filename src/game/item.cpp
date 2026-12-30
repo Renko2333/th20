@@ -85,13 +85,13 @@ void endItem(int index)
 
 int ItemDataInf::NewEffect()
 {
-    if (type == 4 || type == 6 || type == 14 || type == 5 || type == 7) {
+    if (type == ITEM_LIFE_PIECE || type == ITEM_BOMB_PIECE || type == ITEM_BOMB_PIECE_ALT || type == ITEM_LIFE || type == ITEM_BOMB) {
         slot->getEffect()->getSprtGroup(0)->sprtNew("effect",94,position,0,-1,nullptr);
-        if (type == 4 || type == 5)
+        if (type == ITEM_LIFE_PIECE || type == ITEM_LIFE)
             g_Sound.Play(74,0);
         else
             g_Sound.Play(48,0);
-    } else if (type == 1 || type == 2) {
+    } else if (type == ITEM_POWER || type == ITEM_POINT) {
         slot->getEffect()->getSprtGroup(0)->sprtNew("effect",94,position,0,-1,nullptr);
         if (sound >= 0) {
             g_Sound.Play(sound,0);
@@ -100,7 +100,7 @@ int ItemDataInf::NewEffect()
     return 0;
 }
 
-void ItemInf::NewWithSpread(const FVector &pos, int n, int type)
+void ItemInf::NewWithSpread(const FVector &pos, int n, ItemType type)
 {
     while (n > 0) {
         New(type,pos,-1,g_GameRandom.GetRandSigned(PI/180*10)-PI/2,2,0,0,-1);
@@ -124,10 +124,10 @@ error:
     return nullptr;
 }
 
-ItemDataInf *ItemInf::New(int type, const FVector &pos, int color, float angle, float speed,
+ItemDataInf *ItemInf::New(ItemType type, const FVector &pos, int color, float angle, float speed,
                              int delay, int mode, int sound)
 {
-    if (type == 1 && getCharaData(0)->hasPowerRepeat()) {
+    if (type == ITEM_POWER && getCharaData(0)->hasPowerRepeat()) {
         ++duplicates;
         int period = 10;
         if (getCharaData(0)->isAttackEnabled())
@@ -138,10 +138,11 @@ ItemDataInf *ItemInf::New(int type, const FVector &pos, int color, float angle, 
                    color,angle,speed,delay+16,mode,sound);
         }
     }
-    if (type >= 16)
+    if (type >= ITEM_TYPE_COUNT)
         return nullptr;
     ++created;
-    if (type == 9 || type == 10 || type == 11 || type == 12 || type == 13) {
+    if (type == ITEM_RED || type == ITEM_BLUE || type == ITEM_YELLOW ||
+        type == ITEM_GREEN || type == ITEM_RANDOM_STONE) {
         auto item = (ItemDataInf *)smallFree.getTop();
         if (item) {
             item->state38 = state74;
@@ -155,9 +156,9 @@ ItemDataInf *ItemInf::New(int type, const FVector &pos, int color, float angle, 
                 item->delay = created%8 + 4;
             else
                 item->delay = created%4;
-            item->state = 5;
+            item->state = ItemDataInf::StoneWait;
             item->type = type;
-            item->state2c = 0;
+            item->aboveTop = 0;
             item->position = pos;
             item->position.z = 0;
             setSpeedXY(item->velocity,angle,speed);
@@ -171,38 +172,38 @@ ItemDataInf *ItemInf::New(int type, const FVector &pos, int color, float angle, 
         }
         return item;
     } else {
-        if (type == 15) {
+        if (type == ITEM_POINT_METER) {
             meter += getGamePlayData()->getDifficulty() + 1;
             if (meter < 10)
                 return nullptr;
             meter = 0;
-            type = 2;
+            type = ITEM_POINT;
         }
         auto item = free.getTop()->getData();
         if (item) {
             item->link.Cut();
             live.InsertFirst(&item->link);
-            item->state = 1;
+            item->state = ItemDataInf::Falling;
             item->position = pos;
             item->position.z = 0;
             if (item->position.x <= -192)
                 item->position.x = -192;
             else if (item->position.x >= 192)
                 item->position.x = 192;
-            if (type == 14)
-                type = 6;
+            if (type == ITEM_BOMB_PIECE_ALT)
+                type = ITEM_BOMB_PIECE;
             setSpeedXY(item->velocity,angle,speed);
             item->velocity.z = 0;
             item->time = 0;
             item->speed = 0;
-            item->value30 = 0;
+            item->collectSpeed = 0;
             item->delay = delay;
             item->type = type;
             item->sound = sound;
             item->setSlot(player);
             if (!delay)
                 item->NewEffect();
-            item->state2c = 0;
+            item->aboveTop = 0;
             {
                 slot->getBullet()->group->initSprite(&item->sprite,g_ItemScript[type][0]);
                 slot->getBullet()->group->initSprite(&item->indicator,g_ItemScript[type][1]);
@@ -217,7 +218,7 @@ ItemDataInf *ItemInf::New(int type, const FVector &pos, int color, float angle, 
 
 void ItemDataInf::Delete()
 {
-    state = 0;
+    state = Free;
     effect.setErase();
     link.Cut();
     freeList->InsertFirst(&link);
@@ -225,24 +226,24 @@ void ItemDataInf::Delete()
 
 int ItemDataInf::NewStone()
 {
-    state = 2;
-    if (type == 13) {
+    state = StoneRise;
+    if (type == ITEM_RANDOM_STONE) {
         if (g_GameRandom.Rand()%8 <= 4)
-            type = getCharaData(0)->getStone(g_GameRandom.Rand()%4)/2+9;
+            type = ItemType(getCharaData(0)->getStone(g_GameRandom.Rand()%4)/2 + ITEM_RED);
         else
-            type = g_GameRandom.Rand()%4+9;
+            type = ItemType(g_GameRandom.Rand()%4 + ITEM_RED);
     }
     switch (type) {
-    case 9:
+    case ITEM_RED:
         getUpgradeMenu()->getSprtGroup()->initSprite(&sprite,37);
         break;
-    case 10:
+    case ITEM_BLUE:
         getUpgradeMenu()->getSprtGroup()->initSprite(&sprite,38);
         break;
-    case 11:
+    case ITEM_YELLOW:
         getUpgradeMenu()->getSprtGroup()->initSprite(&sprite,39);
         break;
-    case 12:
+    case ITEM_GREEN:
         getUpgradeMenu()->getSprtGroup()->initSprite(&sprite,40);
         break;
     }
@@ -276,10 +277,10 @@ int ItemInf::Draw(int pass)
                     (**item)->indicator.setRGBA_A(BYTE(y/32*255));
                 (**item)->indicator.draw();
             }
-            (**item)->state2c = 1;
+            (**item)->aboveTop = 1;
         } else {
             (**item)->sprite.draw();
-            (**item)->state2c = 0;
+            (**item)->aboveTop = 0;
         }
     }
     return FUNC_NEXT;
@@ -291,7 +292,7 @@ void ItemDataInf::getPoint()
     int value = getCharaData(0)->getPointLimit()/2 +
                 getCharaData(0)->getTally()*getCharaData(0)->getPointLimit()/getCharaData(0)->getTallyUnit();
     float y = position.y;
-    if (y <= getPlayer(0)->getItemLine() || state == 3) {
+    if (y <= getPlayer(0)->getItemLine() || state == AutoCollect) {
         score = value;
         score -= score%10;
         if (score <= 0)
@@ -313,7 +314,7 @@ void ItemDataInf::grantPower()
     int score;
     float y = getPlayer(0)->getPosition().y;
     if (getCharaData(0)->getPower() >= getCharaData(0)->getPowerMax()) {
-        if (y <= getPlayer(0)->getItemLine() || state == 3) {
+        if (y <= getPlayer(0)->getItemLine() || state == AutoCollect) {
             score = getCharaData(0)->getPointLimit();
             score -= score%10;
             if (score <= 0)
@@ -381,12 +382,12 @@ int ItemInf::Calc()
     for (auto item : live) {
         if (!(**item)->state)
             continue;
-        if ((**item)->state == 5) {
+        if ((**item)->state == ItemDataInf::StoneWait) {
             --(**item)->delay;
             if ((**item)->delay < 0)
                 (**item)->NewStone();
             continue;
-        } else if ((**item)->state == 1) {
+        } else if ((**item)->state == ItemDataInf::Falling) {
             if ((**item)->delay > 0) {
                 --(**item)->delay;
                 if ((**item)->delay <= 0)
@@ -396,8 +397,8 @@ int ItemInf::Calc()
             if ((slot->getPlayer()->GetState() != 2 && slot->getPlayer()->GetState() != 4 &&
                  slot->getPlayer()->getPosition().y < slot->getPlayer()->getItemLine()) ||
                 slot->getBombInf()->hasBombStarted(60) || g_Front->isMessage()) {
-                (**item)->value30 = slot->getPlayer()->getCollectSpeed();
-                (**item)->state = 3;
+                (**item)->collectSpeed = slot->getPlayer()->getCollectSpeed();
+                (**item)->state = ItemDataInf::AutoCollect;
                 goto collect;
             } else {
                 (**item)->position += (**item)->velocity*g_GameSpeed.Get()*value60;
@@ -415,43 +416,43 @@ int ItemInf::Calc()
                     continue;
                 }
             }
-        } else if ((**item)->state == 2) {
+        } else if ((**item)->state == ItemDataInf::StoneRise) {
             (**item)->position += (**item)->velocity*g_GameSpeed.Get();
             (**item)->velocity.y += g_GameSpeed.Get()*.03f;
             if ((**item)->velocity.y >= 0)
-                (**item)->state = 1;
+                (**item)->state = ItemDataInf::Falling;
             if ((**item)->position.y > FIELD_TOP+FIELD_HEIGHT+8 ||
                 fabsf((**item)->position.x) >= FIELD_WIDTH/2+8) {
                 (**item)->Delete();
                 continue;
             }
-        } else if ((**item)->state == 3) {
+        } else if ((**item)->state == ItemDataInf::AutoCollect) {
 collect:
             float angle = slot->getPlayer()->getAim((**item)->position);
-            setSpeedXY((**item)->velocity,angle,(**item)->value30);
+            setSpeedXY((**item)->velocity,angle,(**item)->collectSpeed);
             (**item)->position += (**item)->velocity*g_GameSpeed.Get();
-            if ((**item)->value30 < 12)
-                (**item)->value30 += .2f;
+            if ((**item)->collectSpeed < 12)
+                (**item)->collectSpeed += .2f;
             if (slot->getPlayer()->GetState() == 4) {
-                (**item)->state = 1;
+                (**item)->state = ItemDataInf::Falling;
                 (**item)->velocity.x = 0;
                 (**item)->velocity.y = 0;
             }
-        } else if ((**item)->state == 4) {
+        } else if ((**item)->state == ItemDataInf::Attracted) {
             if ((slot->getPlayer()->GetState() != 2 && slot->getPlayer()->GetState() != 4 &&
                  slot->getPlayer()->getPosition().y < slot->getPlayer()->getItemLine()) ||
                 slot->getBombInf()->hasBombStarted(60) || g_Front->isMessage()) {
-                (**item)->value30 = slot->getPlayer()->getCollectSpeed();
-                (**item)->state = 3;
+                (**item)->collectSpeed = slot->getPlayer()->getCollectSpeed();
+                (**item)->state = ItemDataInf::AutoCollect;
                 goto collect;
             }
             float angle = slot->getPlayer()->getAim((**item)->position);
-            setSpeedXY((**item)->velocity,angle,(**item)->value30);
+            setSpeedXY((**item)->velocity,angle,(**item)->collectSpeed);
             (**item)->position += (**item)->velocity*g_GameSpeed.Get();
-            if ((**item)->value30 < 12)
-                (**item)->value30 += .2f;
+            if ((**item)->collectSpeed < 12)
+                (**item)->collectSpeed += .2f;
             if (slot->getPlayer()->GetState() == 4) {
-                (**item)->state = 1;
+                (**item)->state = ItemDataInf::Falling;
                 (**item)->velocity.x = 0;
                 (**item)->velocity.y = 0;
             }
@@ -467,33 +468,33 @@ collect:
                 slot->getPlayer()->getCollectRadius()*slot->getPlayer()->getCollectRadius() ||
                 (state84 && getDistanceSqPos(position,(**item)->position) < 256)) {
                 switch ((**item)->type) {
-                case 2:
-                case 15:
+                case ITEM_POINT:
+                case ITEM_POINT_METER:
                     (**item)->getPoint();
                     break;
-                case 8:
+                case ITEM_FULL_POWER:
                     (**item)->gainFullPower();
                     break;
-                case 1:
+                case ITEM_POWER:
                     (**item)->grantPower();
                     break;
-                case 3:
+                case ITEM_POWER_LARGE:
                     (**item)->grantPowerLarge();
                     break;
-                case 6:
+                case ITEM_BOMB_PIECE:
                     getCharaData(0)->addBombPieces(1);
                     break;
-                case 7:
+                case ITEM_BOMB:
                     getCharaData(0)->addBomb(1);
                     break;
-                case 4:
+                case ITEM_LIFE_PIECE:
                     getCharaData(0)->addLifePieces(1);
                     break;
-                case 5:
+                case ITEM_LIFE:
                     getCharaData(0)->extend();
                     break;
-                case 9:
-                case 13:
+                case ITEM_RED:
+                case ITEM_RANDOM_STONE:
                     getWeaponStone(0)->addPower(1);
                     getCharaData(0)->addTally(1);
                     if (!getStoneEnemy()->isActive()) {
@@ -501,7 +502,7 @@ collect:
                         getCharaData(0)->addChargeRed(10);
                     }
                     break;
-                case 10:
+                case ITEM_BLUE:
                     getWeaponStone(0)->addPower(1);
                     getCharaData(0)->addTally(1);
                     if (!getStoneEnemy()->isActive()) {
@@ -509,7 +510,7 @@ collect:
                         getCharaData(0)->addChargeBlue(10);
                     }
                     break;
-                case 11:
+                case ITEM_YELLOW:
                     getWeaponStone(0)->addPower(1);
                     getCharaData(0)->addTally(1);
                     if (!getStoneEnemy()->isActive()) {
@@ -517,7 +518,7 @@ collect:
                         getCharaData(0)->addChargeYellow(10);
                     }
                     break;
-                case 12:
+                case ITEM_GREEN:
                     getWeaponStone(0)->addPower(1);
                     getCharaData(0)->addTally(1);
                     if (!getStoneEnemy()->isActive()) {
@@ -529,11 +530,13 @@ collect:
                 g_Sound.Play(37,(**item)->position.x);
                 (**item)->Delete();
                 continue;
-            } else if ((**item)->state != 4 && (**item)->state != 3 && (**item)->state != 2 &&
+            } else if ((**item)->state != ItemDataInf::Attracted &&
+                       (**item)->state != ItemDataInf::AutoCollect &&
+                       (**item)->state != ItemDataInf::StoneRise &&
                        getDistanceSqPos(slot->getPlayer()->getPosition(),(**item)->position) <
                        slot->getPlayer()->getAttractRadius()*slot->getPlayer()->getAttractRadius()) {
-                (**item)->value30 = slot->getPlayer()->getCollectSpeed()/3;
-                (**item)->state = 4;
+                (**item)->collectSpeed = slot->getPlayer()->getCollectSpeed()/3;
+                (**item)->state = ItemDataInf::Attracted;
             }
         }
         if ((**item)->sprite.isVisible())

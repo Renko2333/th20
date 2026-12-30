@@ -569,7 +569,7 @@ int HitCtrlInf::Damage(const FVector &pos,
                 FVector point = hit->move.getPosition() - pos;
                 point /= 2;
                 point += pos;
-                getWeaponStone(0)->addGauge(point, !target->isWeak() ? total : total * 10, 13);
+                getWeaponStone(0)->addGauge(point, !target->isWeak() ? total : total * 10, ITEM_RANDOM_STONE);
                 if (hit->flags.itemReward)
                 {
                     target->setItemReward(1);
