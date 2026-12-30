@@ -87,6 +87,14 @@ fc.exe /b .\original\th20.exe .\bin\Matched\th20.exe
 | [浮点模式](https://learn.microsoft.com/en-us/cpp/build/reference/fp-specify-floating-point-behavior?view=msvc-170) | `/fp:strict` 保留了 [ShotInf::InitDriftAngle](src/game/plyshot.cpp) 中 `PI / 18` 的运行时除法。改用 `/fp:precise` 后，编译器提前计算了这个常量。 |
 | [SDL 检查](https://learn.microsoft.com/en-us/cpp/build/reference/sdl-enable-additional-security-checks?view=msvc-170) | 用 `LINK /dump /headers` 查看原版和原生输出，调试目录的 `feat` 记录都显示 `/sdl=103`。关闭该选项后计数为 0，多个类的构造过程随之改变。 |
 
+## 如何复核链接输入
+
+在当前 PowerShell 会话中设置 `$env:TraceLinkLibraries = 'true'` 后运行构建命令，可查看 [LINK 搜索库和装入成员的记录](https://learn.microsoft.com/en-us/cpp/build/reference/verbose-print-progress-messages?view=msvc-170)。完成后用 `Remove-Item Env:TraceLinkLibraries` 恢复默认输出。本工程从导入库中解析了 264 个函数，其中 53 个未进入最终导入表。核对最终导入时，以 EXE 的导入表和本次生成的 MAP 为准。
+
+[项目文件](src/th20.vcxproj)先继承系统库，再列出 DirectX 等附加库。[`mother.cpp`](src/game/mother.cpp) 用 `#pragma comment(lib, "gdiplus.lib")` 引入 GDI+。[LINK 会先搜索命令行显式列出的库](https://learn.microsoft.com/en-us/cpp/build/reference/defaultlib-specify-default-library?view=msvc-170)。将继承项移到附加库之后，首个导入的 DLL 会从 `KERNEL32.dll` 变为 `DINPUT8.dll`。
+
+只把 GDI+ 改成显式库列表的最后一项，12 个 DLL 的顺序与 211 个导入项均不变，但 10 个 GDI+ 跳转入口都会前移。可以在 MAP 中查找 `_GdipAlloc@4`，原版对应入口为 `0x543DE0`，上述改法会移到 `0x5406CC`。把同一条 `#pragma` 移到 `mother.h` 仍能匹配，无法据此确定原作者把它写在哪个文件里。
+
 ## 工程约定
 
 - 源文件采用 UTF-8，执行字符集为代码页 932。CL 用 `/pathmap` 映射 `__FILE__`，LINK 用 `/PDBALTPATH` 写入发布时的 PDB 路径。在固定的 CL 版本中，关掉 `/experimental:deterministic` 会产生 D9007 警告，路径映射也会被忽略。
