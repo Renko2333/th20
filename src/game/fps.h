@@ -28,6 +28,7 @@ public:
     FPSInf() noexcept;
     ~FPSInf() override;
     static FPSInf *start();
+    static void end(void *fps);
     void Play() override {
         calc->setFuncActive();
         draw->setFuncActive();
@@ -48,4 +49,3 @@ public:
 };
 
 extern FPSInf *g_FPS;
-void DeleteFPS(void *fps);

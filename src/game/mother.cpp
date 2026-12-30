@@ -254,8 +254,8 @@ int motherEnd(MotherInf *)
     }
 
     g_Mother.motherStop();
-    DeleteFPS(g_FPS);
-    deleteInput(g_Input);
+    FPSInf::end(g_FPS);
+    InputInf::end(g_Input);
     DebugPrint("VertexBuffer delete\n");
     g_Sprt->deleteVertexBuffer();
     DebugPrint("Sound Stop\n");
@@ -302,7 +302,7 @@ void MotherInf::motherStop()
         g_Mother.flags.mode = 1;
     DeleteTask(g_KeyConfig);
     DeleteTask(g_Option);
-    endGame(g_Game);
+    GameInf::end(g_Game);
     DeleteTask(g_Title);
     DeleteTask(g_Loading);
     DeleteTask(g_Ending);
@@ -690,7 +690,7 @@ int MotherInf::changeMode()
                 startTitle();
                 break;
             case 7:
-                endGame(g_Game);
+                GameInf::end(g_Game);
                 startTitle();
                 break;
             case 15:
@@ -701,7 +701,7 @@ int MotherInf::changeMode()
         case 16:
             switch (previousMode) {
             case 7:
-                endGame(g_Game);
+                GameInf::end(g_Game);
                 currentMode = 4;
                 g_TitleMode = 3;
                 startTitle();
@@ -737,14 +737,14 @@ int MotherInf::changeMode()
             stateB18 = 0;
             switch (previousMode) {
             case 7:
-                endGame(g_Game);
+                GameInf::end(g_Game);
             }
             currentMode = 7;
             GameInf::start(mode);
             break;
         }
         case 10:
-            endGame(g_Game);
+            GameInf::end(g_Game);
             currentMode = 7;
             stateB18 = 1;
             stateB1c = 0;
@@ -754,7 +754,7 @@ int MotherInf::changeMode()
         case 24:
             if (getGamePlayData()->getStage() != getGamePlayData()->getStartStage())
                 currentMode = 7;
-            endGame(g_Game);
+            GameInf::end(g_Game);
             if (getGamePlayData()->getStage() == getGamePlayData()->getStartStage())
                 currentMode = 7;
             stateB18 = 1;
@@ -763,13 +763,13 @@ int MotherInf::changeMode()
             GameInf::start(0);
             break;
         case 22:
-            endGame(g_Game);
+            GameInf::end(g_Game);
             currentMode = 7;
             getGamePlayData()->resetStage();
             GameInf::start(0);
             break;
         case 11:
-            endGame(g_Game);
+            GameInf::end(g_Game);
             stateB18 = 1;
             stateB1c = 0;
             currentMode = 7;
@@ -777,7 +777,7 @@ int MotherInf::changeMode()
             GameInf::start(1);
             break;
         case 19:
-            endGame(g_Game);
+            GameInf::end(g_Game);
             stateB18 = 1;
             stateB1c = 1;
             currentMode = 7;
@@ -785,7 +785,7 @@ int MotherInf::changeMode()
             GameInf::start(0);
             break;
         case 14:
-            endGame(g_Game);
+            GameInf::end(g_Game);
             stateB18 = 1;
             currentMode = 7;
             GameInf::start(0);
@@ -793,7 +793,7 @@ int MotherInf::changeMode()
         case 15:
             switch (previousMode) {
             case 7:
-                endGame(g_Game);
+                GameInf::end(g_Game);
             }
             startEnding();
             break;

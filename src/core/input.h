@@ -54,6 +54,7 @@ public:
     InputInf() noexcept;
     ~InputInf() override;
     static InputInf *start();
+    static void end(void *input);
     int Init();
     int FinishInput();
     int InitDevices();
@@ -78,5 +79,3 @@ public:
     int getSelectedDevice(int player) { return player == 1 ? -1 : selected[player]; }
     void SetLastDevice(DeviceType type) { lastDevice = type; }
 };
-
-void deleteInput(void *input);

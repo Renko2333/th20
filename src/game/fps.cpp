@@ -47,7 +47,7 @@ std::chrono::system_clock::time_point &FPSInf::getToday()
     return now;
 }
 
-void DeleteFPS(void *fps)
+void FPSInf::end(void *fps)
 {
     FPSInf *p = static_cast<FPSInf *>(fps);
     if (p)

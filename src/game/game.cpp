@@ -603,7 +603,7 @@ GameInf *GameInf::start(int mode)
     return game;
 }
 
-void endGame(void *game)
+void GameInf::end(void *game)
 {
     auto p = static_cast<GameInf *>(game);
     g_Main.waitIndex = 0;

@@ -46,6 +46,7 @@ public:
     GameInf() noexcept;
     ~GameInf() override;
     static GameInf *start(int mode);
+    static void end(void *game);
     int LoadStage();
     static void StageThread(void *);
     void turnOnFlag17() { state.bit17 = 1; }
@@ -76,4 +77,3 @@ public:
 
 inline GameInf *g_Game;
 const char *getDataPath(const char *filename);
-void endGame(void *game);

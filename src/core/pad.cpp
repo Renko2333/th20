@@ -787,7 +787,7 @@ error:
     return nullptr;
 }
 
-void deleteInput(void *input)
+void InputInf::end(void *input)
 {
     InputInf *p = static_cast<InputInf *>(input);
     if (p)
@@ -836,11 +836,7 @@ int InputInf::InitDevices()
 
 void InputInf::ReleaseDirectInput()
 {
-    if (directInput)
-    {
-        directInput->Release();
-        directInput = nullptr;
-    }
+    SAFE_RELEASE(directInput);
 }
 
 int InputInf::FinishInput()
