@@ -7,7 +7,7 @@
 #include "select.h"
 #include <charconv>
 #include <cstdarg>
-#include <ranges>
+#include "../core/range.h"
 
 AsciiInf *g_Ascii;
 
@@ -357,12 +357,8 @@ void AsciiInf::CalcStrings()
 {
     int next = 0;
     int i = -1;
-    for (auto &str : std::ranges::subrange{
-             std::counted_iterator{std::ranges::begin(strings),
-                                   count > int(strings.size())
-                                       ? int(strings.size())
-                                       : count},
-             std::default_sentinel})
+
+    for (auto &str : TAKE_RANGE(strings, count))
     {
         ++i;
         --str.lifetime;
@@ -376,6 +372,7 @@ void AsciiInf::CalcStrings()
             ++next;
         }
     }
+
     count = next;
 }
 
@@ -409,12 +406,7 @@ int AsciiInf::DrawField()
 
 int AsciiInf::DrawGroup(int target)
 {
-    for (auto &str : std::ranges::subrange{
-             std::counted_iterator{std::ranges::begin(strings),
-                                   count > int(strings.size())
-                                       ? int(strings.size())
-                                       : count},
-             std::default_sentinel})
+    for (auto &str : TAKE_RANGE(strings, count))
     {
         if (str.layer != target)
         {
@@ -1016,7 +1008,9 @@ void SprtInf::setRect(int left, int top, int width, int height)
 static bool intersects(int x, int y, int w, int h, int left, int top,
                        int width, int height)
 {
-    return x <= left + width && x + w >= left && y <= top + height &&
+    return x <= left + width &&
+           x + w >= left &&
+           y <= top + height &&
            y + h >= top;
 }
 
@@ -1028,9 +1022,15 @@ AsciiSize AsciiInf::getTextureSpace(int width, int height)
 retry:
     for (auto item : japanese)
     {
-        if (intersects(x, y, width, height, (**item)->bounds.x,
-                       (**item)->bounds.y, (**item)->bounds.width - 1,
-                       (**item)->bounds.height - 1))
+        if (intersects(
+                x,
+                y,
+                width,
+                height,
+                (**item)->bounds.x,
+                (**item)->bounds.y,
+                (**item)->bounds.width - 1,
+                (**item)->bounds.height - 1))
         {
             if ((**item)->bounds.x + (**item)->bounds.width + width <
                 textureSize.width)

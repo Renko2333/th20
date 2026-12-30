@@ -8,7 +8,7 @@
 #include "game.h"
 #include "weaponstone.h"
 #include "../core/log.h"
-#include <ranges>
+#include "../core/range.h"
 #include "../core/geometry.h"
 #include "../core/random.h"
 #include "../core/sound.h"
@@ -642,8 +642,8 @@ int BulletInf::Init(int index)
     free.Init(nullptr);
     live.Init(nullptr);
     int i = 0;
-    for (auto &bullet : std::ranges::subrange{std::counted_iterator{std::ranges::begin(pool),
-                         2000 > int(pool.size()) ? int(pool.size()) : 2000}, std::default_sentinel}) {
+
+    for (auto &bullet : TAKE_RANGE(pool, 2000)) {
         bullet.index = i++;
         free.InsertFirst(&bullet.link);
     }
@@ -1468,8 +1468,8 @@ void BulletInf::ResetPool()
     effects.fill(SprtID(0));
     free.Init(nullptr);
     int i = 0;
-    for (auto &bullet : std::ranges::subrange{std::counted_iterator{std::ranges::begin(pool),
-                         2000 > int(pool.size()) ? int(pool.size()) : 2000}, std::default_sentinel}) {
+
+    for (auto &bullet : TAKE_RANGE(pool, 2000)) {
         bullet.link.InitData(&bullet);
         bullet.index = i++;
         free.InsertFirst(&bullet.link);
