@@ -60,7 +60,7 @@ inline unsigned short RandomInf::RandWord()
     return static_cast<unsigned short>(last);
 }
 
-inline RandomInf g_GameRandom(0);
-inline RandomInf g_EffectRandom(1);
-inline RandomInf g_SubRandom(2);
-inline RandomInf g_ReserveRandom(3);
+extern RandomInf g_GameRandom;
+extern RandomInf g_EffectRandom;
+extern RandomInf g_SubRandom;
+extern RandomInf g_ReserveRandom;
