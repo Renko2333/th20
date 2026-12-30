@@ -74,6 +74,19 @@ fc.exe /b .\original\th20.exe .\bin\Matched\th20.exe
 
 原生输出保留本次构建的时间戳和 PDB 标识，验收副本无法配用本次的 PDB。切换模式只更新所选模式的验收结果。若目标路径已有不同内容或校验失败，脚本会报错并保留旧文件。请以当前命令的退出状态和输出哈希为准。
 
+## 如何复核编译设置
+
+工具目录名为 `14.44.35207`，其中 CL 报告的版本为 `19.44.35211`，LINK 为 `14.44.35211.0`。准备脚本采用 VS 2022 17.14.7 清单中的工具包。原作者安装的 IDE 补丁版本仍无法确定。
+
+工程使用 Win32 Release，关闭编译优化（`/Od`），以 `/MT` 静态链接运行库。下表记录在同一份源码和工具链上逐项改变设置的结果。排查构建差异时，可以先核对编译命令、MAP 和调试目录，再检查源码。
+
+| 工程设置 | 对照结果 |
+|---|---|
+| [预编译头](https://learn.microsoft.com/en-us/cpp/build/reference/yu-use-precompiled-header-file?view=msvc-170) | `core/stdafx.cpp` 用 `/Yc` 创建预编译头，其余 102 个单元用 `/Yu` 读取。保留全部 103 个输入并关闭预编译头后，MAP 中的 `identityMatrix` 从 9 份增至 103 份，调试目录中 `.rdata` 分组的长度从 224,800 增至 231,072 字节。 |
+| [语言模式](https://learn.microsoft.com/en-us/cpp/build/reference/permissive-standards-conformance?view=msvc-170) | 保留 `/std:c++20` 并去掉显式的 `/permissive` 后，MAP 中少了 283 个 `std::forward` 和 106 个单参数 `std::move` 实例。 |
+| [浮点模式](https://learn.microsoft.com/en-us/cpp/build/reference/fp-specify-floating-point-behavior?view=msvc-170) | `/fp:strict` 保留了 [ShotInf::InitDriftAngle](src/game/plyshot.cpp) 中 `PI / 18` 的运行时除法。改用 `/fp:precise` 后，编译器提前计算了这个常量。 |
+| [SDL 检查](https://learn.microsoft.com/en-us/cpp/build/reference/sdl-enable-additional-security-checks?view=msvc-170) | 用 `LINK /dump /headers` 查看原版和原生输出，调试目录的 `feat` 记录都显示 `/sdl=103`。关闭该选项后计数为 0，多个类的构造过程随之改变。 |
+
 ## 工程约定
 
 - 源文件采用 UTF-8，执行字符集为代码页 932。CL 用 `/pathmap` 映射 `__FILE__`，LINK 用 `/PDBALTPATH` 写入发布时的 PDB 路径。在固定的 CL 版本中，关掉 `/experimental:deterministic` 会产生 D9007 警告，路径映射也会被忽略。
