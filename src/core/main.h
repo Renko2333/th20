@@ -3,6 +3,9 @@
 #include <windows.h>
 #include <d3d9.h>
 
+#define FRAME_RATE 60.0
+#define FRAME_INTERVAL (1.0 / FRAME_RATE)
+
 #define SCREEN_WIDTH 640.0f
 #define SCREEN_HEIGHT 480.0f
 #define FIELD_WIDTH 384.0f
@@ -31,6 +34,12 @@ struct mainFlag {
     unsigned disableCapture : 1 = 0;
     unsigned painted : 1 = 0;
 };
+
+#define FRAME_WAIT_DEFAULT 0
+#define FRAME_WAIT_MENU 1
+#define FRAME_WAIT_GAME 2
+#define FRAME_WAIT_SHORT 3
+#define FRAME_WAIT_COUNT 4
 
 struct FrameWaitInf {
     int limit = 0;
@@ -99,8 +108,8 @@ public:
     double presentStart = 0;
     int state20f8 = 0;
     int remaining = 0;
-    int waitIndex = 0;
-    FrameWaitInf waits[4];
+    int waitIndex = FRAME_WAIT_DEFAULT;
+    FrameWaitInf waits[FRAME_WAIT_COUNT];
 
     double getTime();
     HWND getDialog() { return dialog; }

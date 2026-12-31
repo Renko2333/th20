@@ -1,6 +1,7 @@
 #pragma once
 #include "select.h"
 #include "../core/task.h"
+#include "../core/main.h"
 #include "../core/sprtlib.h"
 
 class ReplayInf;
@@ -28,7 +29,8 @@ public:
     State state = Closed, previous = Closed;
     Menu menu = StartPause;
     int namePos = 0;
-    int clearResult = 0, skipName = 0, replayEnded = 0, savedWaitIndex = 0;
+    int clearResult = 0, skipName = 0, replayEnded = 0;
+    int savedWaitIndex = FRAME_WAIT_DEFAULT;
     std::array<ReplayInf *,50> replays = {nullptr};
     char name[9] = {};
     float savedSpeed = 0;

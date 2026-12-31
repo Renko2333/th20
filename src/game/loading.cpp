@@ -224,7 +224,7 @@ int LoadingInf::Calc()
     if (flag.active)
     {
         g_Mother.initSurfaces();
-        g_Main.waitIndex = 1;
+        g_Main.waitIndex = FRAME_WAIT_MENU;
         g_Ascii->Play();
         g_Mother.flags.bit9 = 0;
         g_Mother.setScene(SCENE_TITLE);

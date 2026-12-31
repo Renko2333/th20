@@ -90,9 +90,9 @@ int FPSInf::Calc()
         else
             fastCount = 0;
         if (g_Game && !g_Game->state.suspended && !g_Game->state.loading) {
-            nominal += 60.0;
+            nominal += FRAME_RATE;
             if (fps > 57.0f)
-                actual += 60.0;
+                actual += FRAME_RATE;
             else
                 actual += fps;
         }

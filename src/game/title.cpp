@@ -91,7 +91,7 @@ void TitleInf::Play()
     g_Input->InitDevices();
     calc->setFuncActive();
     draw->setFuncActive();
-    g_Main.waitIndex = 1;
+    g_Main.waitIndex = FRAME_WAIT_MENU;
 }
 
 DWORD WINAPI TitleInf::LoadThread(TitleInf *)
@@ -117,7 +117,7 @@ DWORD WINAPI TitleInf::LoadThread(TitleInf *)
         g_Loading->closeLogo();
     }
     g_Title->calc->setFuncActive();
-    g_Main.waitIndex = 1;
+    g_Main.waitIndex = FRAME_WAIT_MENU;
     return 0;
 error:
     g_Mother.setScreenMode(SCENE_EXIT);
@@ -217,7 +217,7 @@ int TitleInf::SelectCard(int n)
 TitleInf *startTitle()
 {
     auto title = NEW_OBJECT(TitleInf);
-    g_Main.waitIndex = 0;
+    g_Main.waitIndex = FRAME_WAIT_DEFAULT;
     title->worker.Start(TitleInf::LoadThread, title);
     return title;
 }

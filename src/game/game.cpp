@@ -592,7 +592,7 @@ GameInf::~GameInf()
 GameInf *GameInf::start(ReplayMode mode)
 {
     auto game = NEW_OBJECT(GameInf);
-    g_Main.waitIndex = 0;
+    g_Main.waitIndex = FRAME_WAIT_DEFAULT;
     g_Mother.GetDevice()->EvictManagedResources();
     g_Game = game;
     game->playMode = mode;
@@ -606,7 +606,7 @@ GameInf *GameInf::start(ReplayMode mode)
 void GameInf::end(void *game)
 {
     auto p = static_cast<GameInf *>(game);
-    g_Main.waitIndex = 0;
+    g_Main.waitIndex = FRAME_WAIT_DEFAULT;
     if (p) {
         DELETE_OBJECT(p);
     }
@@ -820,7 +820,7 @@ int GameInf::Calc()
     if (g_BackGround2 && g_BackGround2->isComplete())
         DeleteTask(g_BackGround2);
     if (time == 5)
-        g_Main.waitIndex = 2;
+        g_Main.waitIndex = FRAME_WAIT_GAME;
     if (state.loading) {
         state.bit8 = 1;
         return FUNC_NEXT;

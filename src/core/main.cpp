@@ -590,8 +590,8 @@ void MainInf::Blit()
 void MainInf::BlitSync()
 {
     frameTime = getTime();
-    if (g_Mother.config.latency == INPUT_STANDARD && frameTime - presentEnd < 1.0 / 60.0 && frameTime - presentEnd > 0) {
-        int wait = int((presentEnd + 1.0 / 60.0 - frameTime) * 1000.0 - 3.5);
+    if (g_Mother.config.latency == INPUT_STANDARD && frameTime - presentEnd < FRAME_INTERVAL && frameTime - presentEnd > 0) {
+        int wait = int((presentEnd + FRAME_INTERVAL - frameTime) * 1000.0 - 3.5);
         if (wait > 0)
             Sleep(wait);
     }
@@ -613,7 +613,7 @@ void MainInf::BlitSync()
 void MainInf::AutoPresent()
 {
     frameTime = getTime();
-    remaining = int((presentEnd + 1.0 / 60.0 - frameTime) * 1000.0 - 2.5);
+    remaining = int((presentEnd + FRAME_INTERVAL - frameTime) * 1000.0 - 2.5);
     if (getActiveWait().wait >= remaining) {
         if (remaining >= 0)
             getActiveWait().wait = remaining;
@@ -679,7 +679,7 @@ int MainInf::MainLoopAuto()
 {
     if (g_Main.flags.autoPresent) {
         while (frameTime > updateTime)
-            updateTime += 1.0 / 60.0;
+            updateTime += FRAME_INTERVAL;
     }
     {
         g_Sprt->flush();
@@ -721,7 +721,7 @@ int MainInf::MainLoopTimer()
         Sleep(1);
     if (frameTime > updateTime) {
         while (frameTime > updateTime)
-            updateTime += 1.0 / 60.0;
+            updateTime += FRAME_INTERVAL;
         g_Sprt->flush();
         g_Mother.setCamera(2);
         int result = g_Func->runCalc();
@@ -875,11 +875,11 @@ int MainInf::initWindow(HINSTANCE app)
         flags.autoPresent = 1;
     else
         flags.autoPresent = 0;
-    waits[0].init(15);
-    waits[1].init(12);
-    waits[2].init(12);
-    waits[3].init(8);
-    waitIndex = 0;
+    waits[FRAME_WAIT_DEFAULT].init(15);
+    waits[FRAME_WAIT_MENU].init(12);
+    waits[FRAME_WAIT_GAME].init(12);
+    waits[FRAME_WAIT_SHORT].init(8);
+    waitIndex = FRAME_WAIT_DEFAULT;
     setWindowSize(1);
 
     if (!g_Mother.IsWindowed()) {

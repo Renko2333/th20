@@ -11,7 +11,7 @@ void AsyncTaskInf::Start(Callback &fn)
 
 bool AsyncTaskInf::WaitFrame(double elapsed)
 {
-    if (elapsed >= 1.0 / 60.0)
+    if (elapsed >= FRAME_INTERVAL)
         return true;
     Sleep(1);
     return false;

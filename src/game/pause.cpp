@@ -271,7 +271,7 @@ void PauseInf::OpenRegular()
     savedSpeed = g_GameSpeed.Get();
     g_GameSpeed = 1;
     savedWaitIndex = g_Main.waitIndex;
-    g_Main.waitIndex = 0;
+    g_Main.waitIndex = FRAME_WAIT_DEFAULT;
     if (g_Front->isMessage())
         g_Front->getLastMessage()->setLinesHidden();
     g_Front->setBonusHidden();
@@ -456,7 +456,7 @@ void PauseInf::OpenGameOver()
     savedSpeed = g_GameSpeed.Get();
     g_GameSpeed = 1;
     savedWaitIndex = g_Main.waitIndex;
-    g_Main.waitIndex = 1;
+    g_Main.waitIndex = FRAME_WAIT_MENU;
     flags.cleared = 0;
 }
 
@@ -477,7 +477,7 @@ void PauseInf::OpenReplayEnd()
     savedSpeed = g_GameSpeed.Get();
     g_GameSpeed = 1;
     savedWaitIndex = g_Main.waitIndex;
-    g_Main.waitIndex = 0;
+    g_Main.waitIndex = FRAME_WAIT_DEFAULT;
     if (g_Front->isMessage())
         g_Front->getLastMessage()->setLinesHidden();
     g_Front->setBonusHidden();
@@ -510,7 +510,7 @@ void PauseInf::OpenClear()
     savedSpeed = g_GameSpeed.Get();
     g_GameSpeed = 1;
     savedWaitIndex = g_Main.waitIndex;
-    g_Main.waitIndex = 1;
+    g_Main.waitIndex = FRAME_WAIT_MENU;
     if (g_Front->isMessage())
         g_Front->getLastMessage()->setLinesHidden();
     g_Front->setBonusHidden();
