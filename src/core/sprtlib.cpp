@@ -2057,7 +2057,7 @@ SprtID SprtGroupInf::sprtNew(
 
     int player = 0;
 
-    if ((options & 16) || g_Sprt->getCurrentList())
+    if ((options & SPRT_SECOND_LIST) || g_Sprt->getCurrentList())
     {
         player = 1;
         list = &g_Sprt->getList(1);
@@ -2077,9 +2077,9 @@ SprtID SprtGroupInf::sprtNew(
         }
     }
 
-    if (pos || (options & 8))
+    if (pos || (options & SPRT_KEEP_WORLD))
     {
-        if (options & 1)
+        if (options & SPRT_FIELD_POS)
         {
             if (pos)
             {
@@ -2106,7 +2106,7 @@ SprtID SprtGroupInf::sprtNew(
 
     sprt->rotation.z = angle;
 
-    if (options & 4)
+    if (options & SPRT_FRONT)
     {
         sprt->flags.front = 1;
     }
@@ -2122,17 +2122,17 @@ SprtID SprtGroupInf::sprtNew(
     SprtID result;
     sprt->createFlags = options;
 
-    if ((options & 4) && (options & 2))
+    if ((options & SPRT_FRONT) && (options & SPRT_INSERT_FIRST))
     {
         result = list->addFrontFirst(sprt);
-        sprt->flags.mode = 0;
+        sprt->flags.animMode = SprtFlag::IgnoreStop;
     }
-    else if (options & 4)
+    else if (options & SPRT_FRONT)
     {
         result = list->addFrontLast(sprt);
-        sprt->flags.mode = 0;
+        sprt->flags.animMode = SprtFlag::IgnoreStop;
     }
-    else if (options & 2)
+    else if (options & SPRT_INSERT_FIRST)
     {
         result = list->addFirst(sprt);
     }
@@ -2159,7 +2159,7 @@ SprtID SprtGroupInf::sprtNewChild(
     sprt->world = FVector(0, 0, 0);
     sprt->list = list;
 
-    if (options & 4)
+    if (options & SPRT_FRONT)
     {
         sprt->flags.front = 1;
     }
@@ -2174,17 +2174,17 @@ SprtID SprtGroupInf::sprtNewChild(
 
     if (list)
     {
-        if ((options & 4) && (options & 2))
+        if ((options & SPRT_FRONT) && (options & SPRT_INSERT_FIRST))
         {
             result = list->addFrontFirst(sprt);
-            sprt->flags.mode = 0;
+            sprt->flags.animMode = SprtFlag::IgnoreStop;
         }
-        else if (options & 4)
+        else if (options & SPRT_FRONT)
         {
             result = list->addFrontLast(sprt);
-            sprt->flags.mode = 0;
+            sprt->flags.animMode = SprtFlag::IgnoreStop;
         }
-        else if (options & 2)
+        else if (options & SPRT_INSERT_FIRST)
         {
             result = list->addFirst(sprt);
         }
@@ -2213,9 +2213,9 @@ SprtID SprtGroupInf::sprtNewRelative(
     sprt->list = list;
     sprt->layer = owner->layer;
     sprt->flags.linked = 1;
-    sprt->flags.inherited = owner->flags.inherited;
+    sprt->flags.inheritColor = owner->flags.inheritColor;
 
-    if (options & 4)
+    if (options & SPRT_FRONT)
     {
         sprt->flags.front = 1;
     }
@@ -2235,17 +2235,17 @@ SprtID SprtGroupInf::sprtNewRelative(
 
     if (list)
     {
-        if ((options & 4) && (options & 2))
+        if ((options & SPRT_FRONT) && (options & SPRT_INSERT_FIRST))
         {
             result = list->addFrontFirst(sprt);
-            sprt->flags.mode = 0;
+            sprt->flags.animMode = SprtFlag::IgnoreStop;
         }
-        else if (options & 4)
+        else if (options & SPRT_FRONT)
         {
             result = list->addFrontLast(sprt);
-            sprt->flags.mode = 0;
+            sprt->flags.animMode = SprtFlag::IgnoreStop;
         }
-        else if (options & 2)
+        else if (options & SPRT_INSERT_FIRST)
         {
             result = list->addFirst(sprt);
         }
@@ -2378,8 +2378,8 @@ void SprtInf::changeSprite(int number)
 {
     if (getAnimGroup())
     {
-        auto owner = getAnimGroup();
-        owner->changeSprite(this, number);
+        auto animGroup = getAnimGroup();
+        animGroup->changeSprite(this, number);
     }
 }
 
@@ -2461,7 +2461,7 @@ void SprtCtrlInf::setClosing(
 
     sprt->deleteState = SprtInf::Closing;
     sprt->parent = nullptr;
-    sprt->root = nullptr;
+    sprt->owner = nullptr;
     sprt->state554 = 0;
     sprt->state550 = 0;
     sprt->children[0].Cut();
@@ -2876,7 +2876,7 @@ SprtInf *SprtCtrlInf::getNewSprt()
         slot->sprite.Reset();
         slot->sprite.ResetCallbacks();
         slot->sprite.parent = nullptr;
-        slot->sprite.root = nullptr;
+        slot->sprite.owner = nullptr;
         slot->sprite.link.InitData(&slot->sprite);
         slot->sprite.children[0].InitData(&slot->sprite);
         slot->sprite.children[1].InitData(&slot->sprite);
@@ -2912,7 +2912,7 @@ int SprtCtrlInf::deleteSprt(SprtInf *sprt)
     sprt->link.Cut();
     sprt->deleteLink.Cut();
     sprt->parent = nullptr;
-    sprt->root = nullptr;
+    sprt->owner = nullptr;
 
     if (isPooled(sprt))
     {

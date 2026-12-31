@@ -679,7 +679,7 @@ int EnemyDataInf::RunMove()
                 pos = spr->getPosition();
                 sprites[0].sprite.setErase();
             }
-            sprites[0].sprite = group->startBehind(nullptr,directionScript+frame,pos,0,7+layer,nullptr);
+            sprites[0].sprite = group->sprtNewWorld(nullptr,directionScript+frame,pos,0,7+layer,nullptr);
             facing = direction;
         }
     }

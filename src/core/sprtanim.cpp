@@ -133,7 +133,7 @@ void SprtGroupInf::initSpriteScript(SprtInf *sprt, int index)
     sprt->group = id;
     sprt->spriteGroup = id;
     sprt->flags.anchor = 0;
-    sprt->flags.mode = 2;
+    sprt->flags.animMode = SprtFlag::InitScript;
     sprt->script = index;
     sprt->pc = 0;
     sprt->time2 = 0;
@@ -142,8 +142,8 @@ void SprtGroupInf::initSpriteScript(SprtInf *sprt, int index)
     sprt->calcFunc = nullptr;
     g_Sprt->animate(sprt);
     ++g_Sprt->scriptsStarted;
-    if (sprt->flags.mode == 2)
-        sprt->flags.mode = 1;
+    if (sprt->flags.animMode == SprtFlag::InitScript)
+        sprt->flags.animMode = SprtFlag::FollowStop;
 }
 
 void SprtInf::sendInterrupt(int event)
@@ -349,15 +349,15 @@ void SprtGroupInf::initSprite(SprtInf *sprt, int index, SprtInf *parent)
 {
     setInitialState(sprt, index);
     if (parent) {
-        sprt->flags.inherited = parent->flags.inherited;
+        sprt->flags.inheritColor = parent->flags.inheritColor;
         sprt->PrepareChild();
-        sprt->root = parent;
+        sprt->owner = parent;
         if (parent->parent)
             parent = parent->parent;
         sprt->list = parent->list;
         sprt->parent = parent;
     } else {
-        sprt->root = nullptr;
+        sprt->owner = nullptr;
         sprt->parent = nullptr;
     }
     sprt->anim();
@@ -380,7 +380,7 @@ int SprtGroupInf::setAnim(SprtInf *sprt, int script)
     sprt->group = id;
     sprt->spriteGroup = id;
     sprt->flags.anchor = 0;
-    sprt->flags.mode = 2;
+    sprt->flags.animMode = SprtFlag::InitScript;
     sprt->script = script;
     sprt->pc = 0;
     sprt->time2 = 0;
@@ -570,7 +570,7 @@ int SprtInf::anim()
         cmd = (SprtInstruction *)(getAnimGroup()->getAnimScript(script) + pc);
         goto handleInterrupt;
     }
-    if (flags.mode == 1 && g_Game && g_Game->isStopped())
+    if (flags.animMode == SprtFlag::FollowStop && g_Game && g_Game->isStopped())
         goto done;
 
     while ((cmd = (SprtInstruction *)(getAnimGroup()->getAnimScript(script) + pc))->frame <= time.Get()) {
@@ -592,31 +592,32 @@ int SprtInf::anim()
             getAnimGroup()->sprtNewChild(ARG_I(0), this, 0);
             break;
         case 505: {
-            SprtID child = getAnimGroup()->sprtNewChild(ARG_I(0), this, flags.front ? 4 : 0);
+            SprtID child = getAnimGroup()->sprtNewChild(ARG_I(0), this, flags.front ? SPRT_FRONT : 0);
             SprtInf *p = child.getSprt();
             p->offset.x = ARG_F(1);
             p->offset.y = ARG_F(2);
             break;
         }
         case 510: {
-            SprtID child = getAnimGroup()->sprtNewChild(ARG_I(0), this, flags.front ? 6 : 2);
+            SprtID child = getAnimGroup()->sprtNewChild(ARG_I(0), this,
+                flags.front ? (SPRT_FRONT | SPRT_INSERT_FIRST) : SPRT_INSERT_FIRST);
             SprtInf *p = child.getSprt();
             p->offset.x = ARG_F(1);
             p->offset.y = ARG_F(2);
             break;
         }
         case 502:
-            getAnimGroup()->sprtNewChild(ARG_I(0), this, 2);
+            getAnimGroup()->sprtNewChild(ARG_I(0), this, SPRT_INSERT_FIRST);
             break;
         case 501:
-            getAnimGroup()->sprtNewChild(ARG_I(0), this, 4);
+            getAnimGroup()->sprtNewChild(ARG_I(0), this, SPRT_FRONT);
             break;
         case 503:
-            getAnimGroup()->sprtNewChild(ARG_I(0), this, 6);
+            getAnimGroup()->sprtNewChild(ARG_I(0), this, SPRT_FRONT | SPRT_INSERT_FIRST);
             break;
         case 509:
-            if (root)
-                vars = root->vars;
+            if (owner)
+                vars = owner->vars;
             break;
         case 506: {
             SprtID child = getAnimGroup()->sprtNewRelative(ARG_I(0), this, 0);
@@ -744,7 +745,7 @@ int SprtInf::anim()
             flags.scaleDirty = 1;
             break;
         case 315:
-            flags.inherited = cmd->b[0];
+            flags.inheritColor = cmd->b[0];
             break;
         case 316:
             flags.active = 1;
@@ -1377,9 +1378,9 @@ void SprtInf::calcVertices()
         DWORD innerColor = flags.gradient ? rgba2.value : rgba.value;
         float outer = scale.y + scale.x * 0.5f;
         float inner = scale.y - scale.x * 0.5f;
-        if (root && !flags.independent) {
-            outer *= root->getSprtScaleW();
-            inner *= root->getSprtScaleH();
+        if (owner && !flags.independent) {
+            outer *= owner->getSprtScaleW();
+            inner *= owner->getSprtScaleH();
         }
         if (flags.scaleMode == 1) {
             outer *= g_Main.scale;
@@ -1429,9 +1430,9 @@ void SprtInf::calcVertices()
         DWORD innerColor = flags.gradient ? rgba2.value : rgba.value;
         float outer = vars.f1 + vars.f0 * 0.5f;
         float inner = vars.f1 - vars.f0 * 0.5f;
-        if (root && !flags.independent) {
-            outer *= root->getSprtScaleW();
-            inner *= root->getSprtScaleH();
+        if (owner && !flags.independent) {
+            outer *= owner->getSprtScaleW();
+            inner *= owner->getSprtScaleH();
         }
         if (flags.scaleMode == 1) {
             outer *= g_Main.scale;
@@ -1471,8 +1472,8 @@ void SprtInf::calcVertices()
         DWORD top = rgba.value;
         DWORD base = flags.gradient ? rgba2.value : rgba.value;
         float radius = vars.f0;
-        if (root && !flags.independent)
-            radius *= root->getSprtScaleW();
+        if (owner && !flags.independent)
+            radius *= owner->getSprtScaleW();
         if (flags.scaleMode == 1)
             radius *= g_Main.scale;
         else if (flags.scaleMode == 2)
@@ -1513,9 +1514,9 @@ void SprtInf::calcVertices()
         DWORD col = flags.gradient ? rgba2.value : rgba.value;
         float outer = scale.y + scale.x * 0.5f;
         float inner = scale.y - scale.x * 0.5f;
-        if (root && !flags.independent) {
-            outer *= root->getSprtScaleW();
-            inner *= root->getSprtScaleH();
+        if (owner && !flags.independent) {
+            outer *= owner->getSprtScaleW();
+            inner *= owner->getSprtScaleH();
         }
         if (flags.scaleMode == 1) {
             outer *= g_Main.scale;

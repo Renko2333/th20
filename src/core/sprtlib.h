@@ -296,11 +296,11 @@ struct SprtFlag
     unsigned verticesOffset : 1;
     unsigned scaleWithParent : 1;
     unsigned fixedScaleMode : 1;
-    unsigned inherited : 1;
+    unsigned inheritColor : 1;
     unsigned scriptPaused : 1;
     unsigned fixedTransform : 1;
 
-    unsigned char mode : 2;
+    enum AnimMode : BYTE { IgnoreStop, FollowStop, InitScript } animMode : 2;
     unsigned char filter : 2;
     unsigned char textureMode : 2;
     unsigned char anchor : 2;
@@ -406,7 +406,7 @@ class SprtInf : public SprtStateInf
     int state550 = 0;
     int state554 = 0;
     SprtInf *parent = nullptr;
-    SprtInf *root = nullptr;
+    SprtInf *owner = nullptr;
     float slowdown = 0;
     void *data = nullptr;
     SprtFuncBaseInf *func = nullptr;
@@ -443,14 +443,14 @@ class SprtInf : public SprtStateInf
         flags = SprtFlag();
         flags.visible = 1;
         flags.active = 1;
-        flags.mode = 1;
+        flags.animMode = SprtFlag::FollowStop;
         time.Reset();
         time2.Reset();
         vars.scale = 1;
         vars.angle = D3DX_PI;
         vars.limit = 65536;
         parent = nullptr;
-        root = nullptr;
+        owner = nullptr;
         position = {0, 0, 0};
         offset = {0, 0, 0};
         rotation = {0, 0, 0};
@@ -985,6 +985,15 @@ class SprtGroupTexInf
     void Clear();
 };
 
+enum SprtCreateFlag
+{
+    SPRT_FIELD_POS = 1,
+    SPRT_INSERT_FIRST = 2,
+    SPRT_FRONT = 4,
+    SPRT_KEEP_WORLD = 8,
+    SPRT_SECOND_LIST = 16
+};
+
 class SprtGroupInf
 {
   public:
@@ -1013,7 +1022,7 @@ class SprtGroupInf
     int FindTexture(const char *filename);
     SprtID sprtNew(const char *name, int script, int layer = -1, SprtInf **out = nullptr);
     SprtID sprtNew(const char *name, int script, const FVector *pos, float angle, int layer,
-                   int flags, SprtInf **out);
+                   int options, SprtInf **out);
     SprtID sprtNew(const char *expected, int script, const FVector &pos, float angle, int layer,
                    SprtInf **out)
     {
@@ -1023,35 +1032,35 @@ class SprtGroupInf
     SprtID sprtNewRelative(int script, SprtInf *owner, int options);
     SprtID startSprt(const char *expected, int script, int layer = -1, SprtInf **out = nullptr)
     {
-        return sprtNew(expected, script, nullptr, 0, layer, 2, out);
+        return sprtNew(expected, script, nullptr, 0, layer, SPRT_INSERT_FIRST, out);
     }
     SprtID startSprt(const char *expected, int script, const FVector &pos, float angle, int layer,
                      SprtInf **out)
     {
-        return sprtNew(expected, script, &pos, angle, layer, 2, out);
+        return sprtNew(expected, script, &pos, angle, layer, SPRT_INSERT_FIRST, out);
     }
-    SprtID startBehind(const char *expected, int script, const FVector &pos, float angle, int layer,
-                       SprtInf **out)
+    SprtID sprtNewWorld(const char *expected, int script, const FVector &pos, float angle, int layer,
+                        SprtInf **out)
     {
-        return sprtNew(expected, script, &pos, angle, layer, 8, out);
+        return sprtNew(expected, script, &pos, angle, layer, SPRT_KEEP_WORLD, out);
     }
     SprtID sprtNewFront(const char *expected, int script, SprtInf **out = nullptr)
     {
-        return sprtNew(expected, script, nullptr, 0, -1, 4, out);
+        return sprtNew(expected, script, nullptr, 0, -1, SPRT_FRONT, out);
     }
     SprtID sprtNewFront(const char *expected, int script, int layer, SprtInf **out)
     {
-        return sprtNew(expected, script, nullptr, 0, layer, 4, out);
+        return sprtNew(expected, script, nullptr, 0, layer, SPRT_FRONT, out);
     }
     SprtID sprtNewFront(const char *expected, int script, const FVector &pos,
                         SprtInf **out = nullptr)
     {
-        return sprtNew(expected, script, &pos, 0, -1, 4, out);
+        return sprtNew(expected, script, &pos, 0, -1, SPRT_FRONT, out);
     }
     SprtID startPlayerSprt(const char *expected, int script, const FVector *pos, float angle,
                            int player)
     {
-        return sprtNew(expected, script, pos, angle, -1, player == 1 ? 16 : 0, nullptr);
+        return sprtNew(expected, script, pos, angle, -1, player == 1 ? SPRT_SECOND_LIST : 0, nullptr);
     }
     SprtDataInf *getTileData(int i)
     {

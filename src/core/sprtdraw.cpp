@@ -1159,9 +1159,9 @@ void SprtCtrlInf::calcQuad(SprtInf *sprt, FVector &a, FVector &b, FVector &c, FV
     float dy = data->pivotY - sprt->anchor.y;
     float sx = sprt->scale.x * sprt->scale2.x;
     float sy = sprt->scale.y * sprt->scale2.y;
-    if (sprt->root && !sprt->flags.independent) {
-        sx *= sprt->root->scale.x * sprt->root->scale2.x;
-        sy *= sprt->root->scale.y * sprt->root->scale2.y;
+    if (sprt->owner && !sprt->flags.independent) {
+        sx *= sprt->owner->scale.x * sprt->owner->scale2.x;
+        sy *= sprt->owner->scale.y * sprt->owner->scale2.y;
     }
     if (sprt->flags.scaleMode == 1 || sprt->flags.scaleMode == 5) {
         sx *= g_Main.scale;
@@ -1200,9 +1200,9 @@ void SprtCtrlInf::calcRotatedQuad(SprtInf *sprt, FVector &a, FVector &b, FVector
         float dy = data->pivotY - sprt->anchor.y;
         float sx = sprt->scale.x * sprt->scale2.x;
         float sy = sprt->scale.y * sprt->scale2.y;
-        if (sprt->root && !sprt->flags.independent) {
-            sx *= sprt->root->scale.x * sprt->root->scale2.x;
-            sy *= sprt->root->scale.y * sprt->root->scale2.y;
+        if (sprt->owner && !sprt->flags.independent) {
+            sx *= sprt->owner->scale.x * sprt->owner->scale2.x;
+            sy *= sprt->owner->scale.y * sprt->owner->scale2.y;
         }
         if (sprt->flags.scaleMode == 1 || sprt->flags.scaleMode == 5) {
             sx *= g_Main.scale;
@@ -1333,8 +1333,8 @@ int SprtCtrlInf::draw2DVertices(SprtInf *sprt, int align)
         case 0:
         case 1:
             a.color = sprt->flags.gradient == 0 ? sprt->rgba.value : sprt->rgba2.value;
-            if (sprt->flags.inherited && sprt->root) {
-                b.color = sprt->root->inheritedColor;
+            if (sprt->flags.inheritColor && sprt->owner) {
+                b.color = sprt->owner->inheritedColor;
                 MODULATE(a.channels, b.channels, colorTint);
             }
             sprt->inheritedColor = a.color;
@@ -1371,8 +1371,8 @@ int SprtCtrlInf::draw2DVertices(SprtInf *sprt, int align)
             a.color = sprt->rgba.value;
             b.color = sprt->rgba2.value;
             MODULATE(a.channels, b.channels, colorMultiply);
-            if (sprt->flags.inherited && sprt->root) {
-                b.color = sprt->root->inheritedColor;
+            if (sprt->flags.inheritColor && sprt->owner) {
+                b.color = sprt->owner->inheritedColor;
                 MODULATE(a.channels, b.channels, colorTint);
             }
             sprt->inheritedColor = a.color;
@@ -1473,7 +1473,7 @@ int SprtCtrlInf::draw3DFog(SprtInf *sprt)
     FVector rel;
     float range = g_Mother.currentCamera->fog.start - g_Mother.currentCamera->fog.end;
     rel = sprt->position + sprt->world + sprt->offset - g_Mother.currentCamera->eye;
-    if (sprt->flags.origin && !sprt->root) {
+    if (sprt->flags.origin && !sprt->owner) {
         rel.x += float(g_Main.width) / 2;
         rel.y += (float(g_Main.height) - FIELD_HEIGHT) / 2;
     }
@@ -1717,16 +1717,16 @@ int SprtCtrlInf::draw3DTransformCalc(SprtInf *sprt)
     }
     world = *(D3DXMATRIX *)&sprt->transform;
     world.m[3][0] += sprt->world.x + sprt->position.x + sprt->offset.x;
-    if (sprt->flags.origin && !sprt->root) {
+    if (sprt->flags.origin && !sprt->owner) {
         world.m[3][0] += float(g_Main.width) / 2;
         world.m[3][1] += (float(g_Main.height) - FIELD_HEIGHT) / 2;
     }
     world.m[3][1] += sprt->world.y + sprt->position.y + sprt->offset.y;
     world.m[3][2] = sprt->position.z + sprt->world.z + sprt->offset.z;
-    if (sprt->root && !sprt->flags.independent) {
-        world.m[3][0] += sprt->root->world.x + sprt->root->position.x + sprt->root->offset.x;
-        world.m[3][1] += sprt->root->world.y + sprt->root->position.y + sprt->root->offset.y;
-        world.m[3][2] += sprt->root->world.z + sprt->root->position.z + sprt->root->offset.z;
+    if (sprt->owner && !sprt->flags.independent) {
+        world.m[3][0] += sprt->owner->world.x + sprt->owner->position.x + sprt->owner->offset.x;
+        world.m[3][1] += sprt->owner->world.y + sprt->owner->position.y + sprt->owner->offset.y;
+        world.m[3][2] += sprt->owner->world.z + sprt->owner->position.z + sprt->owner->offset.z;
     }
 
     // This local quad is constructed even though only the matrix is retained.
@@ -1875,7 +1875,7 @@ int SprtCtrlInf::drawMesh(SprtInf *sprt, sprtVERTEX2C *data, int count)
     sprt->flags.rotationDirty = 0;
     world = *(D3DXMATRIX *)&sprt->transform;
     world.m[3][0] = sprt->position.x + sprt->world.x + sprt->offset.x;
-    if (!sprt->flags.origin && !sprt->root) {
+    if (!sprt->flags.origin && !sprt->owner) {
         world.m[3][0] += g_Main.getOffsetX();
         world.m[3][1] += g_Main.getOffsetY();
     }
@@ -2034,8 +2034,8 @@ int SprtCtrlInf::drawSprt(SprtInf *sprt)
         float h = sprt->getSprtHeight();
         float radiusX;
         sprt->getScreenVector(pos);
-        if (sprt->root && !sprt->flags.independent)
-            angle += sprt->root->getSprtAngle();
+        if (sprt->owner && !sprt->flags.independent)
+            angle += sprt->owner->getSprtAngle();
         setBlendMode(sprt);
         if (sprt->flags.scaleMode == 1 || sprt->flags.scaleMode == 5) {
             w *= g_Main.scale;
