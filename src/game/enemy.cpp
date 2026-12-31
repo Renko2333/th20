@@ -534,15 +534,15 @@ int EnemyInf::Spawn(const EnemySpawnInf &info)
         main.mask = 2;
     data.params = info.params;
     data.damageDelay = 2;
-    data.flags.untargetable = info.state.bit0;
-    data.state30 = 0;
+    data.flags.untargetable = info.flags.untargetable;
+    data.tag = 0;
     data.parent = info.parent;
     if (info.life >= 1000)
         data.flags.highLife = 1;
     data.state280 = g_GameData.getPhase();
     Simulate();
     if (data.flags.boss) {
-        int item = data.drops.getItem();
+        ItemType item = data.drops.getItem();
         data.drops.SetItem(item);
     }
     data.deathSound = (data.id.getID() & 1)+3;
@@ -1101,7 +1101,7 @@ void EnemyCtrlInf::Break(int tag)
         if ((!enemy->data.flags.script.hidden && !enemy->data.flags.script.keepAlive &&
              !enemy->data.flags.bit38 && !enemy->data.flags.boss &&
              !enemy->data.flags.script.protectedEnemy) || enemy->data.flags.script.forceRemove) {
-            if (enemy->data.state30 == tag) {
+            if (enemy->data.tag == tag) {
                 enemy->data.drops.Init();
                 enemy->data.offset.x = 0;
                 enemy->data.offset.y = 192;

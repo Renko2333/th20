@@ -2139,7 +2139,7 @@ void EtamaInf::Exec()
             spawn.position = position;
             spawn.life = 10000;
             spawn.value = 0;
-            spawn.item = 0;
+            spawn.item = ITEM_NONE;
             spawn.params.i0 = op->i0;
             spawn.params.i1 = op->i1;
             spawn.params.i2 = op->i2;

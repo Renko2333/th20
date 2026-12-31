@@ -14,16 +14,17 @@ struct EnemyParams {
     int i0 = 0, i1 = 0, i2 = 0, i3 = 0;
     float f0 = 0, f1 = 0, f2 = 0, f3 = 0, f4 = 0, f5 = 0, f6 = 0, f7 = 0;
     void init() {
-        i3 = 0; i2 = 0; i1 = 0; i0 = 0;
-        f7 = 0; f6 = 0; f5 = 0; f4 = 0;
-        f3 = 0; f2 = 0; f1 = 0; f0 = 0;
+        i0 = i1 = i2 = i3 = 0;
+        f0 = f1 = f2 = f3 = f4 = f5 = f6 = f7 = 0;
     }
 };
 
 struct EnemySpawnInf {
     FVector position;
-    int value = 0, item = 0, life = 0, mirror = 0;
-    struct { unsigned bit0 : 1; } state = {};
+    int value = 0;
+    ItemType item = ITEM_NONE;
+    int life = 0, mirror = 0;
+    struct { unsigned untargetable : 1; } flags = {};
     EnemyParams params;
     EnemyID parent;
 };
@@ -102,8 +103,8 @@ struct EnemyItemInf {
     void setItemTime(int frames) { duration = frames; timer = 0; }
     void setPositionRange(float w, float h) { width = w; height = h; }
     void setItemAlternate(int type) { alternate = ItemType(type); }
-    int getItem() { return item; }
-    void SetItem(int n) { item = ItemType(n); }
+    ItemType getItem() { return item; }
+    void SetItem(ItemType n) { item = n; }
 };
 
 struct EnemyScriptFlags {
@@ -176,7 +177,7 @@ public:
     EnemyInf *owner = nullptr;
     std::pmr::vector<EnemySpriteInf> sprites;
     int spriteGroup = 0, mainGroup = 0, mainScript = 0, directionScript = 0;
-    int facing = 0, state30 = 0, layer = 0;
+    int facing = 0, tag = 0, layer = 0;
     float spriteAngle = 0, slowdown = 0, value40 = 0;
     unsigned motionIndex = 0;
     int state48 = 0;
@@ -311,7 +312,7 @@ public:
 
 struct EnemyCtrlState {
     EnemyParams params;
-    int state30 = 0, state34 = 0, state38 = 0, bombs = 0, state40 = 0;
+    int state30 = 0, state34 = 0, lifeLost = 0, bombs = 0, state40 = 0;
     std::array<EnemyID,16> bosses;
     struct { unsigned hideTimer : 1; } state = {};
     int limit = 0;
@@ -358,8 +359,8 @@ public:
     int getEnemyCount() { return count; }
     int getNum();
     int getNumMarked();
-    int getLifeLost() { return stage.state38; }
-    void addLifeLost(int n) { stage.state38 += n; }
+    int getLifeLost() { return stage.lifeLost; }
+    void addLifeLost(int n) { stage.lifeLost += n; }
     int getBombCount() { return stage.bombs; }
     int getField40() { return stage.state40; }
     void setField40(int n) { stage.state40 = n; }

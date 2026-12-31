@@ -89,7 +89,7 @@ int *EnemyInf::findIntVar(int id)
     case -9984: return &data.params.i1;
     case -9983: return &data.params.i2;
     case -9982: return &data.params.i3;
-    case -9949: return &slot->getEnemy()->stage.state38;
+    case -9949: return &slot->getEnemy()->stage.lifeLost;
     case -9948: return &slot->getEnemy()->stage.bombs;
     case -9947: return &slot->getEnemy()->stage.state40;
     case -9943:
@@ -603,7 +603,7 @@ int EnemyDataInf::ExecEnemy()
     }
     info.life = getValueI(3, cmd->i[first + 2]);
     info.value = getValueI(4, cmd->i[first + 3]);
-    info.item = getValueI(5, cmd->i[first + 4]);
+    info.item = ItemType(getValueI(5, cmd->i[first + 4]));
     info.params = params;
     info.parent = owner->getID();
     slot->getEnemy()->Spawn((char *)&cmd->i[1], info,
@@ -1667,7 +1667,7 @@ int EnemyDataInf::Exec()
         drops.Drop(getPosition(), owner->isUnderBomb());
         break;
     case 510: {
-        int item = getValueI(0);
+        ItemType item = ItemType(getValueI(0));
         drops.SetItem(item);
         break;
     }
@@ -2411,7 +2411,7 @@ int EnemyDataInf::Exec()
         flags.flashMagenta = getValueI(0);
         break;
     case 544:
-        state30 = getValueI(0);
+        tag = getValueI(0);
         break;
     case 549:
         *findIntArg(0) = slot->getEnemy()->isEnemy(getValueI(1));
