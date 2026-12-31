@@ -124,8 +124,7 @@ public:
     CTimer timer3;
     float value74 = 0;
     bool disabled = false;
-    int player = 0;
-    PlayerSlotInf *slot = nullptr;
+    DECLARE_PLAYER_SLOT()
 
     WeaponStoneInf() {}
     ~WeaponStoneInf() override;
@@ -143,7 +142,6 @@ public:
     static int calcFunc(void *p);
     static int drawFunc(void *p);
     void Stop() override { TaskInf::Stop(); }
-    void setSlot(int i) { player = i; slot = g_GameData.GetSlot(player); }
     bool isStoneDisabled() { return disabled; }
     void setActive() { disabled = false; }
     void setDisabled() { disabled = true; }

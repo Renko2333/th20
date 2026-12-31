@@ -22,7 +22,7 @@ struct BombOrb
     int index = 0;
     HitID hit;
     int stateD0 = 0;
-    float valueD4 = 0;
+    float rotationStep = 0;
     void Cancel();
     void Calc();
     void Launch(int n, const FVector &pos, int damage);
@@ -37,12 +37,12 @@ void BombOrb::Calc()
         {
             move.setVelocity(getPlayer(0)->getPosition());
             move.addRadius(1.5f);
-            move.addRotation(valueD4);
+            move.addRotation(rotationStep);
         }
         else if (timer < 90 + index * 10)
         {
             move.setVelocity(getPlayer(0)->getPosition());
-            move.addRotation(valueD4);
+            move.addRotation(rotationStep);
         }
         else if (timer == 90 + index * 10)
         {
@@ -148,12 +148,12 @@ class BombReimuAInf : public BombBaseInf
     BombReimuAInf()
     {
     }
+    static constexpr int MaxOrbs = 24;
+    static constexpr int OrbsPerWave = 8;
     struct OrbList
     {
-        BombOrb orbs[24];
-        OrbList()
-        {
-        }
+        BombOrb orbs[MaxOrbs];
+        OrbList() {}
         void Clear();
     } list;
     int Init(int index) override;
@@ -167,7 +167,7 @@ class BombReimuAInf : public BombBaseInf
 
 void BombReimuAInf::OrbList::Clear()
 {
-    for (int i = 0; i < 24; ++i)
+    for (int i = 0; i < MaxOrbs; ++i)
         orbs[i].Cancel();
 }
 
@@ -207,36 +207,36 @@ int BombReimuAInf::Calc()
             {
                 orb = group->orbs;
                 Radian angle(0);
-                for (int i = 0; i < 8; ++i, ++orb)
+                for (int i = 0; i < OrbsPerWave; ++i, ++orb)
                 {
                     orb->Launch(i, getPlayer(0)->getPosition(), 15);
                     orb->move.setCircle();
                     orb->move.setRadius(0);
                     orb->move.setRotation(angle);
                     orb->move.setOrbitRate(PI / 64);
-                    orb->valueD4 = PI / 30;
-                    angle += PI * 2 / 8;
+                    orb->rotationStep = PI / 30;
+                    angle += PI * 2 / OrbsPerWave;
                 }
             }
             else if (time == 40)
             {
                 Radian angle(0);
-                orb = &group->orbs[8];
+                orb = &group->orbs[OrbsPerWave];
                 g_Sound.Play(44, getPlayer(0)->getPosition().x);
-                for (int i = 0; i < 8; ++i, ++orb)
+                for (int i = 0; i < OrbsPerWave; ++i, ++orb)
                 {
                     orb->Launch(i, getPlayer(0)->getPosition(), 7);
                     orb->move.setCircle();
                     orb->move.setRadius(0);
                     orb->move.setRotation(angle);
                     orb->move.setOrbitRate(-PI / 64);
-                    orb->valueD4 = -PI / 30;
-                    angle += PI * 2 / 8;
+                    orb->rotationStep = -PI / 30;
+                    angle += PI * 2 / OrbsPerWave;
                 }
             }
         }
         orb = group->orbs;
-        for (int i = 0; i < 24; ++i, ++orb)
+        for (int i = 0; i < MaxOrbs; ++i, ++orb)
         {
             if (!orb->state)
                 continue;
@@ -255,11 +255,11 @@ int BombReimuAInf::Calc()
         }
         group = &list;
         orb = group->orbs;
-        for (int i = 0; i < 24; ++i, ++orb)
+        for (int i = 0; i < MaxOrbs; ++i, ++orb)
         {
             if (!orb->state)
                 continue;
-            if (time % 8 != i % 8)
+            if (time % OrbsPerWave != i % OrbsPerWave)
                 continue;
             getBullet(0)->BreakArea(orb->move.getPosition(), 64, 0,
                                     99999, 0);

@@ -71,8 +71,8 @@ int WeaponStoneInf::Init(int index)
     }
     calc = createCalcFunc(27, calcFunc, this);
     draw = createDrawFunc(55, drawFunc, this);
-    createWeapons(1);
-    createWeapons(0);
+    createWeapons(MARISA);
+    createWeapons(REIMU);
     timer = 0;
     timer3 = 0;
     return 0;

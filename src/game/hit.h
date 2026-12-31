@@ -37,10 +37,8 @@ public:
     EnemyID target;
     Callback callback = NoCallback;
     int outerVertexCount = 0;
-    int player = 0;
-    PlayerSlotInf *slot = nullptr;
+    DECLARE_PLAYER_SLOT()
 
-    void setSlot(int index) { player = index; slot = g_GameData.GetSlot(player); }
     bool isExtra() { return id.getID() & 0x1000000 ? true : false; }
     void setPosition(const FVector &pos) { move.SetPosition(pos); }
     void setBomb() { flags.bomb = 1; }
@@ -76,12 +74,10 @@ public:
     LinkListInf<HitInf *> live, free;
     int count = 0;
     CTimer timer;
-    int player = 0;
-    PlayerSlotInf *slot = nullptr;
+    DECLARE_PLAYER_SLOT()
 
     HitCtrlInf() noexcept;
     ~HitCtrlInf() override;
-    void setSlot(int index) { player = index; slot = g_GameData.GetSlot(player); }
     int Init(int index);
     int Calc();
     int Damage(const FVector &pos, const Vector2 *extent, float rotation, float radius,

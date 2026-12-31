@@ -108,8 +108,7 @@ public:
     int grazeInterval = 0, grazesLeft = 0;
     CTimer time, time2, timer, timer2;
     int state518 = 0;
-    int player = 0;
-    PlayerSlotInf *slot = nullptr;
+    DECLARE_PLAYER_SLOT()
 
     int Break(int drop);
     int calcPlayerHit(int grazeOnly);
@@ -130,7 +129,6 @@ public:
     int AddVelocity();
     int Keep();
     int Repeat();
-    void setSlot(int i) { player = i; slot = g_GameData.GetSlot(player); }
     int getBaseType() { return type; }
     int getEtamaSubType() { return variant; }
     void Delete();
@@ -157,13 +155,11 @@ public:
     int frameCount = 0, drops = 0, state286d84 = 0, cancelled = 0;
     SprtGroupInf *group = nullptr;
     int state286d90 = 0, state286d94 = 0, state286d98 = 0;
-    int player = 0;
-    PlayerSlotInf *slot = nullptr;
+    DECLARE_PLAYER_SLOT()
 
     BulletInf() noexcept;
     ~BulletInf() override;
     int Init(int index);
-    void setSlot(int i) { player = i; slot = g_GameData.GetSlot(player); }
     Vector2 &getReboundSize() { return pos1; }
     static int calcFunc(void *p);
     static int drawFunc(void *p);

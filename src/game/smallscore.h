@@ -22,13 +22,11 @@ public:
     int next = 0, state18 = 0;
     SprtInf sprite;
     SmallScoreEntry scores[18], secondary[18];
-    int player = 0;
-    PlayerSlotInf *slot = nullptr;
+    DECLARE_PLAYER_SLOT()
 
     SmallScoreInf() noexcept;
     ~SmallScoreInf() override;
     void Play() override { calc->setFuncActive(); draw->setFuncActive(); }
-    void setSlot(int i) { player = i; slot = g_GameData.GetSlot(player); }
     int Init(int index);
     void New(const FVector &position, int value, DWORD color);
     void NewBonus(const FVector &position, int value, float multiplier, DWORD color);

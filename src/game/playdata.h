@@ -73,7 +73,7 @@ inline bool operator!=(const PlayerPoint &p, int n) { return p.x == n && p.y == 
 class PlayerDataInf {
 public:
     std::uint64_t score = 0;
-    int value08 = 0;
+    int character = 0;
     int mainStone = 0, focusedStone = 0, normalStone = 0, attackStone = 0;
     int mainType = 0, focusedType = 0, normalType = 0, attackType = 0;
     bool mainEnabled = false, focusedEnabled = false, normalEnabled = false, attackEnabled = false;
@@ -129,8 +129,8 @@ public:
 
     void NewGame(int player);
     void Calc() {}
-    int getCharacter() { return value08; }
-    void SetCharacter(int n) { value08 = n; }
+    int getCharacter() { return character; }
+    void SetCharacter(int n) { character = n; }
     int getCharaType() { return getCharacter(); }
     int GetMainStone() { return mainStone; }
     int GetFocusedStone() { return focusedStone; }
@@ -509,6 +509,11 @@ public:
 };
 
 inline GameDataInf g_GameData;
+
+#define DECLARE_PLAYER_SLOT() \
+    int player = 0; \
+    PlayerSlotInf *slot = nullptr; \
+    void setSlot(int index) { player = index; slot = g_GameData.GetSlot(player); }
 
 inline PlayDataInf *getGamePlayData() { return g_GameData.getGamePlayData(); }
 inline PlayerDataInf *getCharaData(int i) { return g_GameData.GetSlot(i)->getData(); }

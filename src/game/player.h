@@ -35,11 +35,9 @@ public:
     int state118 = 0;
     void (PlayerOptionInf::*calcFocused)() = nullptr;
     void (PlayerOptionInf::*calcNormal)() = nullptr;
-    int player = 0;
-    PlayerSlotInf *slot = nullptr;
+    DECLARE_PLAYER_SLOT()
 
     void setRotation(float a) { angle = a; }
-    void setSlot(int i) { player = i; slot = g_GameData.GetSlot(player); }
     void calcOrbitR();
     void calcOrbitM();
     void calcFollowDelta();
@@ -164,8 +162,7 @@ public:
     int state12578 = 0;
     bool state1257c = false;
     CTimer timer5;
-    int player = 0;
-    PlayerSlotInf *slot = nullptr;
+    DECLARE_PLAYER_SLOT()
 
     int getShotClock() { return timer.Get(); }
     int getShotActive() { return flags.firing; }
@@ -175,7 +172,6 @@ public:
     float getTargetAngle();
     float getSpread() { return value12564; }
     int getCycle() { return timer5.Get(); }
-    void setSlot(int index) { player = index; slot = g_GameData.GetSlot(player); }
     void setLaser(int index, ShotInf *p) { beams[index] = p; }
     ShotInf *getFireLaser(int index) { return beams[index]; }
     int getFireLaserState(int index, int) { return state12468[index]; }
@@ -201,9 +197,7 @@ struct PlayerActionInf {
     FVector position;
     SprtID sprite;
     bool dimmed = false;
-    int player = 0;
-    PlayerSlotInf *slot = nullptr;
-    void setSlot(int n) { player = n; slot = g_GameData.GetSlot(player); }
+    DECLARE_PLAYER_SLOT()
     void Init(int index);
     void Calc();
     ~PlayerActionInf() { sprite.setErase(); }
@@ -281,13 +275,11 @@ public:
     PlayerShotCtrlInf shots;
     Radian angle1484c;
     int state14850; // Uninitialized in the constructor. Its type is still uncertain.
-    int player = 0;
-    PlayerSlotInf *slot = nullptr;
+    DECLARE_PLAYER_SLOT()
 
     PlayerInf() noexcept;
     ~PlayerInf() override;
     void Play() override;
-    void setSlot(int n) { player = n; slot = g_GameData.GetSlot(player); }
     int Init(int index);
     int Calc();
     int Draw();

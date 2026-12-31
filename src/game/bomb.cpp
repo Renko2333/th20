@@ -6,7 +6,7 @@
 #include "player.h"
 #include "../core/main.h"
 
-BombFactory g_BombTable[2] = {startBombReimuA,startBombMarisaA};
+BombFactory g_BombTable[CHARACTER_COUNT] = {startBombReimuA,startBombMarisaA};
 
 BombInf::BombInf() noexcept
 {

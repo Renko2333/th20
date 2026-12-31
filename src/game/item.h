@@ -20,9 +20,7 @@ public:
     int aboveTop = 0;
     float collectSpeed = 0;
     int delay = 0, state38 = 0, state3c = 0, sound = 0;
-    int player = 0;
-    PlayerSlotInf *slot = nullptr;
-    void setSlot(int index) { player = index; slot = g_GameData.GetSlot(player); }
+    DECLARE_PLAYER_SLOT()
     int NewEffect();
     int NewStone();
     void Delete();
@@ -44,13 +42,11 @@ public:
     int state64 = 0, created = 0, meter = 0, count = 0, state74 = 0, duplicates = 0;
     int state7c = 0, state80 = 0, state84 = 0;
     FVector position;
-    int player = 0;
-    PlayerSlotInf *slot = nullptr;
+    DECLARE_PLAYER_SLOT()
 
     ItemInf() noexcept;
     ~ItemInf() override;
     void Play() override;
-    void setSlot(int index) { player = index; slot = g_GameData.GetSlot(player); }
     void setMoveRate(float n) { value60 = n; }
     int Init(int index);
     void Reset() {

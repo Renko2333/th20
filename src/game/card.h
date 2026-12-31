@@ -28,12 +28,10 @@ public:
     int resultTime = 0;
     FVector position;
     int stateB8 = 0;
-    int player = 0;
-    PlayerSlotInf *slot = nullptr;
+    DECLARE_PLAYER_SLOT()
 
     CardInf() noexcept;
     ~CardInf() override;
-    void setSlot(int index) { player = index; slot = g_GameData.GetSlot(player); }
     int Init(int index);
     int Calc();
     int Draw();

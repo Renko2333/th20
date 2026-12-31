@@ -210,8 +210,7 @@ public:
     int (EnemyDataInf::*onDamage)(int) = nullptr;
     int (EnemyDataInf::*onUpdate)() = nullptr;
     void (EnemyDataInf::*onContact)() = nullptr;
-    int player = 0;
-    PlayerSlotInf *slot = nullptr;
+    DECLARE_PLAYER_SLOT()
 
     int Init();
     int Exec();
@@ -235,7 +234,6 @@ public:
     bool isWeak() { return flags.weak; }
     EnemyHPInf *getHP() { return &life; }
     int Simulate();
-    void setSlot(int i) { player = i; slot = g_GameData.GetSlot(player); }
     FVector &getPosition() { return absolute.getPosition(); }
     bool isMirror() { return flags.mirrored != 0; }
     int getValueI(int i);
@@ -306,9 +304,7 @@ public:
 class EclResourceInf : public SptResourceInf {
 public:
     EclResourceInf() noexcept {}
-    int player = 0;
-    PlayerSlotInf *slot = nullptr;
-    void setSlot(int n) { player = n; slot = g_GameData.GetSlot(player); }
+    DECLARE_PLAYER_SLOT()
     int Load(const char *name) override;
     int EclIncludes(char *data) override;
 };
@@ -340,13 +336,11 @@ public:
     LinkInf<EnemyInf *> *current = nullptr;
     int count = 0;
     Radian angle;
-    int player = 0;
-    PlayerSlotInf *slot = nullptr;
+    DECLARE_PLAYER_SLOT()
 
     EnemyCtrlInf() noexcept;
     int Init(int index, const char *script);
     int Init2(const char *script);
-    void setSlot(int n) { player = n; slot = g_GameData.GetSlot(player); }
     int Calc();
     int Draw();
     static int calcFunc(void *p);
