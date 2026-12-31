@@ -913,12 +913,14 @@ class SprtInf : public SprtStateInf
     }
 };
 
+using SprtTextureID = int;
+
 class SprtDataInf
 {
   public:
-    int id = 0;
-    int texture = 0;
-    int textureID = 0;
+    int groupID = 0;
+    int textureIndex = 0;
+    SprtTextureID textureID = 0;
     float x = 0, y = 0;
     float right = 0, bottom = 0, textureHeight = 0;
     float textureWidth = 0, pivotX = 0, pivotY = 0, factorX = 0;
@@ -1032,9 +1034,11 @@ class SprtGroupInf
     {
         return (BYTE *)scripts[i];
     }
-    int getTextureID(int i)
+    static constexpr int TextureIndexBits = 8;
+    static constexpr int TextureIndexMask = (1 << TextureIndexBits) - 1;
+    SprtTextureID getTextureID(int i)
     {
-        return (id << 8) | i;
+        return (id << TextureIndexBits) | i;
     }
     int getID()
     {
@@ -1097,7 +1101,7 @@ struct SprtListInf
 
 inline int SprtInf::getTextureNo()
 {
-    return getDataGroup()->getTileData(spriteNo)->texture;
+    return getDataGroup()->getTileData(spriteNo)->textureIndex;
 }
 
 struct sprtVERTEX
@@ -1161,9 +1165,10 @@ class SprtCtrlInf
         MODULATE_DIFFUSE,
         MODULATE_FACTOR,
         DIFFUSE_ONLY,
-        DIFFUSE_ALPHA
+        DIFFUSE_ALPHA,
+        TEXTURE_STAGE_INVALID = 0xff
     };
-    unsigned char textureMode = 0;
+    TextureStage textureMode = MODULATE_DIFFUSE;
     ThreadInf worker;
     int requestCount = 0;
     CopyRequestInf request[4];
@@ -1196,17 +1201,26 @@ class SprtCtrlInf
     int state6000dfc;
     int state6000e00 = 0;
     D3DCOLOR textureFactor = 0;
-    int lastSprite = 0;
+    SprtTextureID lastTextureID = 0;
     unsigned char cachedBlend = 0;
     unsigned char blendMode = 0;
-    unsigned char alphaMode = 0;
+    enum DrawPath : BYTE
+    {
+        DRAW_NONE,
+        DRAW_2D,
+        DRAW_WORLD,
+        DRAW_TRIANGLES,
+        DRAW_MESH = 5,
+        DRAW_INVALID = 0xff
+    };
+    DrawPath drawPath = DRAW_NONE;
     unsigned char colorMode = 0;
     unsigned char state6000e10 = 0;
     unsigned char state6000e11 = 0;
     unsigned char cachedFilter = 0;
     unsigned char cachedU = 0;
     unsigned char cachedV = 0;
-    SprtDataInf *texture = nullptr;
+    SprtDataInf *lastTile = nullptr;
     IDirect3DVertexBuffer9 *vertexBuffer = nullptr;
     sprtVERTEX2 quad[4];
     int quadCount = 0;
@@ -1249,9 +1263,10 @@ class SprtCtrlInf
         return nullptr;
     }
     int pollLoad();
-    IDirect3DTexture9 *getTexture(int id)
+    IDirect3DTexture9 *getTexture(SprtTextureID id)
     {
-        return groups.at(id >> 8)->textures[id & 255].texture;
+        return groups.at(id >> SprtGroupInf::TextureIndexBits)
+            ->textures[id & SprtGroupInf::TextureIndexMask].texture;
     }
     SIZE setFontTexture(IDirect3DTexture9 *texture, SprtDataInf *tile, int x, DWORD color,
                         DWORD edge, const char *text, int plain, int font, int spacing,
@@ -1372,17 +1387,17 @@ class SprtCtrlInf
     int createTarget(SprtGroupTexInf *info, int width, int height);
     int createDynamic(SprtGroupTexInf *info, int width, int height, int format);
     void flush();
-    void resetColorAlpha()
+    void resetDrawPath()
     {
-        alphaMode = 0xff;
+        drawPath = DRAW_INVALID;
     }
-    void resetBoundTexture()
+    void resetBoundTile()
     {
-        texture = nullptr;
+        lastTile = nullptr;
     }
-    void resetSprite()
+    void resetSpriteTexture()
     {
-        lastSprite = -1;
+        lastTextureID = -1;
     }
     void resetBlendMode()
     {
@@ -1406,7 +1421,7 @@ class SprtCtrlInf
     }
     void resetMode()
     {
-        textureMode = 0xff;
+        textureMode = TEXTURE_STAGE_INVALID;
     }
     void resetDrawTint()
     {
@@ -1435,9 +1450,9 @@ class SprtCtrlInf
     }
     void resetDraw()
     {
-        resetColorAlpha();
-        resetBoundTexture();
-        resetSprite();
+        resetDrawPath();
+        resetBoundTile();
+        resetSpriteTexture();
         resetBlendMode();
         resetBlend();
         resetColor();
@@ -1487,7 +1502,7 @@ class SprtCtrlInf
     void setCamera(int layer, int index);
     int drawSprt(SprtInf *sprt);
     void setBlendMode(SprtInf *sprt);
-    void setTextureMode(unsigned char mode);
+    void setTextureMode(TextureStage mode);
     int draw2D(SprtInf *sprt);
     int draw2DRaw(SprtInf *sprt);
     int draw2DRotated(SprtInf *sprt);

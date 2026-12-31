@@ -848,8 +848,8 @@ void ResetRenderState()
     if (g_Sprt) {
         g_Sprt->resetBlend();
         g_Sprt->resetBlendMode();
-        g_Sprt->resetColorAlpha();
-        g_Sprt->resetSprite();
+        g_Sprt->resetDrawPath();
+        g_Sprt->resetSpriteTexture();
         g_Sprt->resetTextureFilter();
     }
 }

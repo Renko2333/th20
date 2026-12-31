@@ -739,11 +739,11 @@ SprtCtrlInf::SprtCtrlInf() noexcept : request()
     g_ColorQuad[3].u = 1;
     g_ColorQuad[3].v = 1;
     vertexBuffer = nullptr;
-    lastSprite = -1;
+    lastTextureID = -1;
     cachedBlend = 0;
     blendMode = 0;
     textureFactor = 1;
-    alphaMode = 0;
+    drawPath = DRAW_NONE;
     state6000e10 = 0xff;
     colorMode = 0;
     for (int i = 0; i < 4; ++i)
@@ -1295,9 +1295,9 @@ int SprtCtrlInf::postloadTexture(
         {
             SprtFileData *s =
                 (SprtFileData *)((BYTE *)header + *offset);
-            entry.id = group->id;
+            entry.groupID = group->id;
             entry.textureID = group->getTextureID(index);
-            entry.texture = index;
+            entry.textureIndex = index;
             entry.scaleX = float(desc.Width) / header->width;
             entry.scaleY = float(desc.Height) / header->height;
             entry.x = s->x * entry.scaleX;

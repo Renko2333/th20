@@ -988,7 +988,7 @@ handleInterrupt:
             break;
         case 302:
             flags.drawMode = BYTE(cmd->i[0]);
-            flags.textureMode = 0;
+            flags.textureMode = SprtCtrlInf::MODULATE_DIFFUSE;
             break;
         case 422:
             position = world;

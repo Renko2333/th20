@@ -135,13 +135,13 @@ void SprtCtrlInf::setBlendMode(SprtInf *sprt)
     ++blendCalls;
 }
 
-void SprtCtrlInf::setTextureMode(unsigned char mode)
+void SprtCtrlInf::setTextureMode(TextureStage mode)
 {
     if (mode != textureMode) {
         flush();
         switch (mode) {
         default:
-        case 0:
+        case MODULATE_DIFFUSE:
             g_Mother.GetDevice()->SetTextureStageState(0, D3DTSS_ALPHAARG1, D3DTA_TEXTURE);
             g_Mother.GetDevice()->SetTextureStageState(0, D3DTSS_ALPHAARG2, D3DTA_DIFFUSE);
             g_Mother.GetDevice()->SetTextureStageState(0, D3DTSS_COLORARG1, D3DTA_TEXTURE);
@@ -149,7 +149,7 @@ void SprtCtrlInf::setTextureMode(unsigned char mode)
             g_Mother.GetDevice()->SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_MODULATE);
             g_Mother.GetDevice()->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_MODULATE);
             break;
-        case 1:
+        case MODULATE_FACTOR:
             g_Mother.GetDevice()->SetTextureStageState(0, D3DTSS_ALPHAARG1, D3DTA_TEXTURE);
             g_Mother.GetDevice()->SetTextureStageState(0, D3DTSS_ALPHAARG2, D3DTA_TFACTOR);
             g_Mother.GetDevice()->SetTextureStageState(0, D3DTSS_COLORARG1, D3DTA_TEXTURE);
@@ -157,7 +157,7 @@ void SprtCtrlInf::setTextureMode(unsigned char mode)
             g_Mother.GetDevice()->SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_MODULATE);
             g_Mother.GetDevice()->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_MODULATE);
             break;
-        case 2:
+        case DIFFUSE_ONLY:
             g_Mother.GetDevice()->SetTextureStageState(0, D3DTSS_ALPHAARG1, D3DTA_DIFFUSE);
             g_Mother.GetDevice()->SetTextureStageState(0, D3DTSS_ALPHAARG2, D3DTA_DIFFUSE);
             g_Mother.GetDevice()->SetTextureStageState(0, D3DTSS_COLORARG1, D3DTA_DIFFUSE);
@@ -165,7 +165,7 @@ void SprtCtrlInf::setTextureMode(unsigned char mode)
             g_Mother.GetDevice()->SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_SELECTARG1);
             g_Mother.GetDevice()->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_SELECTARG1);
             break;
-        case 3:
+        case DIFFUSE_ALPHA:
             g_Mother.GetDevice()->SetTextureStageState(0, D3DTSS_ALPHAARG1, D3DTA_TEXTURE);
             g_Mother.GetDevice()->SetTextureStageState(0, D3DTSS_ALPHAARG2, D3DTA_DIFFUSE);
             g_Mother.GetDevice()->SetTextureStageState(0, D3DTSS_COLORARG1, D3DTA_TEXTURE);
@@ -239,8 +239,8 @@ int SprtCtrlInf::DrawBox(float x, float y, float w, float h, float angle, DWORD 
     v[0].color = v[2].color = a;
     v[1].color = v[3].color = b;
     g_Mother.setZWriteOff();
-    alphaMode = 1;
-    setTextureMode(2);
+    drawPath = DRAW_2D;
+    setTextureMode(DIFFUSE_ONLY);
     g_Mother.GetDevice()->SetFVF(sprtVERTEX3::FVF);
     g_Mother.GetDevice()->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, diffuseStart, sizeof(sprtVERTEX3));
     diffuseStart += 4;
@@ -308,8 +308,8 @@ int SprtCtrlInf::DrawBoxRound(float x, float y, float w, float h, float r, float
     }
     g_Mother.setZWriteOff();
     g_Mother.SetRenderState(D3DRS_ZFUNC, D3DCMP_ALWAYS);
-    alphaMode = 1;
-    setTextureMode(2);
+    drawPath = DRAW_2D;
+    setTextureMode(DIFFUSE_ONLY);
     g_Mother.GetDevice()->SetFVF(sprtVERTEX3::FVF);
     g_Mother.GetDevice()->DrawPrimitiveUP(D3DPT_TRIANGLEFAN, n, diffuseStart, sizeof(sprtVERTEX3));
     diffuseStart += n + 2;
@@ -360,8 +360,8 @@ int SprtCtrlInf::DrawBoxRoundLine(float x, float y, float w, float h, float r, f
     }
     g_Mother.setZWriteOff();
     g_Mother.SetRenderState(D3DRS_ZFUNC, D3DCMP_ALWAYS);
-    alphaMode = 1;
-    setTextureMode(2);
+    drawPath = DRAW_2D;
+    setTextureMode(DIFFUSE_ONLY);
     g_Mother.GetDevice()->SetFVF(sprtVERTEX3::FVF);
     g_Mother.GetDevice()->DrawPrimitiveUP(D3DPT_LINESTRIP, n, diffuseStart, sizeof(sprtVERTEX3));
     diffuseStart += n + 1;
@@ -437,8 +437,8 @@ int SprtCtrlInf::DrawBoxRoundRing(float x, float y, float w, float h, float r, f
     }
     g_Mother.setZWriteOff();
     g_Mother.SetRenderState(D3DRS_ZFUNC, D3DCMP_ALWAYS);
-    alphaMode = 1;
-    setTextureMode(2);
+    drawPath = DRAW_2D;
+    setTextureMode(DIFFUSE_ONLY);
     g_Mother.GetDevice()->SetFVF(sprtVERTEX3::FVF);
     g_Mother.GetDevice()->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, n * 2, diffuseStart, sizeof(sprtVERTEX3));
     diffuseStart += n * 2 + 2;
@@ -504,8 +504,8 @@ int SprtCtrlInf::DrawBoxWire(float x, float y, float w, float h, float angle, DW
     v[0].color = v[3].color = v[4].color = a;
     v[1].color = v[2].color = b;
     g_Mother.setZWriteOff();
-    alphaMode = 1;
-    setTextureMode(2);
+    drawPath = DRAW_2D;
+    setTextureMode(DIFFUSE_ONLY);
     g_Mother.GetDevice()->SetFVF(sprtVERTEX3::FVF);
     g_Mother.GetDevice()->DrawPrimitiveUP(D3DPT_LINESTRIP, 4, diffuseStart, sizeof(sprtVERTEX3));
     diffuseStart += 5;
@@ -568,8 +568,8 @@ int SprtCtrlInf::DrawTriangle(float x, float y, float w, float h, float angle, D
     v[0].color = v[2].color = a;
     v[1].color = b;
     g_Mother.setZWriteOff();
-    alphaMode = 1;
-    setTextureMode(2);
+    drawPath = DRAW_2D;
+    setTextureMode(DIFFUSE_ONLY);
     g_Mother.GetDevice()->SetFVF(sprtVERTEX3::FVF);
     g_Mother.GetDevice()->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 1, diffuseStart, sizeof(sprtVERTEX3));
     diffuseStart += 3;
@@ -614,8 +614,8 @@ int SprtCtrlInf::DrawLine(float x, float y, float w, float angle, DWORD a, DWORD
     v[0].color = a;
     v[1].color = b;
     g_Mother.setZWriteOff();
-    alphaMode = 1;
-    setTextureMode(2);
+    drawPath = DRAW_2D;
+    setTextureMode(DIFFUSE_ONLY);
     g_Mother.GetDevice()->SetFVF(sprtVERTEX3::FVF);
     g_Mother.GetDevice()->DrawPrimitiveUP(D3DPT_LINESTRIP, 1, diffuseStart, sizeof(sprtVERTEX3));
     diffuseStart += 2;
@@ -643,8 +643,8 @@ int SprtCtrlInf::DrawFillPolygon(int n, const Vector2 &origin, const Vector2 *po
         ++colors;
         ++v;
     }
-    alphaMode = 1;
-    setTextureMode(2);
+    drawPath = DRAW_2D;
+    setTextureMode(DIFFUSE_ONLY);
     g_Mother.GetDevice()->SetFVF(sprtVERTEX3::FVF);
     g_Mother.GetDevice()->DrawPrimitiveUP(D3DPT_TRIANGLEFAN, n - 2, diffuseStart, sizeof(sprtVERTEX3));
     diffuseStart += n;
@@ -672,8 +672,8 @@ int SprtCtrlInf::DrawLineStrip(int n, const Vector2 &origin, const Vector2 *poin
         ++colors;
         ++v;
     }
-    alphaMode = 1;
-    setTextureMode(2);
+    drawPath = DRAW_2D;
+    setTextureMode(DIFFUSE_ONLY);
     g_Mother.GetDevice()->SetFVF(sprtVERTEX3::FVF);
     g_Mother.GetDevice()->DrawPrimitiveUP(D3DPT_LINESTRIP, n - 1, diffuseStart, sizeof(sprtVERTEX3));
     diffuseStart += n;
@@ -735,8 +735,8 @@ int SprtCtrlInf::DrawLineThick(int n, const Vector2 &origin, const Vector2 *poin
         ++v;
         ++colors;
     }
-    alphaMode = 1;
-    setTextureMode(2);
+    drawPath = DRAW_2D;
+    setTextureMode(DIFFUSE_ONLY);
     g_Mother.GetDevice()->SetFVF(sprtVERTEX3::FVF);
     g_Mother.GetDevice()->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, n * 2 - 2, diffuseStart, sizeof(sprtVERTEX3));
     diffuseStart += n;
@@ -756,8 +756,8 @@ int SprtCtrlInf::DrawPoint(float x, float y, DWORD a)
     v[0].rhw = 1;
     v[0].color = a;
     g_Mother.setZWriteOff();
-    alphaMode = 1;
-    setTextureMode(2);
+    drawPath = DRAW_2D;
+    setTextureMode(DIFFUSE_ONLY);
     g_Mother.GetDevice()->SetFVF(sprtVERTEX3::FVF);
     g_Mother.GetDevice()->DrawPrimitiveUP(D3DPT_POINTLIST, 1, diffuseStart, sizeof(sprtVERTEX3));
     diffuseStart++;
@@ -795,8 +795,8 @@ int SprtCtrlInf::DrawCircle(float x, float y, float radius, float angle, int n, 
     }
     g_Mother.setZWriteOff();
     g_Mother.SetRenderState(D3DRS_ZFUNC, D3DCMP_ALWAYS);
-    alphaMode = 1;
-    setTextureMode(2);
+    drawPath = DRAW_2D;
+    setTextureMode(DIFFUSE_ONLY);
     g_Mother.GetDevice()->SetFVF(sprtVERTEX3::FVF);
     g_Mother.GetDevice()->DrawPrimitiveUP(D3DPT_TRIANGLEFAN, n, diffuseStart, sizeof(sprtVERTEX3));
     diffuseStart += n + 2;
@@ -826,8 +826,8 @@ int SprtCtrlInf::DrawCircleLine(float x, float y, float radius, float angle, int
         ++v;
         current = normalizeAngleAdd(current, angle);
     }
-    alphaMode = 1;
-    setTextureMode(2);
+    drawPath = DRAW_2D;
+    setTextureMode(DIFFUSE_ONLY);
     g_Mother.GetDevice()->SetFVF(sprtVERTEX3::FVF);
     g_Mother.GetDevice()->DrawPrimitiveUP(D3DPT_LINESTRIP, n, diffuseStart, sizeof(sprtVERTEX3));
     diffuseStart += n + 1;
@@ -868,8 +868,8 @@ int SprtCtrlInf::DrawCircleRing(float x, float y, float radius, float thickness,
         ++v;
         current = normalizeAngleAdd(current, angle);
     }
-    alphaMode = 1;
-    setTextureMode(2);
+    drawPath = DRAW_2D;
+    setTextureMode(DIFFUSE_ONLY);
     g_Mother.GetDevice()->SetFVF(sprtVERTEX3::FVF);
     g_Mother.GetDevice()->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, n * 2, diffuseStart, sizeof(sprtVERTEX3));
     diffuseStart += n * 2 + 2;
@@ -912,8 +912,8 @@ int SprtCtrlInf::DrawEllipse(float x, float y, float rx, float ry, float angle, 
     }
     g_Mother.setZWriteOff();
     g_Mother.SetRenderState(D3DRS_ZFUNC, D3DCMP_ALWAYS);
-    alphaMode = 1;
-    setTextureMode(2);
+    drawPath = DRAW_2D;
+    setTextureMode(DIFFUSE_ONLY);
     g_Mother.GetDevice()->SetFVF(sprtVERTEX3::FVF);
     g_Mother.GetDevice()->DrawPrimitiveUP(D3DPT_TRIANGLEFAN, n, diffuseStart, sizeof(sprtVERTEX3));
     diffuseStart += n + 2;
@@ -948,8 +948,8 @@ int SprtCtrlInf::DrawEllipseLine(float x, float y, float rx, float ry, float ang
     }
     g_Mother.setZWriteOff();
     g_Mother.SetRenderState(D3DRS_ZFUNC, D3DCMP_ALWAYS);
-    alphaMode = 1;
-    setTextureMode(2);
+    drawPath = DRAW_2D;
+    setTextureMode(DIFFUSE_ONLY);
     g_Mother.GetDevice()->SetFVF(sprtVERTEX3::FVF);
     g_Mother.GetDevice()->DrawPrimitiveUP(D3DPT_LINESTRIP, n, diffuseStart, sizeof(sprtVERTEX3));
     diffuseStart += n + 1;
@@ -995,8 +995,8 @@ int SprtCtrlInf::DrawEllipseRing(float x, float y, float rx, float ry, float thi
     }
     g_Mother.setZWriteOff();
     g_Mother.SetRenderState(D3DRS_ZFUNC, D3DCMP_ALWAYS);
-    alphaMode = 1;
-    setTextureMode(2);
+    drawPath = DRAW_2D;
+    setTextureMode(DIFFUSE_ONLY);
     g_Mother.GetDevice()->SetFVF(sprtVERTEX3::FVF);
     g_Mother.GetDevice()->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, n * 2, diffuseStart, sizeof(sprtVERTEX3));
     diffuseStart += n * 2 + 2;
@@ -1036,8 +1036,8 @@ int SprtCtrlInf::DrawStar(float x, float y, float r1, float r2, float angle, int
     }
     g_Mother.setZWriteOff();
     g_Mother.SetRenderState(D3DRS_ZFUNC, D3DCMP_ALWAYS);
-    alphaMode = 1;
-    setTextureMode(2);
+    drawPath = DRAW_2D;
+    setTextureMode(DIFFUSE_ONLY);
     g_Mother.GetDevice()->SetFVF(sprtVERTEX3::FVF);
     g_Mother.GetDevice()->DrawPrimitiveUP(D3DPT_TRIANGLEFAN, n, diffuseStart, sizeof(sprtVERTEX3));
     diffuseStart += n + 2;
@@ -1067,8 +1067,8 @@ int SprtCtrlInf::DrawStarLine(float x, float y, float r1, float r2, float angle,
         ++v;
         current = normalizeAngleAdd(current, angle);
     }
-    alphaMode = 1;
-    setTextureMode(2);
+    drawPath = DRAW_2D;
+    setTextureMode(DIFFUSE_ONLY);
     g_Mother.GetDevice()->SetFVF(sprtVERTEX3::FVF);
     g_Mother.GetDevice()->DrawPrimitiveUP(D3DPT_LINESTRIP, n, diffuseStart, sizeof(sprtVERTEX3));
     diffuseStart += n + 1;
@@ -1111,8 +1111,8 @@ int SprtCtrlInf::DrawStarRing(float x, float y, float r1, float r2, float thickn
         ++v;
         current = normalizeAngleAdd(current, angle);
     }
-    alphaMode = 1;
-    setTextureMode(2);
+    drawPath = DRAW_2D;
+    setTextureMode(DIFFUSE_ONLY);
     g_Mother.GetDevice()->SetFVF(sprtVERTEX3::FVF);
     g_Mother.GetDevice()->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, n * 2, diffuseStart, sizeof(sprtVERTEX3));
     diffuseStart += n * 2 + 2;
@@ -1316,14 +1316,14 @@ int SprtCtrlInf::draw2DVertices(SprtInf *sprt, int align)
          g_ColorQuad[3].position.y > g_Mother.currentCamera->bottomRight.y))
         return 0;
     auto data = sprt->getTileData();
-    if (lastSprite != data->textureID) {
-        lastSprite = data->textureID;
+    if (lastTextureID != data->textureID) {
+        lastTextureID = data->textureID;
         flush();
-        g_Mother.GetDevice()->SetTexture(0, getTexture(lastSprite));
+        g_Mother.GetDevice()->SetTexture(0, getTexture(lastTextureID));
     }
-    if (alphaMode != 1) {
+    if (drawPath != DRAW_2D) {
         flush();
-        alphaMode = 1;
+        drawPath = DRAW_2D;
     }
     if (!(align & 2)) {
         DrawColor a, b;
@@ -1655,14 +1655,14 @@ int SprtCtrlInf::draw3DWorld(SprtInf *sprt)
     world.m[3][2] = sprt->position.z + sprt->world.z + sprt->offset.z;
     g_Mother.GetDevice()->SetTransform(D3DTS_WORLD, &world);
     auto entry = sprt->getTileData();
-    if (lastSprite != entry->textureID) {
-        lastSprite = entry->textureID;
+    if (lastTextureID != entry->textureID) {
+        lastTextureID = entry->textureID;
         flush();
-        g_Mother.GetDevice()->SetTexture(0, getTexture(lastSprite));
+        g_Mother.GetDevice()->SetTexture(0, getTexture(lastTextureID));
     }
-    if (texture != entry || sprt->uShift != 0.0f || sprt->vShift != 0.0f ||
+    if (lastTile != entry || sprt->uShift != 0.0f || sprt->vShift != 0.0f ||
         sprt->uvScale.x != 1.0f || sprt->uvScale.y != 1.0f) {
-        texture = entry;
+        lastTile = entry;
         uv = *sprt->matrix2;
         uv.m[2][0] = sprt->uv[0].x + sprt->uShift;
         uv.m[2][1] = sprt->uv[0].y + sprt->vShift;
@@ -1670,12 +1670,12 @@ int SprtCtrlInf::draw3DWorld(SprtInf *sprt)
         uv.m[1][1] *= sprt->uvScale.y;
         g_Mother.GetDevice()->SetTransform(D3DTS_TEXTURE0, &uv);
     }
-    if (alphaMode != 2) {
+    if (drawPath != DRAW_WORLD) {
         g_Mother.GetDevice()->SetStreamSource(0, vertexBuffer, 0, sizeof(sprtVERTEX2));
         g_Mother.GetDevice()->SetFVF(sprtVERTEX2::FVF);
-        alphaMode = 2;
+        drawPath = DRAW_WORLD;
     }
-    setTextureMode(1);
+    setTextureMode(MODULATE_FACTOR);
     int anchor = sprt->flags.anchorY * 3 + sprt->flags.anchorX;
     g_Mother.GetDevice()->DrawPrimitive(D3DPT_TRIANGLESTRIP, anchor * 4, 2);
     return 0;
@@ -1781,21 +1781,21 @@ int SprtCtrlInf::drawTriangleFan(SprtInf *sprt, sprtVERTEXC *data, int count)
             ++v;
         }
     }
-    if (alphaMode != 3) {
+    if (drawPath != DRAW_TRIANGLES) {
         g_Mother.GetDevice()->SetFVF(sprtVERTEXC::FVF);
-        alphaMode = 3;
+        drawPath = DRAW_TRIANGLES;
     }
     setBlend(sprt);
     auto entry = sprt->getTileData();
-    if (lastSprite != entry->textureID) {
-        lastSprite = entry->textureID;
-        g_Mother.GetDevice()->SetTexture(0, getTexture(lastSprite));
+    if (lastTextureID != entry->textureID) {
+        lastTextureID = entry->textureID;
+        g_Mother.GetDevice()->SetTexture(0, getTexture(lastTextureID));
     }
     g_Mother.setZWriteOff();
-    if (alphaMode != 1) {
+    if (drawPath != DRAW_2D) {
         g_Mother.GetDevice()->SetTextureStageState(0, D3DTSS_ALPHAARG2, D3DTA_DIFFUSE);
         g_Mother.GetDevice()->SetTextureStageState(0, D3DTSS_COLORARG2, D3DTA_DIFFUSE);
-        alphaMode = 1;
+        drawPath = DRAW_2D;
     }
     g_Mother.GetDevice()->DrawPrimitiveUP(D3DPT_TRIANGLEFAN, count - 2, data, sizeof(sprtVERTEXC));
     return 0;
@@ -1823,15 +1823,15 @@ int SprtCtrlInf::drawTriangleStrip(SprtInf *sprt, sprtVERTEXC *data, int count)
         }
     }
     auto entry = sprt->getTileData();
-    if (lastSprite != entry->textureID) {
-        lastSprite = entry->textureID;
-        g_Mother.GetDevice()->SetTexture(0, getTexture(lastSprite));
+    if (lastTextureID != entry->textureID) {
+        lastTextureID = entry->textureID;
+        g_Mother.GetDevice()->SetTexture(0, getTexture(lastTextureID));
     }
-    if (alphaMode != 3) {
+    if (drawPath != DRAW_TRIANGLES) {
         g_Mother.GetDevice()->SetFVF(sprtVERTEXC::FVF);
         g_Mother.GetDevice()->SetTextureStageState(0, D3DTSS_ALPHAARG2, D3DTA_DIFFUSE);
         g_Mother.GetDevice()->SetTextureStageState(0, D3DTSS_COLORARG2, D3DTA_DIFFUSE);
-        alphaMode = 3;
+        drawPath = DRAW_TRIANGLES;
     }
     setBlend(sprt);
     setTextureMode(sprt->flags.textureMode != DIFFUSE_ALPHA ? MODULATE_DIFFUSE : DIFFUSE_ALPHA);
@@ -1884,13 +1884,13 @@ int SprtCtrlInf::drawMesh(SprtInf *sprt, sprtVERTEX2C *data, int count)
     g_Mother.GetDevice()->SetTransform(D3DTS_WORLD, &world);
     setBlendMode(sprt);
     auto entry = sprt->getTileData();
-    if (lastSprite != entry->textureID) {
-        lastSprite = entry->textureID;
-        g_Mother.GetDevice()->SetTexture(0, getTexture(lastSprite));
+    if (lastTextureID != entry->textureID) {
+        lastTextureID = entry->textureID;
+        g_Mother.GetDevice()->SetTexture(0, getTexture(lastTextureID));
     }
-    if (texture != entry || sprt->uShift != 0.0f || sprt->vShift != 0.0f ||
+    if (lastTile != entry || sprt->uShift != 0.0f || sprt->vShift != 0.0f ||
         sprt->uvScale.x != 1.0f || sprt->uvScale.y != 1.0f) {
-        texture = entry;
+        lastTile = entry;
         D3DMATRIX uv = *(D3DMATRIX *)&sprt->matrix2;
         uv.m[2][0] = sprt->uv[0].x + sprt->uShift;
         uv.m[2][1] = sprt->uv[0].y + sprt->vShift;
@@ -1898,12 +1898,12 @@ int SprtCtrlInf::drawMesh(SprtInf *sprt, sprtVERTEX2C *data, int count)
         uv.m[1][1] *= sprt->uvScale.y;
         g_Mother.GetDevice()->SetTransform(D3DTS_TEXTURE0, &uv);
     }
-    setTextureMode(1);
-    if (alphaMode != 5) {
+    setTextureMode(MODULATE_FACTOR);
+    if (drawPath != DRAW_MESH) {
         g_Mother.GetDevice()->SetFVF(sprtVERTEX2C::FVF);
         g_Mother.GetDevice()->SetTextureStageState(0, D3DTSS_ALPHAARG2, D3DTA_DIFFUSE);
         g_Mother.GetDevice()->SetTextureStageState(0, D3DTSS_COLORARG2, D3DTA_DIFFUSE);
-        alphaMode = 5;
+        drawPath = DRAW_MESH;
     }
     g_Mother.GetDevice()->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, count - 2, data, sizeof(sprtVERTEX2C));
     return 0;

@@ -481,9 +481,9 @@ void ScreenInf::DrawRect(const ScreenRect &rect, unsigned color)
         2,
         vertices,
         sizeof(ScreenVertex));
-    g_Sprt->resetColorAlpha();
-    g_Sprt->resetBoundTexture();
-    g_Sprt->resetSprite();
+    g_Sprt->resetDrawPath();
+    g_Sprt->resetBoundTile();
+    g_Sprt->resetSpriteTexture();
     g_Sprt->resetBlendMode();
     g_Sprt->resetBlend();
     g_Sprt->resetColor();

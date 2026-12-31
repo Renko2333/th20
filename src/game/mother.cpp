@@ -821,8 +821,8 @@ int MotherInf::motherDrawBegin(void *param)
     else {
         g_Mother.GetDevice()->Clear(0, nullptr, D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER, g_Mother.clearColor, 1.0f, 0);
     }
-    g_Sprt->resetBoundTexture();
-    g_Sprt->resetSprite();
+    g_Sprt->resetBoundTile();
+    g_Sprt->resetSpriteTexture();
     g_Sprt->resetBlendMode();
     g_Sprt->resetBlend();
     g_Sprt->resetColor();
@@ -832,7 +832,7 @@ int MotherInf::motherDrawBegin(void *param)
     g_Sprt->resetMode();
     g_Sprt->shakeY = 0;
     g_Sprt->shakeX = 0;
-    g_Sprt->resetColorAlpha();
+    g_Sprt->resetDrawPath();
     static_cast<MotherInf *>(param)->setCamera(2);
     return FUNC_NEXT;
 }
