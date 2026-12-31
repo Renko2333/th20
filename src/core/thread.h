@@ -31,14 +31,14 @@ class MutexCtrlInf {
 public:
     void init() { enabled = true; }
     void finish() { enabled = false; }
-    std::recursive_mutex &getMutex(int id) { return locks[id]; }
-    void enter(int id) {
+    std::recursive_mutex &getMutex(LockID id) { return locks[id]; }
+    void enter(LockID id) {
         if (enabled) {
             locks[id].lock();
             depth[id]++;
         }
     }
-    void leave(int id) {
+    void leave(LockID id) {
         if (enabled) {
             depth[id]--;
             locks[id].unlock();
@@ -54,7 +54,7 @@ class ThreadInf {
 
 public:
     ~ThreadInf() { Join(); }
-    bool isRunning() { return thread.joinable(); }
+    bool isJoinable() { return thread.joinable(); }
     template<class Func, class... Args>
     void Start(Func &&fn, Args &&...args) {
         std::lock_guard lock(g_Mutex.getMutex(LOCK_THREAD));

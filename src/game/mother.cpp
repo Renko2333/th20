@@ -271,7 +271,7 @@ int motherEnd(MotherInf *)
 
 int MotherInf::motherCalc(void *param)
 {
-    if (static_cast<MotherInf *>(param)->flags.closing == 1 && !static_cast<MotherInf *>(param)->subThread.isRunning())
+    if (static_cast<MotherInf *>(param)->flags.closing == 1 && !static_cast<MotherInf *>(param)->subThread.isJoinable())
         g_Mother.setScene(SCENE_EXIT);
     g_Sound.Process();
     g_Sound.FadeUpdate();
