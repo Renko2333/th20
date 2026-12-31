@@ -1,8 +1,10 @@
 #include "core/stdafx.h"
-#include "sound.h"
+#include "sedata.h"
+#include <mmsystem.h>
+#include <dsound.h>
 
 // Several effect IDs share a source buffer but use different playback levels.
-SoundSetting g_SoundSettings[90] = {
+SoundSetting g_SoundSettings[SE_COUNT] = {
     { 0,  0, -2800,   0, 0, 0},
     { 1,  0,  -200,   0, 0, 0},
     { 3,  1, -1500,   5, 0, 1},
@@ -53,13 +55,13 @@ SoundSetting g_SoundSettings[90] = {
     {47, 35,     0, 100, 0, 1},
     {48, 36,     0, 100, 0, 1},
     { 6, 37, -1400, 100, 0, 1},
-    {20, 38, -3000,   0, 1, 1},
+    {20, 38, -3000,   0, DSBPLAY_LOOPING, 1},
     {50, 40,  -500,   0, 0, 1},
     {51, 41,     0,   0, 0, 1},
     {52, 42,     0,   0, 0, 1},
     {53, 42,  -300,   0, 0, 1},
     {54, 43,  -300, 100, 0, 1},
-    {55, 44, -1500,   0, 1, 1},
+    {55, 44, -1500,   0, DSBPLAY_LOOPING, 1},
     {56, 45,     0, 100, 0, 1},
     {57, 46,  -200, 100, 0, 1},
     {58, 47,  -200, 100, 0, 1},
@@ -91,6 +93,6 @@ SoundSetting g_SoundSettings[90] = {
     {85, 30, -1000, 100, 0, 1},
     {86, 31, -1000, 100, 0, 1},
     {87, 31, -1000, 100, 0, 1},
-    {88, 44, -2000,   0, 1, 1},
-    {89, 44, -2000,   0, 1, 1}
+    {88, 44, -2000,   0, DSBPLAY_LOOPING, 1},
+    {89, 44, -2000,   0, DSBPLAY_LOOPING, 1}
 };

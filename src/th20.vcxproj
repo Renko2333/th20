@@ -210,6 +210,7 @@
     <ClInclude Include="core\random.h" />
     <ClInclude Include="core\range.h" />
     <ClInclude Include="core\screen.h" />
+    <ClInclude Include="core\sedata.h" />
     <ClInclude Include="core\sound.h" />
     <ClInclude Include="core\sprtfile.h" />
     <ClInclude Include="core\sprtlib.h" />

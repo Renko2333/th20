@@ -1,20 +1,13 @@
 #pragma once
 
+#include "sedata.h"
 #include "zwave.h"
 #include <array>
 #include <memory_resource>
 #include <vector>
 
-struct SoundSetting {
-    int id;
-    int sample;
-    short volume;
-    short priority;
-    int flags;
-    int state10;
-};
-
 struct SERequest {
+    static constexpr int MaxCount = 60;
     int id = 0;
     int count = 0;
     int pan[128] = {};
@@ -34,7 +27,7 @@ public:
     SoundSetting *setting = nullptr;
     int id = 0;
     int pan = 0;
-    int state14 = 0;
+    int wasPlaying = 0;
 
     void Init(int index);
     void SetPriority(int n) { priority = n; }
@@ -42,8 +35,8 @@ public:
     int InitBuffer();
     void PlaySE(int value);
     void Resume() {
-        if (buffer && state14)
-            buffer->Play(0,0,setting->flags);
+        if (buffer && wasPlaying)
+            buffer->Play(0,0,setting->playFlags);
     }
     void setPan(int value) { buffer->SetPan(value); }
     void Stop();
@@ -65,14 +58,15 @@ public:
     DWORD notifyThreadID = 0;
     HANDLE notifyThread = nullptr;
     int state18 = 0;
-    std::array<SERequest, 12> requests;
+    static constexpr int RequestCount = 12;
+    std::array<SERequest, RequestCount> requests;
     std::pmr::vector<SoundDataInf> files;
     int currentSlot = 0;
     WaveInfo *formatData = nullptr;
     char currentName[256] = {};
-    std::array<SoundBufferInf, 90> effects;
-    std::array<IDirectSoundBuffer *, 72> samples = {nullptr};
-    std::array<int, 72> uses = {};
+    std::array<SoundBufferInf, SE_COUNT> effects;
+    std::array<IDirectSoundBuffer *, SE_SAMPLE_COUNT> samples = {nullptr};
+    std::array<int, SE_SAMPLE_COUNT> uses = {};
     char name[256] = {};
     std::array<StreamCommand, 32> commands;
     char names[16][256] = {{}};
@@ -109,11 +103,11 @@ public:
     void Stop(int id);
     void AllStopSE() {
         requests[0].id = -1;
-        for (int i = 0; i < 90; ++i)
+        for (int i = 0; i < SE_COUNT; ++i)
             effects[i].Stop();
     }
     void AllResumeSE() {
-        for (int i = 0; i < 90; ++i)
+        for (int i = 0; i < SE_COUNT; ++i)
             effects[i].Resume();
     }
     void VolumeUpdate() { addCommand(8,0,"SetVol"); }
@@ -142,4 +136,3 @@ public:
 };
 
 extern SoundCtrlInf g_Sound;
-extern SoundSetting g_SoundSettings[90];

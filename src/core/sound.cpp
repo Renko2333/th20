@@ -10,7 +10,7 @@
 
 SoundCtrlInf g_Sound;
 
-static const char *sampleNames[] = {
+static const char *sampleNames[SE_SAMPLE_COUNT] = {
     "se_plst00.wav",   "se_enep00.wav",   "se_pldead00.wav", "se_power0.wav",
     "se_power1.wav",   "se_tan00.wav",    "se_tan01.wav",    "se_tan02.wav",
     "se_ok00.wav",     "se_cancel00.wav", "se_select00.wav", "se_gun00.wav",
@@ -32,7 +32,7 @@ static const char *sampleNames[] = {
 
 SoundCtrlInf::SoundCtrlInf() noexcept
 {
-    for (int i = 0; i < 90; ++i)
+    for (int i = 0; i < SE_COUNT; ++i)
     {
         effects[i].Init(i);
     }
@@ -110,17 +110,17 @@ void SoundBufferInf::PlaySE(int value)
     {
         buffer->SetVolume(DSBVOLUME_MIN);
     }
-    buffer->Play(0, 0, setting->flags);
+    buffer->Play(0, 0, setting->playFlags);
 }
 
 void SoundBufferInf::Stop()
 {
-    state14 = 0;
+    wasPlaying = 0;
     if (buffer)
     {
         DWORD status;
-        state14 = buffer->GetStatus(&status);
-        state14 = status & DSBSTATUS_PLAYING;
+        wasPlaying = buffer->GetStatus(&status);
+        wasPlaying = status & DSBSTATUS_PLAYING;
         buffer->Stop();
     }
 }
@@ -178,7 +178,7 @@ void SoundCtrlInf::Play(int id, int pan)
         }
         if (request.id == id)
         {
-            if (request.count < 60 && request.count >= 0)
+            if (request.count < SERequest::MaxCount && request.count >= 0)
             {
                 request.pan[request.count] = pan;
                 ++request.count;
@@ -188,7 +188,7 @@ void SoundCtrlInf::Play(int id, int pan)
         ++i;
     }
 
-    if (i >= 12)
+    if (i >= RequestCount)
     {
         return;
     }
@@ -214,7 +214,7 @@ void SoundCtrlInf::Stop(int id)
 {
     if (id < 0)
     {
-        for (int i = 0; i < 90; ++i)
+        for (int i = 0; i < SE_COUNT; ++i)
         {
             effects[i].Stop();
         }
@@ -235,7 +235,7 @@ void SoundCtrlInf::Stop(int id)
         ++i;
     }
 
-    if (i >= 12)
+    if (i >= RequestCount)
     {
         return;
     }
@@ -309,7 +309,7 @@ int SoundCtrlInf::Init(HWND hwnd)
     SetTimer(hwnd, 0, 250, nullptr);
     window = hwnd;
 
-    for (int i = 0; i < 72; i++)
+    for (int i = 0; i < SE_SAMPLE_COUNT; i++)
     {
         if (g_Sound.PreLoad(i, sampleNames[i]))
         {
@@ -564,7 +564,7 @@ int SoundCtrlInf::End()
 
     unsigned i;
 
-    for (i = 0; i < 90; ++i)
+    for (i = 0; i < SE_COUNT; ++i)
     {
         effects[i].Release();
     }
