@@ -119,7 +119,7 @@ void EnemyCtrlInf::Shutdown()
 {
     for (int i = 0; i < int(groups.size()); ++i)
     {
-        g_Sprt->setEraseGroup(25 + i, false);
+        g_Sprt->setEraseGroup(SPRT_GROUP_ENEMY + i, false);
     }
     for (auto item : live)
     {
@@ -166,9 +166,9 @@ EnemyID EnemyCtrlInf::getNearest(const FVector &pos, float range)
 
 SprtGroupInf *EnemyCtrlInf::getSprtGroup(int index)
 {
-    return index == 7   ? g_BackGround->getSprtGroup()
-           : index == 0 ? slot->getBullet()->getSprtGroup()
-           : index == 1 ? slot->getEffect()->getSprtGroup(0)
+    return index == BackgroundGroup ? g_BackGround->getSprtGroup()
+           : index == BulletGroup ? slot->getBullet()->getSprtGroup()
+           : index == EffectGroup ? slot->getEffect()->getSprtGroup(EffectInf::MainGroup)
                         : groups.at(index);
 }
 
@@ -240,17 +240,17 @@ int EclResourceInf::EclIncludes(char *data)
     for (unsigned i = 0; i < header->count; ++i)
     {
         int index = player + i * 2;
-        if (!slot->getEnemy()->getSprtGroup(i + 2))
+        if (!slot->getEnemy()->getSprtGroup(i + EnemyCtrlInf::FirstScriptGroup))
         {
             if (auto group = g_Sprt->getSprtGroupByName(name))
             {
-                slot->getEnemy()->setScriptGroup(i + 2, group);
+                slot->getEnemy()->setScriptGroup(i + EnemyCtrlInf::FirstScriptGroup, group);
                 DebugPrint("%s is skiped\n", name);
             }
             else
             {
-                if (!slot->getEnemy()->setScriptGroup(i + 2,
-                                                      g_Sprt->preloadAnim(index + 25, name)))
+                if (!slot->getEnemy()->setScriptGroup(i + EnemyCtrlInf::FirstScriptGroup,
+                                                      g_Sprt->preloadAnim(index + SPRT_GROUP_ENEMY, name)))
                 {
                     g_Log.addLog("データが壊れています\r\n");
                     return -1;
@@ -411,7 +411,7 @@ EnemyCtrlInf::~EnemyCtrlInf()
     resource = nullptr;
     for (int i = 0; i < MaxGroups; ++i)
     {
-        g_Sprt->deleteSprtGroup(25 + i);
+        g_Sprt->deleteSprtGroup(SPRT_GROUP_ENEMY + i);
     }
 }
 

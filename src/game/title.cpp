@@ -54,12 +54,12 @@ int TitleInf::Init()
 {
     calc = createCalcFuncStop(11, calcFunc, this);
     draw = createDrawFuncStop(89, drawFunc, this);
-    if (!(group = g_Sprt->readAnim(11, "title.anm")))
+    if (!(group = g_Sprt->readAnim(SPRT_GROUP_TITLE, "title.anm")))
     {
         g_Log.addLog("データが壊れています\r\n");
         return -1;
     }
-    if (!(group2 = g_Sprt->readAnim(12, "title_v.anm")))
+    if (!(group2 = g_Sprt->readAnim(SPRT_GROUP_TITLE_V, "title_v.anm")))
     {
         g_Log.addLog("データが壊れています\r\n");
         return -1;
@@ -74,8 +74,8 @@ TitleInf::~TitleInf()
     worker.Join();
     g_Func->deleteFunc(calc);
     g_Func->deleteFunc(draw);
-    g_Sprt->deleteSprtGroup(11);
-    g_Sprt->deleteSprtGroup(12);
+    g_Sprt->deleteSprtGroup(SPRT_GROUP_TITLE);
+    g_Sprt->deleteSprtGroup(SPRT_GROUP_TITLE_V);
     for (auto &replay : replays)
     {
         DeleteTask(replay);
@@ -333,10 +333,10 @@ int TitleInf::Calc()
             }
 
             DELETE_OBJECT(mesh);
-            g_Sprt->setEraseGroup(5, false);
-            g_Sprt->setEraseGroup(7, false);
-            g_Sprt->setEraseGroup(2, false);
-            g_Sprt->setEraseGroup(0, false);
+            g_Sprt->setEraseGroup(SPRT_GROUP_FRONT, false);
+            g_Sprt->setEraseGroup(SPRT_GROUP_BULLET, false);
+            g_Sprt->setEraseGroup(SPRT_GROUP_ASCII, false);
+            g_Sprt->setEraseGroup(SPRT_GROUP_TEXT, false);
             g_Ascii->HideLoading();
             SetMesh();
 

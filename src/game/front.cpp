@@ -37,7 +37,7 @@ int FrontInf::Init()
     {
         Sleep(10);
     }
-    if (!(group = g_Sprt->preloadAnim(5, "fronttr.anm")))
+    if (!(group = g_Sprt->preloadAnim(SPRT_GROUP_FRONT, "fronttr.anm")))
     {
         g_Log.addLog("データが壊れています\r\n");
         return -1;
@@ -54,7 +54,7 @@ int FrontInf::Init()
 
 int FrontInf::LoadStage()
 {
-    if (!(logo = g_Sprt->preloadAnim(6, g_Stage->logo)))
+    if (!(logo = g_Sprt->preloadAnim(SPRT_GROUP_STAGE_LOGO, g_Stage->logo)))
     {
         g_Log.addLog("データが壊れています\r\n");
         return -1;
@@ -88,7 +88,7 @@ int FrontInf::LoadStage()
 
 static int LoadFront(void *)
 {
-    if (!g_Sprt->readAnim(5, "front.anm"))
+    if (!g_Sprt->readAnim(SPRT_GROUP_FRONT, "front.anm"))
     {
         g_Log.addLog("データが壊れています\r\n");
         return 1;
@@ -106,7 +106,7 @@ int LoadAllFront()
 int UnloadTextures()
 {
     frontThread.Join();
-    g_Sprt->deleteSprtGroup(5);
+    g_Sprt->deleteSprtGroup(SPRT_GROUP_FRONT);
     return 0;
 }
 
@@ -127,7 +127,7 @@ FrontInf::~FrontInf()
     }
     pair[0].setErase();
     pair[1].setErase();
-    g_Sprt->setEraseGroup(5, false);
+    g_Sprt->setEraseGroup(SPRT_GROUP_FRONT, false);
     g_Front = nullptr;
 }
 
@@ -140,7 +140,7 @@ void FrontInf::UnloadStage()
     }
     if (!g_GameData.isState0() && !g_GameData.hasFlag4())
     {
-        g_Sprt->deleteSprtGroup(6);
+        g_Sprt->deleteSprtGroup(SPRT_GROUP_STAGE_LOGO);
         logo = nullptr;
         FREE_OBJECT(messageData);
         messageData = nullptr;
@@ -151,11 +151,11 @@ void FrontInf::ReleaseStage()
 {
     if (!g_GameData.isState0() && !g_GameData.hasFlag4())
     {
-        g_Sprt->deleteSprtGroup(6);
+        g_Sprt->deleteSprtGroup(SPRT_GROUP_STAGE_LOGO);
     }
     else
     {
-        g_Sprt->setEraseGroup(6, false);
+        g_Sprt->setEraseGroup(SPRT_GROUP_STAGE_LOGO, false);
     }
     logo = nullptr;
     if (isMessage())

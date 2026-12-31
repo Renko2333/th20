@@ -141,10 +141,10 @@ EndingInf::~EndingInf()
     g_Func->deleteFunc(draw);
     DELETE_OBJECT(message);
     message = nullptr;
-    g_Sprt->deleteSprtGroup(15);
-    g_Sprt->deleteSprtGroup(16);
-    g_Sprt->deleteSprtGroup(17);
-    g_Sprt->deleteSprtGroup(18);
+    g_Sprt->deleteSprtGroup(SPRT_GROUP_ENDING);
+    g_Sprt->deleteSprtGroup(SPRT_GROUP_ENDING + 1);
+    g_Sprt->deleteSprtGroup(SPRT_GROUP_ENDING + 2);
+    g_Sprt->deleteSprtGroup(SPRT_GROUP_ENDING + 3);
     FREE_OBJECT(file);
     file = nullptr;
     g_Ending = nullptr;
@@ -223,7 +223,7 @@ EndingMsgInf::~EndingMsgInf()
 
 int EndingMsgInf::Load()
 {
-    groups[group] = g_Sprt->preloadAnim(15+group,filename);
+    groups[group] = g_Sprt->preloadAnim(SPRT_GROUP_ENDING + group,filename);
     flags.loading = 0;
     g_Ascii->HideLoading();
     return 0;
@@ -319,7 +319,7 @@ int EndingMsgInf::Anim()
             goto waiting;
         case 7:
             g_Ascii->ShowLoading(480,392);
-            g_Sprt->deleteSprtGroup(15+data->i[0]);
+            g_Sprt->deleteSprtGroup(SPRT_GROUP_ENDING + data->i[0]);
             flags.loading = 1;
             filename = &data->text[4];
             group = data->i[0];

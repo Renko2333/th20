@@ -32,7 +32,7 @@ int HelpInf::Init()
 
 void HelpInf::GroupLoadThread(void *)
 {
-    auto group = g_Sprt->preloadAnim(14, "help.anm");
+    auto group = g_Sprt->preloadAnim(SPRT_GROUP_HELP_NOTICE, "help.anm");
     g_Help->group = group;
     if (!group)
     {
@@ -48,7 +48,7 @@ HelpInf::~HelpInf()
     DebugPrint("shutdown HelpInf\n");
     g_Func->deleteFunc(calc);
     g_Func->deleteFunc(draw);
-    g_Sprt->deleteSprtGroup(14);
+    g_Sprt->deleteSprtGroup(SPRT_GROUP_HELP_NOTICE);
     g_Help = nullptr;
 }
 

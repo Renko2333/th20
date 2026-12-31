@@ -1,4 +1,5 @@
 #pragma once
+#include "sprtgroup.h"
 #include "stagedata.h"
 #include "stone.h"
 #include "../core/vector.h"

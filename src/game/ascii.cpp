@@ -61,7 +61,7 @@ int AsciiInf::Init()
     {
         file = "ascii1280.anm";
     }
-    if (!(group = g_Sprt->preloadAnim(2, file))) {
+    if (!(group = g_Sprt->preloadAnim(SPRT_GROUP_ASCII, file))) {
         g_Log.addLog("データが壊れています\r\n");
         return -1;
     }
@@ -88,8 +88,8 @@ AsciiInf::~AsciiInf()
     g_Func->deleteFunc(draw3);
     g_Func->deleteFunc(draw4);
     worker.Join();
-    g_Sprt->deleteSprtGroup(2);
-    g_Sprt->deleteSprtGroup(0);
+    g_Sprt->deleteSprtGroup(SPRT_GROUP_ASCII);
+    g_Sprt->deleteSprtGroup(SPRT_GROUP_TEXT);
     g_Ascii = nullptr;
     for (auto item : japanese)
         DELETE_OBJECT_NO_CLEAR(**item);

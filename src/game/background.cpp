@@ -106,7 +106,7 @@ BackGroundInf::~BackGroundInf()
     }
     if (!g_GameData.isState0())
     {
-        g_Sprt->deleteSprtGroup(3 + (stage & 1));
+        g_Sprt->deleteSprtGroup(SPRT_GROUP_BACKGROUND + (stage & 1));
     }
     if (g_BackGround == this)
     {
@@ -600,7 +600,7 @@ int BackGroundInf::loadStage(const char *name)
     }
     header = ALLOCATE(StageFileHeaderInf, size);
     std::memcpy(header, file, size);
-    if (!(group = g_Sprt->preloadAnim(3 + (stage & 1), header->animation)))
+    if (!(group = g_Sprt->preloadAnim(SPRT_GROUP_BACKGROUND + (stage & 1), header->animation)))
     {
         g_Log.addLog("ステージデータが見つかりません。データが壊れています\r\n");
         return -1;

@@ -121,7 +121,7 @@ int LoadingInf::LoadThread(LoadingInf *loading)
     DebugPrint("LoadThread 1\n");
     loading = g_Loading;
 
-    if (!(loading->group = g_Sprt->preloadAnim(1, "sig.anm")))
+    if (!(loading->group = g_Sprt->preloadAnim(SPRT_GROUP_SIG, "sig.anm")))
     {
         goto error;
     }
@@ -130,7 +130,7 @@ int LoadingInf::LoadThread(LoadingInf *loading)
     loading->showLogo = 1;
 
     DebugPrint("LoadThread 2\n");
-    g_Mother.screenGroup = g_Sprt->preloadAnim(0, "text.anm");
+    g_Mother.screenGroup = g_Sprt->preloadAnim(SPRT_GROUP_TEXT, "text.anm");
 
     if (!g_Mother.screenGroup)
     {
@@ -201,11 +201,11 @@ LoadingInf::~LoadingInf()
     g_Func->deleteFunc(draw);
 
     ReleaseResources();
-    g_Sprt->deleteSprtGroup(1);
+    g_Sprt->deleteSprtGroup(SPRT_GROUP_SIG);
     g_Loading = nullptr;
 
     DeleteTask(g_Ascii);
-    g_Sprt->deleteSprtGroup(0);
+    g_Sprt->deleteSprtGroup(SPRT_GROUP_TEXT);
     endScore();
 }
 

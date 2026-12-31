@@ -10,91 +10,91 @@
 static EffectDefinition g_EffectTable[] =
 {
     {
-        2,
+        EffectInf::ScreenSwitchGroup,
         0,
         NewScreenSwitch,
         {}
     },
     {
-        0,
+        EffectInf::MainGroup,
         0,
         NewChargePoint,
         {}
     },
     {
-        0,
+        EffectInf::MainGroup,
         0,
         NewLine,
         {}
     },
     {
-        0,
+        EffectInf::MainGroup,
         0,
         NewLine2,
         {}
     },
     {
-        0,
+        EffectInf::MainGroup,
         0,
         NewShortLine,
         {}
     },
     {
-        0,
+        EffectInf::MainGroup,
         0,
         NewLineStone,
         {}
     },
     {
-        0,
+        EffectInf::MainGroup,
         0,
         NewLineStone2,
         {}
     },
     {
-        0,
+        EffectInf::MainGroup,
         0,
         NewLineSpark,
         {}
     },
     {
-        0,
+        EffectInf::MainGroup,
         0,
         NewFanSpark,
         {}
     },
     {
-        0,
+        EffectInf::MainGroup,
         0,
         NewLineSpark2,
         {}
     },
     {
-        0,
+        EffectInf::MainGroup,
         0,
         NewShortLine2,
         {}
     },
     {
-        0,
+        EffectInf::MainGroup,
         0,
         NewShortLine3,
         {}
     },
     {
-        0,
+        EffectInf::MainGroup,
         0,
         NewPyramid,
         {}
     },
     {
-        0,
+        EffectInf::MainGroup,
         0,
         NewMenuWindow,
         {}
     },
     {
-        0,
+        EffectInf::MainGroup,
         0,
         NewStoneGaugeLine,
         {}
@@ -130,17 +130,17 @@ int EffectInf::Init(int index)
 
 int EffectInf::Load()
 {
-    if (!(groups[1] = g_Sprt->readAnim(7, "bullet.anm")))
+    if (!(groups[BulletGroup] = g_Sprt->readAnim(SPRT_GROUP_BULLET, "bullet.anm")))
     {
         g_Log.addLog("データが壊れています\r\n");
         return -1;
     }
-    if (!(groups[0] = g_Sprt->readAnim(8, "effect.anm")))
+    if (!(groups[MainGroup] = g_Sprt->readAnim(SPRT_GROUP_EFFECT, "effect.anm")))
     {
         g_Log.addLog("データが壊れています\r\n");
         return -1;
     }
-    if (!(groups[2] = g_Sprt->readAnim(21, "screenswitch.anm")))
+    if (!(groups[ScreenSwitchGroup] = g_Sprt->readAnim(SPRT_GROUP_SCREEN_SWITCH, "screenswitch.anm")))
     {
         g_Log.addLog("データが壊れています\r\n");
         return -1;
@@ -151,8 +151,8 @@ int EffectInf::Load()
 
 void EffectInf::AllDelete()
 {
-    g_Sprt->setEraseGroup(8, true);
-    g_Sprt->setEraseGroup(7, true);
+    g_Sprt->setEraseGroup(SPRT_GROUP_EFFECT, true);
+    g_Sprt->setEraseGroup(SPRT_GROUP_BULLET, true);
     requests.fill({});
 }
 
@@ -163,9 +163,9 @@ EffectInf::~EffectInf()
     DebugPrint("shutdown EffectInf\n");
     g_Func->deleteFunc(calc);
     g_Func->deleteFunc(draw);
-    g_Sprt->deleteSprtGroup(8);
-    g_Sprt->deleteSprtGroup(7);
-    g_Sprt->deleteSprtGroup(21);
+    g_Sprt->deleteSprtGroup(SPRT_GROUP_EFFECT);
+    g_Sprt->deleteSprtGroup(SPRT_GROUP_BULLET);
+    g_Sprt->deleteSprtGroup(SPRT_GROUP_SCREEN_SWITCH);
 }
 
 int EffectInf::calcFunc(void *p)

@@ -628,7 +628,7 @@ void BulletInf::Stop()
 
 int BulletInf::Init(int index)
 {
-    if (!(group = g_Sprt->preloadAnim(7,"bullet.anm"))) {
+    if (!(group = g_Sprt->preloadAnim(SPRT_GROUP_BULLET,"bullet.anm"))) {
         g_Log.addLog("敵弾データが見つかりません。データが壊れています\r\n");
         return -1;
     }
@@ -658,7 +658,7 @@ BulletInf::~BulletInf()
     DebugPrint("shutdown BulletInf\n");
     g_Func->deleteFunc(calc);
     g_Func->deleteFunc(draw);
-    g_Sprt->setEraseGroup(7,false);
+    g_Sprt->setEraseGroup(SPRT_GROUP_BULLET,false);
 }
 
 BulletInf *startBullet(int index)
@@ -1469,7 +1469,7 @@ int BulletInf::BreakCircle(const FVector &pos, float radius, int drop)
 
 void BulletInf::ResetPool()
 {
-    g_Sprt->setEraseGroup(7,false);
+    g_Sprt->setEraseGroup(SPRT_GROUP_BULLET,false);
     std::memset(pool.data(),0,sizeof(pool));
     first = pool.data();
     pool[2000].state = 5;

@@ -83,7 +83,7 @@ int PlayerInf::Init(int index)
             name.begin(),
             "pl{:02}.anm",
             slot->getData()->getCharacter())[0] = 0;
-        if (!(group = g_Sprt->preloadAnim(9 + index, name.c_str())))
+        if (!(group = g_Sprt->preloadAnim(SPRT_GROUP_PLAYER + index, name.c_str())))
         {
             goto error;
         }
@@ -158,8 +158,8 @@ PlayerInf::~PlayerInf()
     {
         if (!flags.mode)
         {
-            g_Sprt->setEraseGroup(9 + player, false);
-            g_Sprt->setEraseGroup(10 + player, false);
+            g_Sprt->setEraseGroup(SPRT_GROUP_PLAYER + player, false);
+            g_Sprt->setEraseGroup(SPRT_GROUP_PLAYER + 1 + player, false);
             if (data)
             {
                 FREE_OBJECT(data);
@@ -171,8 +171,8 @@ PlayerInf::~PlayerInf()
     {
         if (!flags.mode)
         {
-            g_Sprt->deleteSprtGroup(9 + player);
-            g_Sprt->deleteSprtGroup(10 + player);
+            g_Sprt->deleteSprtGroup(SPRT_GROUP_PLAYER + player);
+            g_Sprt->deleteSprtGroup(SPRT_GROUP_PLAYER + 1 + player);
             if (data)
             {
                 FREE_OBJECT(data);
@@ -340,7 +340,7 @@ void PlayerInf::DeathHit()
     } else {
         if (!flags.state3)
             g_Sound.Play(2,0);
-        slot->getEffect()->getSprtGroup(0)->sprtNew("effect",22,getPosition(),0,-1,nullptr);
+        slot->getEffect()->getSprtGroup(EffectInf::MainGroup)->sprtNew("effect",22,getPosition(),0,-1,nullptr);
         slot->getCard()->ResetBonus();
         timer = 0;
         SetState(4);
@@ -654,7 +654,7 @@ int PlayerInf::Move()
     y = directions[direction][1];
     if (getFocus()) {
         if (spriteA == 0)
-            spriteA = slot->getEffect()->getSprtGroup(0)->sprtNew("effect",19);
+            spriteA = slot->getEffect()->getSprtGroup(EffectInf::MainGroup)->sprtNew("effect",19);
         if (auto spr = spriteA.getSprt()) {
             if (isBoosted())
                 spr->setScale2((value2238-1)*2+1,(value2238-1)*2+1);
@@ -859,7 +859,7 @@ void PlayerInf::Dead()
         // No action remains here in the release executable.
     }
     getEnemy(0)->markBomb();
-    slot->getEffect()->StartScript(0,21,getPosition(),0);
+    slot->getEffect()->StartScript(EffectInf::MainGroup,21,getPosition(),0);
     slot->getData()->addLife(-1);
     slot->getData()->addMisses(1);
     getCharaData(0)->addStoneRankRed(-3);

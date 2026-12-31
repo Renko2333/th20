@@ -27,7 +27,7 @@ StageClearInf::~StageClearInf()
 
 int StageClearInf::Init(int type)
 {
-    if (!(group = g_Sprt->preloadAnim(5,"fronttr.anm")))
+    if (!(group = g_Sprt->preloadAnim(SPRT_GROUP_FRONT,"fronttr.anm")))
         return -1;
 
     calc = createCalcFunc(45,calcFunc,this);

@@ -64,7 +64,7 @@ int WeaponStoneInf::Init(int index)
     setSlot(index);
     slot->setWeaponStone(this);
     g_Sprt->setFieldIndex(index);
-    if (!(group = g_Sprt->readAnim(23, "aura.anm")))
+    if (!(group = g_Sprt->readAnim(SPRT_GROUP_AURA, "aura.anm")))
     {
         g_Log.addLog("データが壊れています\r\n");
         return -1;
@@ -88,7 +88,7 @@ WeaponStoneInf::~WeaponStoneInf()
     DebugPrint("shitdown WeaponStoneInf\n");
     g_Func->deleteFunc(calc);
     g_Func->deleteFunc(draw);
-    g_Sprt->deleteSprtGroup(23);
+    g_Sprt->deleteSprtGroup(SPRT_GROUP_AURA);
 }
 
 void WeaponStoneInf::InitAll(bool all)
@@ -633,7 +633,7 @@ void WeaponStoneInf::calcEffect()
 
 int WeaponStoneInf::End()
 {
-    g_Sprt->setEraseGroup(23, false);
+    g_Sprt->setEraseGroup(SPRT_GROUP_AURA, false);
     state54 = 0;
     sprite.setErase();
     sprite = 0;

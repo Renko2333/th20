@@ -1,4 +1,5 @@
 #pragma once
+#include "sprtgroup.h"
 #include "../core/sprtlib.h"
 #include "../core/task.h"
 #include "select.h"

@@ -60,10 +60,10 @@ int EffectChargePointInf::Calc()
 
     if (timer.Passed() && timer < 50) {
         int base = timer * 4;
-        particles[base] = getEffect(player)->getSprtGroup(0)->startPlayerSprt("effect", 149, nullptr, 0, player);
-        particles[base + 1] = getEffect(player)->getSprtGroup(0)->startPlayerSprt("effect", 149, nullptr, 0, player);
-        particles[base + 2] = getEffect(player)->getSprtGroup(0)->startPlayerSprt("effect", 149, nullptr, 0, player);
-        particles[base + 3] = getEffect(player)->getSprtGroup(0)->startPlayerSprt("effect", 150, nullptr, 0, player);
+        particles[base] = getEffect(player)->getSprtGroup(EffectInf::MainGroup)->startPlayerSprt("effect", 149, nullptr, 0, player);
+        particles[base + 1] = getEffect(player)->getSprtGroup(EffectInf::MainGroup)->startPlayerSprt("effect", 149, nullptr, 0, player);
+        particles[base + 2] = getEffect(player)->getSprtGroup(EffectInf::MainGroup)->startPlayerSprt("effect", 149, nullptr, 0, player);
+        particles[base + 3] = getEffect(player)->getSprtGroup(EffectInf::MainGroup)->startPlayerSprt("effect", 150, nullptr, 0, player);
         SprtTint tint{sprite->getRGB().value};
         part = particles[base].getSprt();
         if (part) {

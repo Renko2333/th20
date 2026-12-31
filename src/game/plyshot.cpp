@@ -1125,7 +1125,7 @@ static void ShotHitValue(int) {}
 
 int ShotInf::HitSpark(const FVector &, const Vector2 *, float, float)
 {
-    auto id = slot->getEffect()->getSprtGroup(0)->sprtNew("effect",148,move.getPosition(),
+    auto id = slot->getEffect()->getSprtGroup(EffectInf::MainGroup)->sprtNew("effect",148,move.getPosition(),
         move.GetAngle()+g_GameRandom.GetRandSigned(PI/180*20)+PI,-1,nullptr);
     auto spr = id.getSprt();
     spr->setRGBA_R(BYTE(g_GameRandom.Rand(128))+127);
@@ -1149,14 +1149,14 @@ int ShotInf::HitSound(const FVector &pos, const Vector2 *, float, float)
 
 int ShotInf::HitGlint(const FVector &, const Vector2 *, float, float)
 {
-    auto id = slot->getEffect()->getSprtGroup(0)->sprtNew("effect",148,move.getPosition(),
+    auto id = slot->getEffect()->getSprtGroup(EffectInf::MainGroup)->sprtNew("effect",148,move.getPosition(),
         move.GetAngle()+g_EffectRandom.GetRandSigned(PI/180*20),-1,nullptr);
     return Hit();
 }
 
 int ShotInf::HitLargeGlint(const FVector &, const Vector2 *, float, float)
 {
-    auto id = slot->getEffect()->getSprtGroup(0)->sprtNew("effect",148,move.getPosition(),
+    auto id = slot->getEffect()->getSprtGroup(EffectInf::MainGroup)->sprtNew("effect",148,move.getPosition(),
         move.GetAngle()+g_EffectRandom.GetRandSigned(PI/180*20),-1,nullptr);
     auto spr = id.getSprt();
     spr->setInterpScale(20,0,{1,1},{3,3});

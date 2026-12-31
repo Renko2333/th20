@@ -12,7 +12,7 @@ int EffectScreenSwitchInf::Init(EffectParam *, int)
         FVector pos(320, 240, 0);
         for (int i = 0; i < 4; ++i)
         {
-            getEffect(0)->getSprtGroup(2)->initSprite(
+            getEffect(0)->getSprtGroup(EffectInf::ScreenSwitchGroup)->initSprite(
                 &parts[i], i + 3, nullptr);
             parts[i].setWorld(pos);
         }
@@ -28,7 +28,7 @@ int EffectScreenSwitchInf::Init(EffectParam *, int)
         }
     }
 
-    getEffect(0)->getSprtGroup(2)->initSprite(&mask, 11, nullptr);
+    getEffect(0)->getSprtGroup(EffectInf::ScreenSwitchGroup)->initSprite(&mask, 11, nullptr);
     return 0;
 }
 
@@ -148,7 +148,7 @@ int EffectScreenSwitchInf::ReceiveEvent(int code)
     switch (code) {
     case 1:
         for (int i = 0; i < 4; ++i)
-            getEffect(0)->getSprtGroup(2)->initSprite(&parts[i], i + 7, nullptr);
+            getEffect(0)->getSprtGroup(EffectInf::ScreenSwitchGroup)->initSprite(&parts[i], i + 7, nullptr);
         closing = 1;
         elapsed = 0;
         break;

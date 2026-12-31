@@ -19,7 +19,7 @@ TrophyInf::TrophyInf() noexcept
 
 int TrophyInf::Init(int id)
 {
-    if (!(group = g_Sprt->preloadAnim(20, "trophy.anm")))
+    if (!(group = g_Sprt->preloadAnim(SPRT_GROUP_TROPHY, "trophy.anm")))
     {
         g_Log.addLog(
             "画面構成データが見つかりません。データが壊れています\r\n");
@@ -83,7 +83,7 @@ void TrophyInf::Play()
 
 int InitTrophy()
 {
-    if (!g_Sprt->readAnim(20, "trophy.anm"))
+    if (!g_Sprt->readAnim(SPRT_GROUP_TROPHY, "trophy.anm"))
     {
         g_Log.addLog(
             "画面構成データが見つかりません。データが壊れています\r\n");
@@ -136,7 +136,7 @@ int InitTrophy()
 int ReleaseTrophy()
 {
     DeleteTask(g_Trophy);
-    g_Sprt->deleteSprtGroup(20);
+    g_Sprt->deleteSprtGroup(SPRT_GROUP_TROPHY);
     DELETE_ARRAY(g_TrophyMessages);
     return 0;
 }

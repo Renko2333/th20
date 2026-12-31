@@ -795,7 +795,7 @@ void CardInf::Start(int id, char *title, int frames, int actor)
             text.c_str());
     });
     g_Sound.Play(33, 0);
-    bonus = slot->getEffect()->getSprtGroup(0)->sprtNew("effect", 6);
+    bonus = slot->getEffect()->getSprtGroup(EffectInf::MainGroup)->sprtNew("effect", 6);
     if (slot->getEnemy()->getBoss(0))
     {
         position = slot->getEnemy()->getBoss(0)->getPosition();
@@ -816,7 +816,7 @@ void CardInf::Start(int id, char *title, int frames, int actor)
     {
         initialValue = 999999999;
     }
-    slot->getEffect()->getSprtGroup(0)->sprtNew("effect", 13);
+    slot->getEffect()->getSprtGroup(EffectInf::MainGroup)->sprtNew("effect", 13);
     int index = actor;
     int variant = id >= 88 && id <= 92 ? 1 : 0;
     if (g_Stage->actors[index].spell[variant][0] >= 0)

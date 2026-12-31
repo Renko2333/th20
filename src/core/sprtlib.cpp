@@ -937,7 +937,7 @@ SprtGroupInf *SprtCtrlInf::preloadTextureGroup(
 {
     DebugPrint("::preloadAnim : %s\n", filename);
 
-    if (group >= 42)
+    if (group >= GroupCount)
     {
         g_Log.addLogError("テクスチャ格納先が足りません\r\n");
         return nullptr;

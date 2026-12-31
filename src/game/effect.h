@@ -42,7 +42,8 @@ struct EffectSlot {
 
 class EffectInf : public TaskInf {
 public:
-    std::array<SprtGroupInf *, 3> groups = {nullptr};
+    enum Group { MainGroup, BulletGroup, ScreenSwitchGroup, GroupCount };
+    std::array<SprtGroupInf *, GroupCount> groups = {nullptr};
     int state1c = 0, nextSlot = 0, state24 = 0;
     ThreadInf worker;
     int loaded = 0;
@@ -58,7 +59,7 @@ public:
     int Load();
     int IsLoaded() { return loaded; }
     void wait() { while (!IsLoaded()) Sleep(1); }
-    SprtGroupInf *getSprtGroup(int i) { return groups[i]; }
+    SprtGroupInf *getSprtGroup(Group i) { return groups[i]; }
     void AllDelete();
     int getFreeSlot() {
         for (int i = 0; i < 1024; ++i) {
@@ -73,7 +74,7 @@ public:
         }
         return -1;
     }
-    int StartScript(int group, int script, const FVector &pos, float angle) {
+    int StartScript(Group group, int script, const FVector &pos, float angle) {
         int n = getFreeSlot();
         if (n == -1 || n >= 1024)
             return 0;

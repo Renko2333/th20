@@ -149,7 +149,7 @@ int StoneMenuInf::Init(int index)
     DebugPrint("initialize StoneMenuInf\n");
     setSlot(index);
     g_Sprt->setFieldIndex(index);
-    if (!(group = g_Sprt->readAnim(24, "stone.anm")))
+    if (!(group = g_Sprt->readAnim(SPRT_GROUP_STONE, "stone.anm")))
     {
         g_Log.addLog("データが壊れています\r\n");
         return -1;
@@ -234,7 +234,7 @@ StoneMenuInf::~StoneMenuInf()
     left.setErase();
     right.setErase();
     icon.setErase();
-    g_Sprt->deleteSprtGroup(24);
+    g_Sprt->deleteSprtGroup(SPRT_GROUP_STONE);
 }
 
 void StoneMenuInf::setSlot(int index)

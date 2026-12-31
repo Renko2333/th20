@@ -1194,7 +1194,8 @@ class SprtCtrlInf
     int state6000714 = 0;
     LinkInf<SprtEntryInf *> freeList;
     int state600072c = 0;
-    std::array<SprtGroupInf *, 42> groups = {};
+    static constexpr int GroupCount = 42;
+    std::array<SprtGroupInf *, GroupCount> groups = {};
     FMatrix matrix;
     SprtInf temp;
     // The constructor leaves the word between temp and state6000e00 uninitialized.

@@ -128,7 +128,7 @@ int NoticeInf::Init()
 
 void NoticeInf::LoadThread(void *)
 {
-    auto group = g_Sprt->preloadAnim(14,"notice.anm");
+    auto group = g_Sprt->preloadAnim(SPRT_GROUP_HELP_NOTICE,"notice.anm");
     g_Notice->group = group;
     if (!group) {
         g_Log.addLog("画面構成データが見つかりません。データが壊れています\r\n");
@@ -144,7 +144,7 @@ NoticeInf::~NoticeInf()
     DebugPrint("shutdown NoticeInf\n");
     g_Func->deleteFunc(calc);
     g_Func->deleteFunc(draw);
-    g_Sprt->deleteSprtGroup(14);
+    g_Sprt->deleteSprtGroup(SPRT_GROUP_HELP_NOTICE);
     g_Sprt->deleteSprtGroup(22);
     g_Notice = nullptr;
 }

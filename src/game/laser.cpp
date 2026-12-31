@@ -102,7 +102,7 @@ int LaserInf::FinishAll()
 
 int LaserInf::Init(int index)
 {
-    if (!(group = g_Sprt->preloadAnim(7, "bullet.anm")))
+    if (!(group = g_Sprt->preloadAnim(SPRT_GROUP_BULLET, "bullet.anm")))
     {
         g_Log.addLog("敵弾データが見つかりません。データが壊れています\r\n");
         return -1;
@@ -2570,7 +2570,7 @@ int LaserCurveInf::Init(void *data)
         hitWidthScale = 1.1f;
         break;
     case 2:
-        slot->getEnemy()->getSprtGroup(3)->initSpriteScript(&body, 11);
+        slot->getEnemy()->getSprtGroup(EnemyCtrlInf::FirstScriptGroup + 1)->initSpriteScript(&body, 11);
         hitWidthScale = .55f;
         break;
     }

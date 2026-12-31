@@ -1,4 +1,5 @@
 #pragma once
+#include "sprtgroup.h"
 #include "../core/task.h"
 #include "../core/sprtlib.h"
 
@@ -17,7 +18,7 @@ public:
     ~LoadingInf() override;
     static LoadingInf *start();
     int getCount() { return frames; }
-    void closeLogo() { g_Sprt->deleteSprtGroup(1); }
+    void closeLogo() { g_Sprt->deleteSprtGroup(SPRT_GROUP_SIG); }
     int Init();
     int Calc();
     int Draw();
