@@ -8,13 +8,21 @@
 
 class LoadingInf;
 
+enum SceneMode : int {
+    SCENE_UNINITIALIZED = -2, SCENE_NONE, SCENE_INIT, SCENE_LOADING, SCENE_MODE2,
+    SCENE_EXIT, SCENE_TITLE, SCENE_GAME = 7, SCENE_MODE8,
+    SCENE_RESTART = 10, SCENE_RESTART_REPLAY, SCENE_NEXT_STAGE, SCENE_REPLAY,
+    SCENE_CONTINUE, SCENE_ENDING, SCENE_RANKING, SCENE_ERROR,
+    SCENE_RESTART19 = 19, SCENE_RESTART22 = 22, SCENE_RETRY = 24
+};
+
 struct MotherFlag {
     unsigned bit0 : 1 = 0;
     unsigned bit1 : 1 = 0;
     unsigned bit2 : 1 = 0;
     unsigned bit3 : 1 = 0;
     unsigned bit4 : 1 = 0;
-    unsigned mode : 2 = 0;
+    unsigned closing : 2 = 0;
     unsigned bit7 : 1 = 1;
     unsigned bit8 : 1 = 0;
     unsigned bit9 : 1 = 0;
@@ -56,11 +64,11 @@ public:
     CameraInf camera[6];
     CameraInf *currentCamera = nullptr;
     int stateB04 = 0;
-    int previousMode = -2;
-    int currentMode = -2;
-    int lastMode = -2;
+    SceneMode previousMode = SCENE_UNINITIALIZED;
+    SceneMode currentMode = SCENE_UNINITIALIZED;
+    SceneMode lastMode = SCENE_UNINITIALIZED;
     int stateB14 = 0;
-    int stateB18 = 0;
+    int gameStart = 0;
     int stateB1c = 0;
     int stateB20 = 0;
     int stateB24 = 0;
@@ -96,15 +104,15 @@ public:
 
     SprtID stripScreen(int count, int script);
     SprtID stripField(int count, int script);
-    int getMode() { return currentMode; }
+    SceneMode getMode() { return currentMode; }
     SprtGroupInf *getScreenGroup() { return screenGroup; }
-    void initTaskMode() { previousMode = -2; currentMode = 0; }
-    void setScene(int mode) { currentMode = mode; }
-    void setScreenMode(int mode) {
+    void initTaskMode() { previousMode = SCENE_UNINITIALIZED; currentMode = SCENE_INIT; }
+    void setScene(SceneMode mode) { currentMode = mode; }
+    void setScreenMode(SceneMode mode) {
         if (!flags.bit9)
             currentMode = mode;
         else
-            currentMode = 2;
+            currentMode = SCENE_MODE2;
     }
     int changeMode();
     void motherStop();
@@ -213,7 +221,7 @@ public:
 };
 
 extern MotherInf g_Mother;
-inline int isExtraDisplay() { return g_Mother.stateB18; }
+inline int isGameStart() { return g_Mother.gameStart; }
 extern void (*g_DrawFirst)();
 extern void (*g_DrawSecond)();
 int startMother();

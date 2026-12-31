@@ -56,7 +56,7 @@ int EndingInf::Calc()
         if (!flags.playback)
         {
             flags.finished = 1;
-            g_Mother.setScreenMode(16);
+            g_Mother.setScreenMode(SCENE_RANKING);
             return FUNC_NEXT;
         }
         else

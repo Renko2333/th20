@@ -2,6 +2,7 @@
 #include "../core/sprtlib.h"
 #include "../core/task.h"
 #include "select.h"
+#include "scenes.h"
 #include "effect.h"
 
 class ReplayInf;
@@ -129,7 +130,3 @@ public:
     int SelectSpellStageDraw();
     int SelectTrophyDraw();
 };
-
-extern TitleInf *g_Title;
-extern int g_TitleMode;
-TitleInf *startTitle();

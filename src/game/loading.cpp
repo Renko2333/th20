@@ -186,7 +186,7 @@ int LoadingInf::LoadThread(LoadingInf *loading)
 
     return 0;
 error:
-    g_Mother.setScene(3);
+    g_Mother.setScene(SCENE_EXIT);
     loading->calc->setFuncActive();
 
     return 0;
@@ -227,7 +227,7 @@ int LoadingInf::Calc()
         g_Main.waitIndex = 1;
         g_Ascii->Play();
         g_Mother.flags.bit9 = 0;
-        g_Mother.setScene(4);
+        g_Mother.setScene(SCENE_TITLE);
         flag.active = 0;
     }
 

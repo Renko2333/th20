@@ -112,7 +112,7 @@ int FPSInf::drawFunc(void *param)
 
 int FPSInf::Draw()
 {
-    if ((g_Mother.getMode() != 15 && g_Mother.getMode() != 4) || getGamePlayData()->isShownFPS()) {
+    if ((g_Mother.getMode() != SCENE_ENDING && g_Mother.getMode() != SCENE_TITLE) || getGamePlayData()->isShownFPS()) {
         float value = fps;
         if (g_Ascii) {
             g_Ascii->setColor(value < 30.0f ? 0xff5050ff : value < 40.0f ? 0xffa0a0ff : 0xffffffff);

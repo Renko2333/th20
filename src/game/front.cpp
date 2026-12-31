@@ -228,7 +228,7 @@ void FrontInf::Play()
              getCharaData(0)->getLifeLimit());
     setBombs(getCharaData(0)->getBombCount(), getCharaData(0)->getBombPieces(),
              getCharaData(0)->getBombLimit());
-    if (g_Mother.getMode() != 8 && !g_GameData.hasFlag5() &&
+    if (g_Mother.getMode() != SCENE_MODE8 && !g_GameData.hasFlag5() &&
         !g_GameData.isSpellPractice())
     {
         logo->sprtNew(nullptr, 1);
@@ -253,7 +253,7 @@ void FrontInf::Play()
         id.setOrigin(pos);
         flags.bit13 = 0;
     }
-    if (isExtraDisplay())
+    if (isGameStart())
     {
         idF8 = group->sprtNew("front", g_GameData.getDifficulty() + 69);
         idF8.sendInterrupt3();
@@ -1648,7 +1648,7 @@ void MsgInf::setSize(float width, int)
 
 void FrontInf::startLogo()
 {
-    if (g_Mother.getMode() != 8 && !g_GameData.hasFlag5())
+    if (g_Mother.getMode() != SCENE_MODE8 && !g_GameData.hasFlag5())
         logo->sprtNew(nullptr,0);
 }
 

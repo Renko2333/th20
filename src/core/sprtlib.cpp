@@ -985,7 +985,7 @@ SprtGroupInf *SprtCtrlInf::preloadAnim(
 
     p->state = 1;
 
-    while (p->state && !g_Mother.flags.mode)
+    while (p->state && !g_Mother.flags.closing)
     {
         Sleep(1);
     }
@@ -1051,7 +1051,7 @@ bool SprtCtrlInf::isLoaded()
 {
     std::lock_guard lock(g_Mutex.getMutex(LOCK_SPRITE_LOAD));
 
-    if (g_Mother.flags.mode)
+    if (g_Mother.flags.closing)
     {
         return true;
     }

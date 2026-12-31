@@ -226,7 +226,7 @@ int EnemyInf::getValueInt(int id)
                          getEnemy(0)->getBossFirst()->getPosition()));
     case -9931: return slot->getEnemy()->getLastID();
     case -9930: return slot->getData()->getPower();
-    case -9927: return !g_Game->isReplay() && isExtraDisplay();
+    case -9927: return !g_Game->isReplay() && isGameStart();
     case -9943:
         return slot->getEnemy()->getBoss(0)
                    ? slot->getEnemy()->getBoss(0)->data.params.i0
@@ -450,7 +450,7 @@ float EnemyInf::getValueFloat(int id)
                                     getEnemy(0)->getBossFirst()->getPosition());
     case -9931: return float(slot->getEnemy()->getLastID());
     case -9930: return float(slot->getData()->getPower());
-    case -9927: return float(!g_Game->isReplay()) && isExtraDisplay();
+    case -9927: return float(!g_Game->isReplay()) && isGameStart();
     case -9909: return float(data.parent.getID());
     case -9926: return float(slot->getEnemy()->stage.params.i0);
     case -9925: return float(slot->getEnemy()->stage.params.i1);

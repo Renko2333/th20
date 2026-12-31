@@ -58,7 +58,7 @@ struct ReplayStageDataHeaderInf {
     int focused = 0;
     int cardTimes[20] = {};
     struct { PlayDataInf play; } start;
-    struct { unsigned showDifficulty : 1 = 0; } flags;
+    struct { unsigned gameStart : 1 = 0; } flags;
 };
 
 struct ReplayFrameDataInf {

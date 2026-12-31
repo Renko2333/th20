@@ -335,7 +335,7 @@ shutdown:
             }
             ++i;
         }
-        g_Mother.flags.mode = 0;
+        g_Mother.flags.closing = 0;
         goto restart;
     }
     g_Mother.config.Save();
@@ -1021,7 +1021,7 @@ LRESULT CALLBACK procWindow(HWND window, UINT message, WPARAM wParam, LPARAM lPa
         }
         return 1;
     case WM_CLOSE:
-        g_Mother.flags.mode = 1;
+        g_Mother.flags.closing = 1;
         return 1;
     }
     return DefWindowProc(window, message, wParam, lParam);

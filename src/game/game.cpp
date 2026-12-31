@@ -33,7 +33,7 @@ extern int maxRank[];
 
 static int isContinuing()
 {
-    return !isExtraDisplay() ? 1 : 0;
+    return !isGameStart() ? 1 : 0;
 }
 
 const char *getDataPath(const char *filename)
@@ -190,7 +190,7 @@ void GameDataInf::initTime()
 
 void GameDataInf::addPlayTime()
 {
-    if (!g_Game->isReplay() && g_Mother.getMode() != -1 && g_Mother.getMode() != 3)
+    if (!g_Game->isReplay() && g_Mother.getMode() != SCENE_NONE && g_Mother.getMode() != SCENE_EXIT)
     {
         double elapsed = g_Main.getTime() - timeStart;
         if (elapsed >= 0)
@@ -231,7 +231,7 @@ int GameInf::LoadStage()
     const char *background;
     while (g_Sprt->request[0].group >= 0)
     {
-        if (g_Mother.flags.mode)
+        if (g_Mother.flags.closing)
         {
             goto error;
         }
@@ -259,7 +259,7 @@ int GameInf::LoadStage()
     getCharaData(0)->SetAttackStone(g_Score->getSelectedStone(3, getCharaData(0)->getCharacter()));
     getWeaponStone(0)->createWeapons(getCharaData(0)->getCharacter());
     g_GameData.GetSlot(0)->SetData(getGamePlayData()->getPlayer(0));
-    if (isExtraDisplay())
+    if (isGameStart())
     {
         g_GameData.credits = continueLimit[g_GameData.getDifficulty()];
         g_GameData.setStartStage(g_Stage->stage);
@@ -520,18 +520,18 @@ GameInf::~GameInf()
     g_GameSpeed = 1;
     g_DrawFirst = nullptr;
     g_DrawSecond = nullptr;
-    if (g_Mother.getMode() == 10 || g_Mother.getMode() == 11) {
+    if (g_Mother.getMode() == SCENE_RESTART || g_Mother.getMode() == SCENE_RESTART_REPLAY) {
         g_Ascii->ShowLoading(480,392);
-        if (g_Mother.getMode() == 22)
+        if (g_Mother.getMode() == SCENE_RESTART22)
             g_GameData.setInternal1(1);
         g_GameData.setReset(1);
-    } else if (g_Mother.getMode() == 4) {
+    } else if (g_Mother.getMode() == SCENE_TITLE) {
         g_Ascii->ShowLoading(480,392);
         DebugPrint(" Goto Title\n");
-    } else if (g_Mother.getMode() == 16) {
+    } else if (g_Mother.getMode() == SCENE_RANKING) {
         g_Ascii->ShowLoading(480,392);
         DebugPrint(" Goto Title\n");
-    } else if (g_Mother.getMode() == 14) {
+    } else if (g_Mother.getMode() == SCENE_CONTINUE) {
         g_Ascii->ShowLoading(480,392);
         DebugPrint(" Continue\n");
         if (getGamePlayData()->getStartStage() != getGamePlayData()->getStage()) {
@@ -539,10 +539,10 @@ GameInf::~GameInf()
             g_GameData.setCarry(1);
         }
         g_GameData.setReset(1);
-    } else if (g_Mother.getMode() == 15) {
+    } else if (g_Mother.getMode() == SCENE_ENDING) {
     }
     if (!g_GameData.isFlag2()) {
-        if (g_Mother.getMode() != 15 && g_Mother.getMode() != 16)
+        if (g_Mother.getMode() != SCENE_ENDING && g_Mother.getMode() != SCENE_RANKING)
             DeleteTask(g_Replay);
         DeleteTask(g_BackGround);
         DeleteTask(g_BackGround2);
@@ -622,7 +622,7 @@ int GameInf::InitStage()
     state.started = 1;
     if (state.loadFailed) {
         g_Mother.SyncCloseSubThread();
-        g_Mother.setScreenMode(3);
+        g_Mother.setScreenMode(SCENE_EXIT);
         return 1;
     }
     g_BackGround->Play();
@@ -756,7 +756,7 @@ int GameInf::StageEnd()
     } else if (g_GameData.getStage() == 7) {
         g_Front->setDone();
         if (g_ExtraGalleryMode >= 0) {
-            g_Mother.setScreenMode(4);
+            g_Mother.setScreenMode(SCENE_TITLE);
             g_ExtraGalleryMode = -1;
             return 0;
         }
@@ -784,7 +784,7 @@ int GameInf::StageEnd()
             if (!g_Game->isReplay())
                 g_Score->getPlayerTable()->stageScore[g_GameData.getDifficulty()][g_GameData.getStage()-1].cleared = 1;
         }
-        g_Mother.setScene(12);
+        g_Mother.setScene(SCENE_NEXT_STAGE);
         getGamePlayData()->nextStage();
         g_GameData.setInternal2(1);
     }
@@ -795,7 +795,7 @@ int GameInf::Calc()
 {
     ++state30;
     getGamePlayData()->addCounterStage(1);
-    if (g_Mother.flags.mode)
+    if (g_Mother.flags.closing)
         return FUNC_REMOVE;
     if (isBlocked()) {
         if (state.suspended)
@@ -807,9 +807,9 @@ int GameInf::Calc()
             screenNew(5,60,0,0,0,103);
         if (!isReplay() && endingFrames >= 240) {
             if (g_GameData.getDifficulty() != 4)
-                g_Mother.setScreenMode(15);
+                g_Mother.setScreenMode(SCENE_ENDING);
             else
-                g_Mother.setScreenMode(16);
+                g_Mother.setScreenMode(SCENE_RANKING);
         }
     }
     if (time == 0) {
@@ -827,11 +827,11 @@ int GameInf::Calc()
     }
     if (g_GameData.flags.bit5) {
         if (PAD_KEY(0,PAD_MENU) || state.suspended || state.bit5 || state.clear)
-            g_Mother.setScreenMode(4);
+            g_Mother.setScreenMode(SCENE_TITLE);
         if (time == 3540)
             screenNew(5,60,0,0,0,109);
         else if (time == 3600)
-            g_Mother.setScreenMode(4);
+            g_Mother.setScreenMode(SCENE_TITLE);
     }
     g_Front->CalcScore();
     if (state.suspended)

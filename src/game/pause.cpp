@@ -218,7 +218,7 @@ int PauseInf::Calc()
         }
         if (g_ExtraGalleryMode >= 0 && PAD_PRESS(0, PAD_PAUSE))
         {
-            g_Mother.setScreenMode(4);
+            g_Mother.setScreenMode(SCENE_TITLE);
             g_ExtraGalleryMode = -1;
             return FUNC_NEXT;
         }
@@ -432,7 +432,7 @@ void PauseInf::OpenGameOver()
 {
     g_GameData.addPlayTime();
     if (g_Game->playMode == REPLAY_PLAYBACK) {
-        g_Mother.setScreenMode(4);
+        g_Mother.setScreenMode(SCENE_TITLE);
         return;
     }
     setState(GameOver);
@@ -490,7 +490,7 @@ void PauseInf::OpenClear()
 {
     g_GameData.addPlayTime();
     if (g_Game->playMode == REPLAY_PLAYBACK) {
-        g_Mother.setScreenMode(4);
+        g_Mother.setScreenMode(SCENE_TITLE);
         return;
     }
     g_Game->state.suspended = 1;
@@ -947,9 +947,9 @@ resume:
                     g_Sound.ResumeBGM();
                 } else if (state == GameOver) {
                     if (clearResult)
-                        g_Mother.setScene(10);
+                        g_Mother.setScene(SCENE_RESTART);
                     else if (g_GameData.getStage() == 7)
-                        g_Mother.setScene(14);
+                        g_Mother.setScene(SCENE_CONTINUE);
                     else {
                         {
                             getCharaData(0)->setLife(2);
@@ -985,7 +985,7 @@ resume:
                 g_Mother.getScreenGroup()->sprtNew("text",3);
                 cursor.setErase();
                 sprite.setErase();
-                g_Mother.setScreenMode(4);
+                g_Mother.setScreenMode(SCENE_TITLE);
                 if (g_GameData.getStage() >= 4 && g_GameData.getStage() <= 6 && state == GameOver &&
                     !g_GameData.isPractice() && !g_Game->isReplay() &&
                     g_Score->getStoneCount(getCharaData(0)->GetMainStone()) < 9) {
@@ -998,13 +998,13 @@ resume:
                 cursor.setErase();
                 sprite.setErase();
                 if (g_Game->isReplay())
-                    g_Mother.setScene(11);
+                    g_Mother.setScene(SCENE_RESTART_REPLAY);
                 else if (g_GameData.isPractice())
-                    g_Mother.setScene(10);
+                    g_Mother.setScene(SCENE_RESTART);
                 else if (g_GameData.getDifficulty() == 4)
-                    g_Mother.setScene(10);
+                    g_Mother.setScene(SCENE_RESTART);
                 else
-                    g_Mother.setScene(24);
+                    g_Mother.setScene(SCENE_RETRY);
             }
             setState(Closed);
         }

@@ -74,8 +74,8 @@ int ReplayInf::Init(ReplayMode type, const char *path)
         record->seed = g_GameRandom.GetSeed();
         DebugPrint("RandomSeed %d\n", record->seed);
         g_GameRandom.ResetCount();
-        record->flags.showDifficulty = isExtraDisplay();
-        if (isExtraDisplay())
+        record->flags.gameStart = isGameStart();
+        if (isGameStart())
         {
             record->point.x = 0;
             record->point.y = 0;
@@ -821,7 +821,7 @@ void ReplayInf::setStage()
         g_EffectRandom.Init(record->seed);
         g_GameRandom.ResetCount();
         record->stage = (short)g_GameData.getStage();
-        record->flags.showDifficulty = isExtraDisplay();
+        record->flags.gameStart = isGameStart();
     }
     else if (mode == REPLAY_PLAYBACK)
     {

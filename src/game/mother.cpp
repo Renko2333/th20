@@ -271,8 +271,8 @@ int motherEnd(MotherInf *)
 
 int MotherInf::motherCalc(void *param)
 {
-    if (static_cast<MotherInf *>(param)->flags.mode == 1 && !static_cast<MotherInf *>(param)->subThread.isRunning())
-        g_Mother.setScene(3);
+    if (static_cast<MotherInf *>(param)->flags.closing == 1 && !static_cast<MotherInf *>(param)->subThread.isRunning())
+        g_Mother.setScene(SCENE_EXIT);
     g_Sound.Process();
     g_Sound.FadeUpdate();
     g_Input->Calc();
@@ -298,8 +298,8 @@ void MotherInf::motherStop()
 {
     g_GameData.setReset(0);
     g_GameData.setInternal1(0);
-    if (!g_Mother.flags.mode)
-        g_Mother.flags.mode = 1;
+    if (!g_Mother.flags.closing)
+        g_Mother.flags.closing = 1;
     DeleteTask(g_KeyConfig);
     DeleteTask(g_Option);
     GameInf::end(g_Game);
@@ -676,132 +676,132 @@ int MotherInf::changeMode()
         DebugPrint("scene %d -> %d\r\n", previousMode, currentMode);
         clearColor = 0xff000000;
         switch (currentMode) {
-        case 0:
-            currentMode = 1;
+        case SCENE_INIT:
+            currentMode = SCENE_LOADING;
             if (!(loading = LoadingInf::start())) {
-                currentMode = 3;
+                currentMode = SCENE_EXIT;
                 goto finish;
             }
             break;
-        case 4:
+        case SCENE_TITLE:
             switch (previousMode) {
-            case 1:
-            case 2:
+            case SCENE_LOADING:
+            case SCENE_MODE2:
                 startTitle();
                 break;
-            case 7:
+            case SCENE_GAME:
                 GameInf::end(g_Game);
                 startTitle();
                 break;
-            case 15:
+            case SCENE_ENDING:
                 DeleteTask(g_Ending);
                 startTitle();
             }
             break;
-        case 16:
+        case SCENE_RANKING:
             switch (previousMode) {
-            case 7:
+            case SCENE_GAME:
                 GameInf::end(g_Game);
-                currentMode = 4;
-                g_TitleMode = 3;
+                currentMode = SCENE_TITLE;
+                g_TitleMode = TITLE_MODE_RANKING;
                 startTitle();
                 break;
-            case 15:
+            case SCENE_ENDING:
                 DeleteTask(g_Ending);
                 [[fallthrough]];
-            case 2:
-                currentMode = 4;
-                g_TitleMode = 3;
+            case SCENE_MODE2:
+                currentMode = SCENE_TITLE;
+                g_TitleMode = TITLE_MODE_RANKING;
                 startTitle();
             }
             break;
-        case 7:
+        case SCENE_GAME:
             switch (previousMode) {
-            case 4:
+            case SCENE_TITLE:
                 DeleteTask(g_Title);
             }
-            stateB18 = 1;
+            gameStart = 1;
             GameInf::start(REPLAY_RECORD);
             break;
-        case 13:
+        case SCENE_REPLAY:
             switch (previousMode) {
-            case 4:
+            case SCENE_TITLE:
                 DeleteTask(g_Title);
             }
-            currentMode = 7;
-            stateB18 = 1;
+            currentMode = SCENE_GAME;
+            gameStart = 1;
             GameInf::start(REPLAY_PLAYBACK);
             break;
-        case 12: {
+        case SCENE_NEXT_STAGE: {
             ReplayMode mode = g_Game->isReplay();
-            stateB18 = 0;
+            gameStart = 0;
             switch (previousMode) {
-            case 7:
+            case SCENE_GAME:
                 GameInf::end(g_Game);
             }
-            currentMode = 7;
+            currentMode = SCENE_GAME;
             GameInf::start(mode);
             break;
         }
-        case 10:
+        case SCENE_RESTART:
             GameInf::end(g_Game);
-            currentMode = 7;
-            stateB18 = 1;
+            currentMode = SCENE_GAME;
+            gameStart = 1;
             stateB1c = 0;
             getGamePlayData()->resetStage();
             GameInf::start(REPLAY_RECORD);
             break;
-        case 24:
+        case SCENE_RETRY:
             if (getGamePlayData()->getStage() != getGamePlayData()->getStartStage())
-                currentMode = 7;
+                currentMode = SCENE_GAME;
             GameInf::end(g_Game);
             if (getGamePlayData()->getStage() == getGamePlayData()->getStartStage())
-                currentMode = 7;
-            stateB18 = 1;
+                currentMode = SCENE_GAME;
+            gameStart = 1;
             stateB1c = 0;
             getGamePlayData()->resetStage();
             GameInf::start(REPLAY_RECORD);
             break;
-        case 22:
+        case SCENE_RESTART22:
             GameInf::end(g_Game);
-            currentMode = 7;
+            currentMode = SCENE_GAME;
             getGamePlayData()->resetStage();
             GameInf::start(REPLAY_RECORD);
             break;
-        case 11:
+        case SCENE_RESTART_REPLAY:
             GameInf::end(g_Game);
-            stateB18 = 1;
+            gameStart = 1;
             stateB1c = 0;
-            currentMode = 7;
+            currentMode = SCENE_GAME;
             getGamePlayData()->resetStage();
             GameInf::start(REPLAY_PLAYBACK);
             break;
-        case 19:
+        case SCENE_RESTART19:
             GameInf::end(g_Game);
-            stateB18 = 1;
+            gameStart = 1;
             stateB1c = 1;
-            currentMode = 7;
+            currentMode = SCENE_GAME;
             getGamePlayData()->resetStage();
             GameInf::start(REPLAY_RECORD);
             break;
-        case 14:
+        case SCENE_CONTINUE:
             GameInf::end(g_Game);
-            stateB18 = 1;
-            currentMode = 7;
+            gameStart = 1;
+            currentMode = SCENE_GAME;
             GameInf::start(REPLAY_RECORD);
             break;
-        case 15:
+        case SCENE_ENDING:
             switch (previousMode) {
-            case 7:
+            case SCENE_GAME:
                 GameInf::end(g_Game);
             }
             startEnding();
             break;
-        case 3:
+        case SCENE_EXIT:
 finish:
             motherStop();
             return FUNC_RETURN_ZERO;
-        case 17:
+        case SCENE_ERROR:
             motherStop();
             return FUNC_RETURN_ERROR;
         }
@@ -988,7 +988,7 @@ int MotherInf::BlitBackBuffer(void *)
     if (g_Mother.surface1) {
         g_Sprt->setCamera(LAYER_HUD_TEXT1, 0);
         g_Mother.GetDevice()->SetRenderState(D3DRS_ALPHATESTENABLE, FALSE);
-        if (g_Mother.getMode() == 7 || g_Mother.getMode() == 12) {
+        if (g_Mother.getMode() == SCENE_GAME || g_Mother.getMode() == SCENE_NEXT_STAGE) {
             g_Mother.sprite4->draw();
             g_Mother.sprite4->setColor(0xffffffff);
         }
