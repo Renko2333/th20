@@ -1,7 +1,6 @@
 #pragma once
 #include <array>
 #include <cstring>
-#include "config.h"
 #include "mapping.h"
 
 enum PadBit {
@@ -71,8 +70,6 @@ class InputInf;
 extern InputInf *g_Input;
 extern PadInf *g_Pad[4];
 extern PadInf g_PadData[4];
-extern PadInf g_PadDataBackup[4];
-extern PadKeyConfigInf g_PadDefaults;
 
 #define PAD_HOLD_FRAMES(i, bit) ((i) < 0 || !g_Pad[i] ? 0 : g_Pad[i]->PadGameFrames(bit))
 #define PAD_KEY_FRAMES(i, bit) ((i) < 0 || !g_Pad[i] ? 0 : g_Pad[i]->PadFrames(bit))

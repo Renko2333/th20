@@ -23,7 +23,7 @@ InputInf *g_Input;
 PadInf *g_Pad[4];
 static LPDIRECTINPUTDEVICE8 currentJoystick;
 PadInf g_PadData[4];
-PadInf g_PadDataBackup[4];
+static PadInf g_PadDataBackup[4];
 PadKeyConfigInf g_PadDefaults;
 static char buttonName[10];
 static JOYCAPS joyCaps[2];
@@ -1144,16 +1144,17 @@ const char *getKeyName(DeviceType type, int button)
     switch (type)
     {
     case PAD_XINPUT:
-        if (button < 12)
+        if (button < int(_countof(xButtonNames)))
         {
             return xButtonNames[button];
         }
+        [[fallthrough]];
     case PAD_KEYBOARD:
-        if (button < 256)
+        if (button < int(_countof(keyNames)))
         {
             return keyNames[button];
         }
     }
-    sprintf_s(buttonName, 10, "Button %d", button);
+    sprintf_s(buttonName, sizeof(buttonName), "Button %d", button);
     return buttonName;
 }

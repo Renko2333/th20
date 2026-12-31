@@ -8,11 +8,16 @@ class KeyConfigTaskInf : public TaskInf {
 public:
     int state10 = 0;
     CursorInf select;
-    short pad[16] = {}, xinput[16] = {}, keyboard[16] = {};
+    static constexpr int ButtonSlots = 16;
+    short pad[ButtonSlots] = {}, xinput[ButtonSlots] = {}, keyboard[ButtonSlots] = {};
     CTimer timer, flash;
     FVector position;
     CTimer shake;
-    int state = 0, sub = 0;
+    enum State { Start, DeviceMenu, ButtonMenu, Closing };
+    enum Phase { Prepare, Delay, Select, Confirm, Finish };
+    enum DeviceItem { Device, ResetAll, Quit, DeviceItemCount };
+    State state = Start;
+    Phase phase = Prepare;
     int devices[2] = {};
     int player = 0, refresh = 0;
 
@@ -20,8 +25,8 @@ public:
     ~KeyConfigTaskInf() override;
     void Play() override;
     int Init(const FVector &pos);
-    void setState(int n);
-    void setPhase(int n) { sub = n; timer = 0; }
+    void setState(State n);
+    void setPhase(Phase n) { phase = n; timer = 0; }
     int Calc();
     int Draw();
     int showPads();

@@ -1,7 +1,10 @@
 #pragma once
 #include <dinput.h>
+#include "config.h"
 #include "task.h"
 #include "pad.h"
+
+extern PadKeyConfigInf g_PadDefaults;
 
 class PadSourceInf {
 public:
@@ -47,7 +50,7 @@ public:
     LPDIRECTINPUTDEVICE8 keyboard = nullptr;
     LPDIRECTINPUTDEVICE8 joysticks[4] = {nullptr};
     int selected[3] = {};
-    int state2e30[2] = {};
+    int playerPad[2] = {};
     PadKeyConfigInf keys[4];
 
     InputInf() noexcept;
@@ -58,7 +61,7 @@ public:
     int FinishInput();
     int InitDevices();
     LPDIRECTINPUTDEVICE8 getDInputKeyboard() { return keyboard; }
-    int getInputIndex(int player) { return state2e30[player]; }
+    int getInputIndex(int player) { return playerPad[player]; }
     int InitDInput();
     int InitXInput();
     int Calc();

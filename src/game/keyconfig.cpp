@@ -42,7 +42,7 @@ int KeyConfigTaskInf::Init(const FVector &pos)
     position = pos;
     refresh = 1;
     player = 0;
-    setState(0);
+    setState(Start);
     return 0;
 }
 
@@ -62,10 +62,10 @@ int KeyConfigTaskInf::drawFunc(void *p)
     return static_cast<KeyConfigTaskInf *>(p)->Draw();
 }
 
-void KeyConfigTaskInf::setState(int n)
+void KeyConfigTaskInf::setState(State n)
 {
     state = n;
-    sub = 0;
+    phase = Prepare;
     timer = 0;
 }
 
@@ -92,16 +92,16 @@ error:
 int KeyConfigTaskInf::Calc()
 {
     switch (state) {
-    case 0:
-        setState(1);
+    case Start:
+        setState(DeviceMenu);
         break;
-    case 1:
+    case DeviceMenu:
         showPads();
         break;
-    case 2:
+    case ButtonMenu:
         showKeys();
         break;
-    case 3:
+    case Closing:
         if (timer >= 10) {
             DeleteTask(this);
             return FUNC_NEXT;
@@ -116,9 +116,9 @@ int KeyConfigTaskInf::Calc()
 int KeyConfigTaskInf::Draw()
 {
     switch (state) {
-    case 0: break;
-    case 1: showPadsDraw(); break;
-    case 2: showKeysDraw();
+    case Start: break;
+    case DeviceMenu: showPadsDraw(); break;
+    case ButtonMenu: showKeysDraw();
     }
     g_Ascii->setStyle(0);
     g_Ascii->setColor(0xffffffff);
@@ -127,24 +127,25 @@ int KeyConfigTaskInf::Draw()
 
 int KeyConfigTaskInf::showPads()
 {
-    switch (sub) {
-    case 0:
-        select.SetCount(3);
+    switch (phase) {
+    case Prepare:
+        select.SetCount(DeviceItemCount);
         select = player;
         devices[0] = g_Input->getSelectedDevice(0);
         devices[1] = g_Input->getSelectedDevice(1);
         flash = 0;
-        setPhase(1);
-    case 1:
+        setPhase(Delay);
+        [[fallthrough]];
+    case Delay:
         if (timer > 6) {
-            setPhase(2);
+            setPhase(Select);
             if (refresh) {
                 g_Input->InitDevices();
                 refresh = 0;
             }
         }
         break;
-    case 2:
+    case Select:
         select.setPrevious();
         if (PAD_REPEAT(2,PAD_UP))
             select--;
@@ -155,7 +156,7 @@ int KeyConfigTaskInf::showPads()
             shake = 8;
         }
         switch (select.Get()) {
-        case 0:
+        case Device:
             if (PAD_PRESS(2,PAD_LEFT)) {
                 devices[select.Get()]--;
                 if (devices[select.Get()] < 0)
@@ -172,13 +173,13 @@ int KeyConfigTaskInf::showPads()
             }
             g_Input->setTargetDevice(0,devices[0]);
             if (PAD_PRESS(2,PAD_MENU)) {
-                setPhase(3);
+                setPhase(Confirm);
                 flash = 0;
                 g_Sound.Play(7,0);
                 goto configure;
             }
             break;
-        case 1:
+        case ResetAll:
             if (PAD_PRESS(2,PAD_MENU)) {
                 g_Sound.Play(7,0);
                 g_Input->resetKeys(0);
@@ -188,54 +189,66 @@ int KeyConfigTaskInf::showPads()
                 g_Input->InitDevices();
             }
             break;
-        case 2:
+        case Quit:
             if (PAD_PRESS(2,PAD_MENU)) {
-                setPhase(4);
+                setPhase(Finish);
                 g_Sound.Play(7,0);
                 goto done;
             }
         }
         break;
-    case 3:
+    case Confirm:
 configure:
         flash++;
         if (timer >= 10) {
             player = select.Get();
             select.push();
-            setState(2);
+            setState(ButtonMenu);
         }
         break;
-    case 4:
+    case Finish:
 done:
         g_Mother.config.device[0] = g_Input->getSelectedDevice(0);
         g_Mother.config.device[1] = g_Input->getSelectedDevice(1);
-        setState(3);
+        setState(Closing);
     }
     return FUNC_NEXT;
 }
 
+enum BindingSlot {
+    BindShot, BindBomb, BindSlow, BindPause,
+    BindUp, BindDown, BindLeft, BindRight,
+    KeyboardBindingCount,
+    PadBindingCount = BindUp
+};
+
+enum BindingMenuItem {
+    PadDefault = PadBindingCount, PadQuit, PadItemCount,
+    KeyboardQuit = KeyboardBindingCount, KeyboardItemCount
+};
+
 static void loadButtons(short *out, const PadKeyInf &keys)
 {
-    out[0] = keys.shot;
-    out[1] = keys.bomb;
-    out[2] = keys.slow;
-    out[3] = keys.pause;
-    out[4] = keys.up;
-    out[5] = keys.down;
-    out[6] = keys.left;
-    out[7] = keys.right;
+    out[BindShot] = keys.shot;
+    out[BindBomb] = keys.bomb;
+    out[BindSlow] = keys.slow;
+    out[BindPause] = keys.pause;
+    out[BindUp] = keys.up;
+    out[BindDown] = keys.down;
+    out[BindLeft] = keys.left;
+    out[BindRight] = keys.right;
 }
 
 static void storeButtons(const short *in, PadKeyInf &keys)
 {
-    keys.shot = in[0];
-    keys.bomb = in[1];
-    keys.slow = in[2];
-    keys.pause = in[3];
-    keys.up = in[4];
-    keys.down = in[5];
-    keys.left = in[6];
-    keys.right = in[7];
+    keys.shot = in[BindShot];
+    keys.bomb = in[BindBomb];
+    keys.slow = in[BindSlow];
+    keys.pause = in[BindPause];
+    keys.up = in[BindUp];
+    keys.down = in[BindDown];
+    keys.left = in[BindLeft];
+    keys.right = in[BindRight];
 }
 
 void KeyConfigTaskInf::swapKey(int index, int button)
@@ -249,7 +262,7 @@ void KeyConfigTaskInf::swapKey(int index, int button)
         keys = keyboard;
     if (keys[index] == button)
         return;
-    for (int i = 0; i < (g_Input->getSelected(player)->isKeyboard() ? 8 : 4); ++i)
+    for (int i = 0; i < (g_Input->getSelected(player)->isKeyboard() ? KeyboardBindingCount : PadBindingCount); ++i)
         if (i != index && keys[i] == button)
             keys[i] = keys[index];
     keys[index] = (short)button;
@@ -274,24 +287,25 @@ int KeyConfigTaskInf::showKeys()
         config = &g_Input->getConfig(player)->keyboard;
         defaults = &g_PadDefaults.keyboard;
     }
-    switch (sub) {
-    case 0:
+    switch (phase) {
+    case Prepare:
         if (g_Input->getSelected(player)->isKeyboard())
-            select.SetCount(9);
+            select.SetCount(KeyboardItemCount);
         else
-            select.SetCount(6);
+            select.SetCount(PadItemCount);
         select = 0;
         flash = 0;
-        setPhase(1);
+        setPhase(Delay);
         loadButtons(pad,g_Input->getConfig(player)->pad);
         loadButtons(xinput,g_Input->getConfig(player)->xinput);
         loadButtons(keyboard,g_Input->getConfig(player)->keyboard);
-        setPhase(1);
-    case 1:
+        setPhase(Delay);
+        [[fallthrough]];
+    case Delay:
         if (timer > 6)
-            setPhase(2);
+            setPhase(Select);
         break;
-    case 2: {
+    case Select: {
         select.setPrevious();
         auto buttons = g_Input->getSelected(player)->getRawState();
         int pressed = 0;
@@ -304,11 +318,11 @@ int KeyConfigTaskInf::showKeys()
                 g_Sound.Play(10,0);
                 shake = 8;
             }
-            for (int i = 0; i < 72; ++i)
+            for (int i = 0; i < int(_countof(g_AssignableKeys)); ++i)
                 if (buttons[g_AssignableKeys[i]] & 0x80)
                     pressed = 1;
             switch (select.Get()) {
-            case 8:
+            case KeyboardQuit:
                 if (PAD_REPEAT(3,PAD_CONFIRM))
                     pressed = 1;
                 if (timer >= 15)
@@ -316,7 +330,7 @@ int KeyConfigTaskInf::showKeys()
                 break;
             default:
                 if (timer >= 15) {
-                    for (int i = 0; i < 72; ++i) {
+                    for (int i = 0; i < int(_countof(g_AssignableKeys)); ++i) {
                         if (buttons[g_AssignableKeys[i]] & 0x80) {
                             swapKey(select.Get(),g_AssignableKeys[i]);
                             timer = 0;
@@ -348,14 +362,14 @@ int KeyConfigTaskInf::showKeys()
                         break;
                     }
                 break;
-            case 4:
+            case PadDefault:
                 if (pressed && timer >= 20) {
                     loadButtons(keys,*defaults);
                     g_Sound.Play(7,0);
                     timer = 0;
                 }
                 break;
-            case 5:
+            case PadQuit:
 apply:
                 if (pressed) {
                     storeButtons(keys,*config);
@@ -363,22 +377,22 @@ apply:
                     g_Mother.config.keys[player].xinput = g_Input->getConfig(player)->xinput;
                     g_Mother.config.keys[player].keyboard = g_Input->getConfig(player)->keyboard;
                     g_Sound.Play(9,0);
-                    setPhase(3);
+                    setPhase(Confirm);
                 }
             }
         }
         break;
     }
-    case 3:
+    case Confirm:
         flash++;
         if (timer >= 10) {
             select.pop();
-            setState(1);
+            setState(DeviceMenu);
         }
         break;
-    case 4:
+    case Finish:
         select.pop();
-        setState(1);
+        setState(DeviceMenu);
     }
     return FUNC_NEXT;
 }
@@ -396,7 +410,7 @@ int KeyConfigTaskInf::showPadsDraw()
     g_Ascii->Printf(pos,"Controller Select");
     pos.y += 56;
     saved = pos;
-    ApplyMenuColor(pos,0,select,flash.Get(),shake.Get());
+    ApplyMenuColor(pos,Device,select,flash.Get(),shake.Get());
     if (g_Input->getSelectedDevice(0) < 1)
         g_Ascii->Printf(pos,"<%s> Setting",deviceNames[g_Input->getSelectedDevice(0)]);
     else
@@ -407,12 +421,12 @@ int KeyConfigTaskInf::showPadsDraw()
     saved.y += 28;
     pos = saved;
     g_Ascii->setColor(0xffffffff);
-    ApplyMenuColor(pos,1,select,flash.Get(),shake.Get());
+    ApplyMenuColor(pos,ResetAll,select,flash.Get(),shake.Get());
     g_Ascii->Printf(pos,"KeyConfig ALL Reset");
     saved.y += 28;
     pos = saved;
     g_Ascii->setColor(0xffffffff);
-    ApplyMenuColor(pos,2,select,flash.Get(),shake.Get());
+    ApplyMenuColor(pos,Quit,select,flash.Get(),shake.Get());
     g_Ascii->Printf(pos,"Quit");
     saved.y += 64;
     pos = saved;
@@ -427,13 +441,13 @@ int KeyConfigTaskInf::showPadsDraw()
     g_Ascii->setBackColor(0xff000000);
     g_Ascii->setAnchor(0,0);
     switch (select.Get()) {
-    case 0:
+    case Device:
         g_Ascii->JPrintf(FVector(position.x+168,position.y+320,0),"左右で設定する入力機器を選択");
         break;
-    case 1:
+    case ResetAll:
         g_Ascii->JPrintf(FVector(position.x+168,position.y+300,0),"ボタン設定を初期設定に戻します");
         break;
-    case 2:
+    case Quit:
         g_Ascii->JPrintf(FVector(position.x+168,position.y+300,0),"ボタン設定から戻ります");
     }
     g_Ascii->setColor(0xffffffff);
@@ -444,13 +458,13 @@ int KeyConfigTaskInf::showPadsDraw()
 
 int KeyConfigTaskInf::showKeysDraw()
 {
-    static const char *padNames[] = {"Shot","Spellcard","Slow","Pause","Default","Quit"};
-    static const char *buttonNames[] = {"Shot","Spellcard","Slow","Pause","Up","Down","Left","Right","Quit"};
-    static const char *padHelp[] = {
+    static const char *padNames[PadItemCount] = {"Shot","Spellcard","Slow","Pause","Default","Quit"};
+    static const char *buttonNames[KeyboardItemCount] = {"Shot","Spellcard","Slow","Pause","Up","Down","Left","Right","Quit"};
+    static const char *padHelp[PadItemCount] = {
         "ショットボタン、決定ボタン","スペルカード、キャンセルボタン","低速移動ボタン","ポーズボタン",
         "初期設定に戻します","キーコンフィグから戻ります"
     };
-    static const char *buttonHelp[] = {
+    static const char *buttonHelp[KeyboardItemCount] = {
         "ショットボタン、決定ボタン","スペルカード、キャンセルボタン","低速移動ボタン","ポーズボタン",
         "上方向ボタン","下方向ボタン","左方向ボタン","右方向ボタン","キーコンフィグから戻ります"
     };
@@ -481,7 +495,7 @@ int KeyConfigTaskInf::showKeysDraw()
     pos.y += 28;
     pos.y += 22;
     g_Ascii->setAnchor(1,1);
-    int count = g_Input->getSelected(player)->isKeyboard() ? 9 : 6;
+    int count = g_Input->getSelected(player)->isKeyboard() ? KeyboardItemCount : PadItemCount;
     for (int i = 0; i < count; ++i) {
         saved = pos;
         ApplyMenuColor(pos,i,select,0,shake.Get());
