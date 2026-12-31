@@ -1247,19 +1247,19 @@ int EnemyDataInf::Exec()
             motions.resize(index + 1);
         auto &move = motions[index].move;
         float angle = getValueF(0);
-        float speed = getValueF(1);
+        float angularSpeed = getValueF(1);
         float radius = getValueF(2);
-        float rate = getValueF(3);
+        float radialSpeed = getValueF(3);
         if (!move.isCircle())
             move.setVelocity(move.getPosition());
         if (angle > -999999.)
             move.setRotation(angle);
-        if (speed > -999999.)
-            move.setSpeed(speed);
+        if (angularSpeed > -999999.)
+            move.setSpeed(angularSpeed);
         if (radius > -999999.)
             move.setRadius(radius);
-        if (rate > -999999.)
-            move.setOrbitRate(rate);
+        if (radialSpeed > -999999.)
+            move.setRadialSpeed(radialSpeed);
         move.setCircle();
         move.UpdatePositionFromCenter();
         RunMoveSum();
@@ -1272,15 +1272,15 @@ int EnemyDataInf::Exec()
             motions.resize(index + 1);
         auto &move = motions[index].move;
         auto &speed = motions[index].speed;
-        auto &orbit = motions[index].radius;
-        float v = getValueF(2);
+        auto &orbit = motions[index].orbit;
+        float angularSpeed = getValueF(2);
         float radius = getValueF(3);
-        float rate = getValueF(4);
-        Vector2 speedTo(0, v > -999999. ? v : move.getSpeed());
+        float radialSpeed = getValueF(4);
+        Vector2 speedTo(0, angularSpeed > -999999. ? angularSpeed : move.getSpeed());
         Vector2 speedFrom(0, move.getSpeed());
         Vector2 to(radius > -999999. ? radius : move.getRadius(),
-                   rate > -999999. ? rate : move.getRadianSpeed());
-        Vector2 from(move.getRadius(), move.getRadianSpeed());
+                   radialSpeed > -999999. ? radialSpeed : move.getRadialSpeed());
+        Vector2 from(move.getRadius(), move.getRadialSpeed());
         int frames = getValueI(0);
         int mode = getValueI(1);
         if (frames <= 0)
@@ -1331,21 +1331,21 @@ int EnemyDataInf::Exec()
             motions.resize(index + 1);
         auto &move = motions[index].move;
         float angle = getValueF(0);
-        float speed = getValueF(1);
+        float angularSpeed = getValueF(1);
         float radius = getValueF(2);
-        float rate = getValueF(3);
+        float radialSpeed = getValueF(3);
         float axis = getValueF(4);
         float aspect = getValueF(5);
         if (!move.isCircle())
             move.setVelocity(move.getPosition());
         if (angle > -999999.)
             move.setRotation(angle);
-        if (speed > -999999.)
-            move.setSpeed(speed);
+        if (angularSpeed > -999999.)
+            move.setSpeed(angularSpeed);
         if (radius > -999999.)
             move.setRadius(radius);
-        if (rate > -999999.)
-            move.setOrbitRate(rate);
+        if (radialSpeed > -999999.)
+            move.setRadialSpeed(radialSpeed);
         if (axis > -999999.)
             move.setEllipseAngle(axis);
         if (aspect > -999999.)
@@ -1363,18 +1363,18 @@ int EnemyDataInf::Exec()
             motions.resize(index + 1);
         auto &move = motions[index].move;
         auto &speed = motions[index].speed;
-        auto &orbit = motions[index].radius;
-        auto &ellipse = motions[index].axis;
-        float v = getValueF(2);
+        auto &orbit = motions[index].orbit;
+        auto &ellipse = motions[index].ellipse;
+        float angularSpeed = getValueF(2);
         float radius = getValueF(3);
-        float rate = getValueF(4);
+        float radialSpeed = getValueF(4);
         float axis = getValueF(5);
         float aspect = getValueF(6);
-        Vector2 speedTo(0, v > -999999. ? v : move.getSpeed());
+        Vector2 speedTo(0, angularSpeed > -999999. ? angularSpeed : move.getSpeed());
         Vector2 speedFrom(0, move.getSpeed());
         Vector2 to(radius > -999999. ? radius : move.getRadius(),
-                   rate > -999999. ? rate : move.getRadianSpeed());
-        Vector2 from(move.getRadius(), move.getRadianSpeed());
+                   radialSpeed > -999999. ? radialSpeed : move.getRadialSpeed());
+        Vector2 from(move.getRadius(), move.getRadialSpeed());
         Vector2 axesTo(axis > -999999. ? axis : move.getEllipseAngle(),
                        aspect > -999999. ? aspect : move.getEllipseAspect());
         Vector2 axesFrom(move.getEllipseAngle(), move.getEllipseAspect());

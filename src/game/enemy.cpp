@@ -642,10 +642,10 @@ int EnemyDataInf::RunMove()
             part.move.setRotation(normalizeAngle(part.angle.Update()));
         if (part.speed.length())
             part.move.setSpeed(part.speed.Update());
-        if (part.radius.length()) {
-            auto v = part.radius.Update();
+        if (part.orbit.length()) {
+            auto v = part.orbit.Update();
             part.move.setRadius(v.x);
-            part.move.setOrbitRate(v.y);
+            part.move.setRadialSpeed(v.y);
         }
         if (part.motion.length()) {
             FVector delta = part.motion.Update()-part.move.getPosition();

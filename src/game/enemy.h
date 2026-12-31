@@ -45,7 +45,7 @@ struct InterpolatedMoveInf {
     MoveInf move;
     AxisInterpolateInf<FVector, 3> motion;
     InterpolateInf<float> angle, speed;
-    InterpolateInf<Vector2> radius, axis;
+    InterpolateInf<Vector2> orbit, ellipse;
 };
 
 struct ScriptInterruptInf {

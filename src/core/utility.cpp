@@ -877,30 +877,30 @@ void MoveInf::UpdatePosition()
         return;
     FVector delta;
     switch (flags.mode) {
-    case 0:
+    case Linear:
         delta = getVelocity();
         position += delta;
         break;
-    case 2:
+    case Circle:
         setSpeedXY(delta,angle,radius);
         delta.z = 0;
         position = getVelocity() + delta;
         break;
-    case 3:
+    case Ellipse:
         setSpeedXY(delta,normalizeAngle(angle - axis),radius);
         delta.x *= aspect;
         rotatePointXY(delta,delta,axis);
         delta.z = 0;
         position = getVelocity() + delta;
         break;
-    case 4: {
+    case Wave: {
         FVector offset, previous;
         previous = position;
-        center += getVelocity();
+        waveCenter += getVelocity();
         float direction = normalizeAngle(axis + PI/2);
         setSpeedXY(offset, direction, sinf(phase) * radius * g_GameSpeed.Get());
         offset.z = 0;
-        position = offset + center;
+        position = offset + waveCenter;
         offset = position - previous;
         angle = getPolarAngle(offset);
         break;
@@ -912,7 +912,7 @@ void MoveInf::UpdatePosition()
 void MoveInf::UpdatePositionFromCenter()
 {
     if (isWave())
-        center = position;
+        waveCenter = position;
     UpdatePosition();
 }
 
@@ -922,7 +922,7 @@ void MoveInf::UpdateVelocity()
         return;
     float step;
     switch (flags.mode) {
-    case 0:
+    case Linear:
         setSpeedXY(getVelocity(),angle,speed * g_GameSpeed.Get());
         if (drag > 0)
             velocity -= velocity * drag;
@@ -931,16 +931,16 @@ void MoveInf::UpdateVelocity()
             angle = step - step*drag + float(angle);
         }
         break;
-    case 1:
+    case Mode1:
         break;
-    case 2:
-    case 3:
+    case Circle:
+    case Ellipse:
         step = rate * g_GameSpeed.Get();
         radius = step - step*drag + radius;
         step = speed * g_GameSpeed.Get();
         angle = step - step*drag + float(angle);
         break;
-    case 4:
+    case Wave:
         step = rate * g_GameSpeed.Get();
         phase += step - step*drag;
         setSpeedXY(getVelocity(),axis,speed * g_GameSpeed.Get());

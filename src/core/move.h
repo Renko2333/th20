@@ -3,7 +3,9 @@
 #include <cstring>
 
 struct MoveInf {
-    FVector position, center;
+    enum Mode : unsigned { Linear, Mode1, Circle, Ellipse, Wave };
+
+    FVector position, waveCenter;
     float speed = 0;
     Radian angle;
     float radius = 0, rate = 0;
@@ -11,9 +13,10 @@ struct MoveInf {
     float aspect = 0;
     Radian phase;
     float drag = 0;
+    // Circular and elliptical motion use this vector as the orbit center.
     FVector velocity;
     struct {
-        unsigned mode : 4;
+        Mode mode : 4;
         unsigned turning : 1;
         unsigned fixed : 1;
     } flags = {};
@@ -37,12 +40,12 @@ struct MoveInf {
     float getRadius() { return radius; }
     FVector &getPosition() { return position; }
     operator FVector() { return position; }
-    void setLinear() { flags.mode = 0; }
-    void setCircle() { flags.mode = 2; }
-    void setEllipseMode() { flags.mode = 3; }
-    int isCircle() { return flags.mode == 2; }
-    int isEllipse() { return flags.mode == 3; }
-    float getRadianSpeed() { return rate; }
+    void setLinear() { flags.mode = Linear; }
+    void setCircle() { flags.mode = Circle; }
+    void setEllipseMode() { flags.mode = Ellipse; }
+    int isCircle() { return flags.mode == Circle; }
+    int isEllipse() { return flags.mode == Ellipse; }
+    float getRadialSpeed() { return rate; }
     float getEllipseAspect() { return aspect; }
     float getEllipseAngle() noexcept { return axis; }
     void setEllipseAngle(float value) noexcept { axis = normalizeAngle(value); }
@@ -52,7 +55,7 @@ struct MoveInf {
     void setSpeed(float n) { speed = n; }
     float getSpeed() { return speed; }
     void setRadius(float n) { radius = n; }
-    void setOrbitRate(float n) { rate = n; }
+    void setRadialSpeed(float n) { rate = n; }
     Radian &GetAngle() { return angle; }
     void setRotation(float v) noexcept { angle = v; }
     int isOutside(float x, float y, float w, float h) {
@@ -64,7 +67,7 @@ struct MoveInf {
     void setVelocityZ(float value) { velocity.z = value; }
     void addRadius(float delta) { radius += delta; }
     void addRotation(float delta) noexcept { angle += delta; }
-    int isWave() { return flags.mode == 4; }
+    int isWave() { return flags.mode == Wave; }
     void UpdatePosition();
     void UpdateVelocity();
     void UpdatePositionFromCenter();

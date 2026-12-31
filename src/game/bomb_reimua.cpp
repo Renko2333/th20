@@ -213,7 +213,7 @@ int BombReimuAInf::Calc()
                     orb->move.setCircle();
                     orb->move.setRadius(0);
                     orb->move.setRotation(angle);
-                    orb->move.setOrbitRate(PI / 64);
+                    orb->move.setRadialSpeed(PI / 64);
                     orb->rotationStep = PI / 30;
                     angle += PI * 2 / OrbsPerWave;
                 }
@@ -229,7 +229,7 @@ int BombReimuAInf::Calc()
                     orb->move.setCircle();
                     orb->move.setRadius(0);
                     orb->move.setRotation(angle);
-                    orb->move.setOrbitRate(-PI / 64);
+                    orb->move.setRadialSpeed(-PI / 64);
                     orb->rotationStep = -PI / 30;
                     angle += PI * 2 / OrbsPerWave;
                 }
