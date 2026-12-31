@@ -557,17 +557,17 @@ reset:
         }
         g_Mother.config = *loaded;
         FREE_OBJECT(loaded);
-        if (g_Mother.config.colorFormat >= 2 ||
+        if (g_Mother.config.colorFormat >= DISPLAY_COLOR_COUNT ||
             g_Mother.config.soundMode >= 3 ||
             g_Mother.config.effectsEnabled >= 2 ||
             g_Mother.config.displayMode >= DISPLAY_MODE_COUNT ||
             g_Mother.config.frameSkip >= 3 ||
             g_Mother.config.option7d >= 3 ||
-            g_Mother.config.version != 0x200002 ||
+            g_Mother.config.version != ConfigInf::Version ||
             size != sizeof(ConfigInf))
             goto reset;
     }
-    stateB34 = 0;
+    noVSync = 0;
     if (isDisableFog())
         g_Log.addLog("フォグの使用を抑制します\r\n");
     if (Force16Bit())
@@ -582,7 +582,7 @@ reset:
         g_Log.addLog("ＢＧＭをメモリに読み込みます\r\n");
     if (isDisableVSync()) {
         g_Log.addLog("垂直同期を取りません\r\n");
-        g_Mother.stateB34 = 1;
+        g_Mother.noVSync = 1;
     }
     if (isDisableAutoFont())
         g_Log.addLog("文字描画の環境を自動検出しません\r\n");

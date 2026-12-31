@@ -211,7 +211,7 @@ int PauseInf::Calc()
     case Closed:
         if (!g_GameData.hasFlag5() && !g_Game->state.bit16 &&
             g_ExtraGalleryMode < 0 &&
-            (PAD_PRESS(0, PAD_PAUSE) || g_Mother.flags.bit3) &&
+            (PAD_PRESS(0, PAD_PAUSE) || g_Mother.flags.deviceReset) &&
             g_Game->isActive() && g_Game->getCount() >= 30)
         {
             OpenRegular();

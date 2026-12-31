@@ -70,6 +70,10 @@ struct ConfigFlag {
     }
 };
 
+enum DisplayColor : unsigned char {
+    DISPLAY_32BIT, DISPLAY_16BIT, DISPLAY_COLOR_COUNT, DISPLAY_FIRST_RUN = 0xff
+};
+
 enum DisplayMode : int {
     FULL_640, FULL_960, FULL_1280,
     WINDOW_640, WINDOW_960, WINDOW_1280, WINDOW_1920, WINDOW_2560,
@@ -83,13 +87,14 @@ enum InputMethod : unsigned char {
 struct ConfigInf {
     int Save();
     ConfigInf() noexcept {}
-    int version = 0x200002;
+    static constexpr int Version = 0x200002;
+    int version = Version;
     int size = sizeof(ConfigInf);
     PadKeyConfigInf keys[2];
     int device[2] = {};
     short deadZoneX = 600;
     short deadZoneY = 600;
-    unsigned char colorFormat = 0;
+    DisplayColor colorFormat = DISPLAY_32BIT;
     unsigned char soundMode = 1;
     unsigned char effectsEnabled = 1;
     DisplayMode displayMode = BORDERLESS_DOT;

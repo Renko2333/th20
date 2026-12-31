@@ -17,10 +17,10 @@ enum SceneMode : int {
 };
 
 struct MotherFlag {
-    unsigned bit0 : 1 = 0;
+    unsigned hardwareVertexProcessing : 1 = 0;
     unsigned bit1 : 1 = 0;
-    unsigned bit2 : 1 = 0;
-    unsigned bit3 : 1 = 0;
+    unsigned supportsA8R8G8B8 : 1 = 0;
+    unsigned deviceReset : 1 = 0;
     unsigned bit4 : 1 = 0;
     unsigned closing : 2 = 0;
     unsigned bit7 : 1 = 1;
@@ -28,7 +28,7 @@ struct MotherFlag {
     unsigned bit9 : 1 = 0;
     unsigned bit10 : 1 = 0;
     unsigned bit11 : 1 = 1;
-    unsigned bit12 : 1 = 0;
+    unsigned joystickPresent : 1 = 0;
     unsigned bit13 : 1 = 0;
 };
 
@@ -75,7 +75,7 @@ public:
     int stateB28 = 0;
     int stateB2c = 0;
     int stateB30 = 0;
-    int stateB34 = 0;
+    int noVSync = 0;
     int stateB38 = 0;
     int stateB3c = 0;
     SprtGroupInf *screenGroup = nullptr;

@@ -362,12 +362,12 @@ int InitJoystick()
     if (joyGetPosEx(JOYSTICKID1, &info) != JOYERR_NOERROR &&
         joyGetPosEx(JOYSTICKID2, &info) != JOYERR_NOERROR)
     {
-        g_Mother.flags.bit12 = 0;
+        g_Mother.flags.joystickPresent = 0;
         return 1;
     }
     joyGetDevCaps(JOYSTICKID1, &joyCaps[0], sizeof(JOYCAPS));
     joyGetDevCaps(JOYSTICKID2, &joyCaps[1], sizeof(JOYCAPS));
-    g_Mother.flags.bit12 = 1;
+    g_Mother.flags.joystickPresent = 1;
     return 0;
 }
 

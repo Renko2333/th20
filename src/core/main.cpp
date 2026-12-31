@@ -221,7 +221,7 @@ restart:
                     if (result)
                         goto finish;
                 }
-                g_Mother.flags.bit3 = 0;
+                g_Mother.flags.deviceReset = 0;
             } else if (hr == D3DERR_DEVICENOTRESET) {
 reset:
                 g_Main.setDisplayWait(10);
@@ -229,7 +229,7 @@ reset:
                     if (g_Main.getWindowMode() <= FULL_1280) {
                         GetWindowRect(g_Main.window, &g_Mother.windowRect);
                         g_Mother.present.Windowed = FALSE;
-                        if (!g_Mother.config.colorFormat)
+                        if (g_Mother.config.colorFormat == DISPLAY_32BIT)
                             g_Mother.present.BackBufferFormat = D3DFMT_A8R8G8B8;
                         else
                             g_Mother.present.BackBufferFormat = D3DFMT_R5G6B5;
@@ -247,7 +247,7 @@ reset:
                 ResetRenderState();
                 g_Sprt->reloadTextures();
                 g_Mother.stateB2c = 3;
-                g_Mother.flags.bit3 = 1;
+                g_Mother.flags.deviceReset = 1;
                 if (g_Main.isDisplayChanged()) {
                     g_Mother.initRenderOffset();
                     if (g_Main.getWindowMode() == BORDERLESS_DOT || g_Main.getWindowMode() == BORDERLESS_MAX) {
@@ -1029,14 +1029,14 @@ LRESULT CALLBACK procWindow(HWND window, UINT message, WPARAM wParam, LPARAM lPa
 
 int createDevice(D3DPRESENT_PARAMETERS *present)
 {
-    g_Mother.flags.bit0 = 0;
+    g_Mother.flags.hardwareVertexProcessing = 0;
     if (g_Mother.isForceRef()) {
         goto reference;
     }
     if (!g_Mother.GetDirect3D()->CreateDevice(D3DADAPTER_DEFAULT, D3DDEVTYPE_HAL, g_Main.getWindow(),
                                              D3DCREATE_HARDWARE_VERTEXPROCESSING, present,
                                              g_Mother.getDeviceAddress())) {
-        g_Mother.flags.bit0 = 1;
+        g_Mother.flags.hardwareVertexProcessing = 1;
         return 0;
     }
     if (!g_Mother.GetDirect3D()->CreateDevice(D3DADAPTER_DEFAULT, D3DDEVTYPE_HAL, g_Main.getWindow(),
@@ -1089,8 +1089,7 @@ create:
         int refresh = GetDeviceCaps(dc, VREFRESH);
         ReleaseDC(g_Main.getWindow(), dc);
         if (refresh != 60) {
-            // Tentative. Mode rejection here appears to have been disabled.
-            // The second refresh check below still changes the presentation interval.
+            // This first sample does not reject the display mode.
         }
         break;
     }
@@ -1132,21 +1131,21 @@ int MainInf::d3dInitDevice()
     if (g_Mother.IsWindowed() && mode.RefreshRate != 60)
         g_Main.flags.autoPresent = 0;
     if (g_Main.state88)
-        g_Mother.stateB34 = 1;
+        g_Mother.noVSync = 1;
     if (!g_Mother.IsWindowed()) {
         if (g_Mother.Force16Bit() == 1) {
             params.BackBufferFormat = D3DFMT_R5G6B5;
-            g_Mother.config.colorFormat = 1;
-        } else if (g_Mother.config.colorFormat == 0xff) {
+            g_Mother.config.colorFormat = DISPLAY_16BIT;
+        } else if (g_Mother.config.colorFormat == DISPLAY_FIRST_RUN) {
             params.BackBufferFormat = D3DFMT_A8R8G8B8;
-            g_Mother.config.colorFormat = 0;
+            g_Mother.config.colorFormat = DISPLAY_32BIT;
             g_Log.addLog("初回起動、画面を 32Bits で初期化しました\r\n");
-        } else if (!g_Mother.config.colorFormat)
+        } else if (g_Mother.config.colorFormat == DISPLAY_32BIT)
             params.BackBufferFormat = D3DFMT_A8R8G8B8;
         else
             params.BackBufferFormat = D3DFMT_R5G6B5;
 
-        if (!g_Mother.stateB34) {
+        if (!g_Mother.noVSync) {
             if (g_Main.flags.autoPresent)
                 params.PresentationInterval = D3DPRESENT_INTERVAL_ONE;
             else if (g_Mother.config.latency == INPUT_FAST)
@@ -1188,9 +1187,9 @@ int MainInf::d3dInitDevice()
     if (!g_Mother.Force16Bit()) {
         if (!g_Mother.GetDirect3D()->CheckDeviceFormat(D3DADAPTER_DEFAULT, D3DDEVTYPE_HAL,
                 params.BackBufferFormat, 0, D3DRTYPE_TEXTURE, D3DFMT_A8R8G8B8))
-            g_Mother.flags.bit2 = 1;
+            g_Mother.flags.supportsA8R8G8B8 = 1;
         else {
-            g_Mother.flags.bit2 = 0;
+            g_Mother.flags.supportsA8R8G8B8 = 0;
             g_Mother.config.flags.force16BitTextures = 1;
             g_Log.addLog("D3DFMT_A8R8G8B8 をサポートしていません、減色モードで動作します\r\n");
         }
