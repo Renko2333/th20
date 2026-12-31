@@ -1958,7 +1958,7 @@ int SprtCtrlInf::drawSprt(SprtInf *sprt)
         sprt->func->Draw();
     if (!sprt->isVisible())
         return -1;
-    if (sprt->deleteState)
+    if (sprt->deleteState != SprtInf::Keep)
         return -1;
     g_Mother.setZWriteOff();
     switch (sprt->flags.drawMode) {

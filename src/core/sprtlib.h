@@ -400,9 +400,9 @@ class SprtInf : public SprtStateInf
     CTimer time2;
     SprtListInf *list = nullptr;
     LinkInf<SprtInf *> link;
-    LinkInf<SprtInf *> link2;
-    std::array<LinkInf<SprtInf *>, 2> children;
     LinkInf<SprtInf *> drawLink;
+    std::array<LinkInf<SprtInf *>, 2> children;
+    LinkInf<SprtInf *> deleteLink;
     int state550 = 0;
     int state554 = 0;
     SprtInf *parent = nullptr;
@@ -411,7 +411,7 @@ class SprtInf : public SprtStateInf
     void *data = nullptr;
     SprtFuncBaseInf *func = nullptr;
     int dataSize = 0;
-    int deleteState = 0;
+    enum DeleteState { Keep, EraseRequested, Closing } deleteState = Keep;
     int createFlags = 0;
     BYTE state578 = 0;
     BYTE state579 = 0;
@@ -423,7 +423,7 @@ class SprtInf : public SprtStateInf
     SprtCalcFunc calcFunc = nullptr;
     SprtValueFunc valueFunc = nullptr;
 
-    SprtInf() noexcept : link(this), link2(this), children{this, this}, drawLink(this)
+    SprtInf() noexcept : link(this), drawLink(this), children{this, this}, deleteLink(this)
     {
     }
     ~SprtInf()
@@ -475,7 +475,7 @@ class SprtInf : public SprtStateInf
         alphaChange2.Init();
         uSpeedChange.Init();
         vSpeedChange.Init();
-        deleteState = 0;
+        deleteState = Keep;
     }
     int *getAddr(int *arg, unsigned short mask, int argNo);
     float *getAddrFloat(float *arg, unsigned short mask, int argNo);
@@ -686,7 +686,7 @@ class SprtInf : public SprtStateInf
     }
     void ResetDelete()
     {
-        deleteState = 0;
+        deleteState = Keep;
     }
     int anim();
     int draw();
@@ -1209,7 +1209,11 @@ class SprtCtrlInf
     int camera = 0;
     int listIndex = 0;
     std::array<SprtListInf, 1> lists;
-    std::array<SprtEntryInf, 65536> pool;
+    static constexpr int IndexBits = 16;
+    static constexpr int PoolSize = 1 << IndexBits;
+    static constexpr int IndexMask = PoolSize - 1;
+    static constexpr int DynamicIndex = IndexMask;
+    std::array<SprtEntryInf, PoolSize> pool;
     int state6000710 = 0;
     int state6000714 = 0;
     LinkInf<SprtEntryInf *> freeList;

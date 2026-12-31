@@ -375,7 +375,7 @@ void SprtCtrlInf::setErase(SprtInf *sprt)
     {
         return;
     }
-    sprt->deleteState = 1;
+    sprt->deleteState = SprtInf::EraseRequested;
     if (sprt->children[1].Next())
     {
         for (auto item : *sprt->children[1].Next())
@@ -754,7 +754,7 @@ SprtCtrlInf::SprtCtrlInf() noexcept : request()
     freeList.InitData(nullptr);
     for (auto &slot : pool)
     {
-        if (&slot - &pool[0] < 65535)
+        if (&slot - &pool[0] < DynamicIndex)
         {
             slot.sprite.Reset();
             slot.sprite.ResetCallbacks();
@@ -1721,13 +1721,13 @@ void SprtCtrlInf::setEraseGroup(SprtGroupInf *group, bool keep)
             if ((**item)->group == group->id &&
                 (!keep || !(**item)->flags.keep))
             {
-                (**item)->deleteState = 1;
+                (**item)->deleteState = SprtInf::EraseRequested;
             }
             else if (
                 (**item)->spriteGroup == group->id &&
                 (!keep || !(**item)->flags.keep))
             {
-                (**item)->deleteState = 1;
+                (**item)->deleteState = SprtInf::EraseRequested;
             }
         }
 
@@ -1736,13 +1736,13 @@ void SprtCtrlInf::setEraseGroup(SprtGroupInf *group, bool keep)
             if ((**item)->group == group->id &&
                 (!keep || !(**item)->flags.keep))
             {
-                (**item)->deleteState = 1;
+                (**item)->deleteState = SprtInf::EraseRequested;
             }
             else if (
                 (**item)->spriteGroup == group->id &&
                 (!keep || !(**item)->flags.keep))
             {
-                (**item)->deleteState = 1;
+                (**item)->deleteState = SprtInf::EraseRequested;
             }
         }
     }
@@ -2268,7 +2268,7 @@ SprtID SprtCtrlInf::getNewID(SprtInf *sprt)
         generation++;
     }
 
-    sprt->id = (generation << 16) | (sprt->index & 0xffff);
+    sprt->id = (generation << IndexBits) | (sprt->index & IndexMask);
 
     return sprt->id;
 }
@@ -2278,7 +2278,7 @@ SprtInf *SprtCtrlInf::getSprt(SprtID id)
     if (id == 0)
         return nullptr;
 
-    if ((id & 0xffff) == 0xffff)
+    if ((id & IndexMask) == DynamicIndex)
     {
         for (int i = 0; i < 1; ++i)
         {
@@ -2308,7 +2308,7 @@ SprtInf *SprtCtrlInf::getSprt(SprtID id)
     }
     else
     {
-        int index = id & 0xffff;
+        int index = id & IndexMask;
 
         if (!pool[index].used)
         {
@@ -2453,13 +2453,13 @@ void SprtCtrlInf::setClosing(
         }
     }
 
-    if (sprt->deleteState != 2)
+    if (sprt->deleteState != SprtInf::Closing)
     {
-        sprt->drawLink.InitData(sprt);
-        list->Insert(&sprt->drawLink);
+        sprt->deleteLink.InitData(sprt);
+        list->Insert(&sprt->deleteLink);
     }
 
-    sprt->deleteState = 2;
+    sprt->deleteState = SprtInf::Closing;
     sprt->parent = nullptr;
     sprt->root = nullptr;
     sprt->state554 = 0;
@@ -2507,11 +2507,11 @@ void SprtListInf::Calc()
         (**item)->state554 = 0;
         (**item)->state550 = 0;
 
-        if ((**item)->deleteState == 1)
+        if ((**item)->deleteState == SprtInf::EraseRequested)
         {
             g_Sprt->setClosing(**item, &deleted);
         }
-        else if ((**item)->deleteState == 0)
+        else if ((**item)->deleteState == SprtInf::Keep)
         {
             if ((**item)->anim())
             {
@@ -2536,11 +2536,11 @@ void SprtListInf::CalcFront()
         (**item)->state554 = 0;
         (**item)->state550 = 0;
 
-        if ((**item)->deleteState == 1)
+        if ((**item)->deleteState == SprtInf::EraseRequested)
         {
             g_Sprt->setClosing(**item, &deleted);
         }
-        else if ((**item)->deleteState == 0)
+        else if ((**item)->deleteState == SprtInf::Keep)
         {
             if ((**item)->anim())
             {
@@ -2597,7 +2597,7 @@ int SprtListInf::DrawList(int layer)
 
     for (auto item : normal)
     {
-        if (!(**item)->deleteState)
+        if ((**item)->deleteState == SprtInf::Keep)
         {
             int n = (**item)->layer;
 
@@ -2613,8 +2613,8 @@ int SprtListInf::DrawList(int layer)
 
             if (n == layer)
             {
-                (**item)->link2.InitData(**item);
-                drawing.Insert(&(**item)->link2);
+                (**item)->drawLink.InitData(**item);
+                drawing.Insert(&(**item)->drawLink);
                 count++;
             }
         }
@@ -2835,7 +2835,7 @@ int SprtListInf::DrawListFront(int layer)
 
     for (auto item : front)
     {
-        if (!(**item)->deleteState)
+        if ((**item)->deleteState == SprtInf::Keep)
         {
             int n = (**item)->layer;
 
@@ -2854,8 +2854,8 @@ int SprtListInf::DrawListFront(int layer)
 
             if (n == layer)
             {
-                (**item)->link2.InitData(**item);
-                drawing.Insert(&(**item)->link2);
+                (**item)->drawLink.InitData(**item);
+                drawing.Insert(&(**item)->drawLink);
                 count++;
             }
         }
@@ -2888,7 +2888,7 @@ SprtInf *SprtCtrlInf::getNewSprt()
         auto sprt = NEW_OBJECT(SprtInf);
         sprt->Reset();
         sprt->ResetCallbacks();
-        sprt->index = 65535;
+        sprt->index = DynamicIndex;
 
         return sprt;
     }
@@ -2897,7 +2897,7 @@ SprtInf *SprtCtrlInf::getNewSprt()
 int SprtCtrlInf::isPooled(SprtInf *sprt)
 {
     return sprt >= &pool[0].sprite &&
-           sprt <= &pool[65535].sprite;
+           sprt <= &pool[PoolSize - 1].sprite;
 }
 
 int SprtCtrlInf::deleteSprt(SprtInf *sprt)
@@ -2910,7 +2910,7 @@ int SprtCtrlInf::deleteSprt(SprtInf *sprt)
 
     sprt->freeData();
     sprt->link.Cut();
-    sprt->drawLink.Cut();
+    sprt->deleteLink.Cut();
     sprt->parent = nullptr;
     sprt->root = nullptr;
 
