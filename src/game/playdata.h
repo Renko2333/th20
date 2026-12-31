@@ -19,6 +19,8 @@ class SmallScoreInf;
 
 enum ReplayMode : int { REPLAY_RECORD, REPLAY_PLAYBACK, REPLAY_LOAD_ONLY };
 
+constexpr int PLAYER_SLOT_COUNT = 2;
+
 struct PlayerPoint {
     static constexpr int Scale = 128;
 
@@ -301,7 +303,7 @@ public:
 
 class PlayDataInf {
 public:
-    PlayerDataInf players[2];
+    PlayerDataInf players[PLAYER_SLOT_COUNT];
     int difficulty = 1;
     int player = 0;
     int continues = 0;
@@ -424,24 +426,25 @@ public:
 class GameDataInf {
 public:
     GameDataInf() noexcept {}
-    PlayerSlotInf slots[2];
-    std::uint64_t value60 = 0;
-    int value68 = 0;
+    PlayerSlotInf slots[PLAYER_SLOT_COUNT];
+    std::uint64_t hiScore = 0;
+    int hiDigit = 0;
     struct {
-        unsigned bit0 : 1;
+        unsigned reset : 1;
         unsigned bit1 : 1;
-        unsigned bit2 : 1;
-        unsigned bit3 : 1;
-        unsigned bit4 : 1;
-        unsigned bit5 : 1;
+        unsigned nextStage : 1;
+        unsigned highScore : 1;
+        unsigned carry : 1;
+        unsigned demoEnabled : 1;
         unsigned bit6 : 1;
     } flags = {};
-    int mode = 0;
-    int value74 = 0;
-    void setPractice(int n) { value74 = n; }
+    enum Mode { Normal, StagePractice, SpellPractice };
+    Mode mode = Normal;
+    int practiceLives = 0;
+    void setPracticeLives(int n) { practiceLives = n; }
     int credits = 0;
     int idleFrames = 0;
-    int demo = 0;
+    int demoIndex = 0;
     PlayDataInf play;
     double timeStart = 0;
     void initTime();
@@ -451,13 +454,13 @@ public:
     int savedDifficulty = 1;
     void setLastDifficulty(int d) { savedDifficulty = d; }
     int getSavedDifficulty() { return savedDifficulty; }
-    void setDemoEnabled(int n) { flags.bit5 = n; }
+    void setDemoEnabled(int n) { flags.demoEnabled = n; }
     void setStateFlag6(int n) { flags.bit6 = n; }
     void incrementDemoCount() { ++idleFrames; }
     int getDemoCount() { return idleFrames; }
     void setDemoCount(int n) { idleFrames = n; }
-    int getDemoIndex() { return demo; }
-    void setDemoIndex(int n) { demo = n; }
+    int getDemoIndex() { return demoIndex; }
+    void setDemoIndex(int n) { demoIndex = n; }
     void setWeaponType(int n) { slots[0].getData()->SetMainStone(n); }
 
     PlayerSlotInf *GetSlot(int i) { return &slots[i]; }
@@ -478,33 +481,33 @@ public:
     int getCharacter() { return slots[0].getData()->getCharacter(); }
     void setCharacter(int n) { slots[0].getData()->SetCharacter(n); }
     void setStageCard(int n) { play.setStageCard(n); }
-    void setMode(int n) {
-        if (mode != 2)
+    void setMode(Mode n) {
+        if (mode != SpellPractice)
             setStageCard(-1);
         mode = n;
     }
     int getWeaponType() { return slots[0].getData()->GetMainStone(); }
     int getCharaType() { return slots[0].getData()->getCharaType(); }
-    std::uint64_t getHiScore() { return value60; }
-    int getHiDigit() { return value68; }
-    void setHiDigit(int digit) { value68 = digit; }
-    void setHiScoreFlag() { flags.bit3 = 1; }
-    int isHighScore() { return flags.bit3; }
-    void setHiScore(std::uint64_t value) { value60 = value; }
-    int isState0() { return flags.bit0; }
-    int isFlag2() { return flags.bit2; }
-    int hasFlag4() { return flags.bit4; }
-    int hasFlag5() { return flags.bit5; }
+    std::uint64_t getHiScore() { return hiScore; }
+    int getHiDigit() { return hiDigit; }
+    void setHiDigit(int digit) { hiDigit = digit; }
+    void setHiScoreFlag() { flags.highScore = 1; }
+    int isHighScore() { return flags.highScore; }
+    void setHiScore(std::uint64_t value) { hiScore = value; }
+    int isState0() { return flags.reset; }
+    int isFlag2() { return flags.nextStage; }
+    int hasFlag4() { return flags.carry; }
+    int hasFlag5() { return flags.demoEnabled; }
     void setStartStage(int n) { play.setStartStage(n); }
     std::uint64_t getSumScore() { return play.getPlayer(0)->GetScore(); }
     void addScore(unsigned n) { play.getPlayer(0)->addScore(n); }
     void setScore(unsigned n) { play.getPlayer(0)->setScore(n); }
-    bool isPractice() { return mode != 0 ? 1 : 0; }
-    bool isSpellPractice() { return mode == 2; }
-    void resetHiScoreFlag() { flags.bit3 = 0; }
-    void setInternal2(int value) { flags.bit2 = value; }
-    void setCarry(int value) { flags.bit4 = value; }
-    void setReset(int value) { flags.bit0 = value; }
+    bool isPractice() { return mode != Normal ? 1 : 0; }
+    bool isSpellPractice() { return mode == SpellPractice; }
+    void resetHiScoreFlag() { flags.highScore = 0; }
+    void setInternal2(int value) { flags.nextStage = value; }
+    void setCarry(int value) { flags.carry = value; }
+    void setReset(int value) { flags.reset = value; }
     void setInternal1(int value) { flags.bit1 = value; }
 };
 

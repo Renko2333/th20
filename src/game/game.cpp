@@ -47,7 +47,7 @@ void PlayDataInf::NewGame()
 {
     value210 = 0;
     totalMisses = 0;
-    for (int i = 0; i < 2; i++)
+    for (int i = 0; i < PLAYER_SLOT_COUNT; i++)
         players[i].NewGame(i);
 }
 
@@ -326,7 +326,7 @@ int GameInf::LoadStage()
             getCharaData(0)->setLife(2);
             getCharaData(0)->setBombCount(2);
         }
-        else if (!g_GameData.value74)
+        else if (!g_GameData.practiceLives)
         {
             getCharaData(0)->setLifeLimit(7);
             getCharaData(0)->setBombLimit(7);
@@ -334,7 +334,7 @@ int GameInf::LoadStage()
         }
         else
         {
-            getCharaData(0)->setLife(g_GameData.value74 - 1);
+            getCharaData(0)->setLife(g_GameData.practiceLives - 1);
             getCharaData(0)->setLifeLimit(7);
         }
         if (!startPlayer(0))
@@ -462,7 +462,7 @@ int GameInf::LoadStage()
         goto error;
     }
     g_Score->Save();
-    if (!g_GameData.flags.bit5)
+    if (!g_GameData.flags.demoEnabled)
     {
         if (!g_GameData.isSpellPractice())
         {
@@ -577,7 +577,7 @@ GameInf::~GameInf()
     g_Func->deleteFunc(draw);
     g_Game = nullptr;
     if ((!g_GameData.isSpellPractice() || !g_GameData.isState0()) &&
-        !g_GameData.isFlag2() && !g_GameData.flags.bit5) {
+        !g_GameData.isFlag2() && !g_GameData.flags.demoEnabled) {
         g_Mother.MusicStop();
         g_Sound.resetName();
     }
@@ -661,7 +661,7 @@ int GameInf::InitStage()
             getCard(0)->Play();
             getEffect(0)->Play();
         }
-        if (!g_GameData.isSpellPractice() && !g_GameData.flags.bit5)
+        if (!g_GameData.isSpellPractice() && !g_GameData.flags.demoEnabled)
             g_Mother.MusicPlay(0,g_Stage->musicIndex[0]);
         g_GameData.setReset(0);
         g_GameData.setInternal1(0);
@@ -825,7 +825,7 @@ int GameInf::Calc()
         state.bit8 = 1;
         return FUNC_NEXT;
     }
-    if (g_GameData.flags.bit5) {
+    if (g_GameData.flags.demoEnabled) {
         if (PAD_KEY(0,PAD_MENU) || state.suspended || state.bit5 || state.clear)
             g_Mother.setScreenMode(SCENE_TITLE);
         if (time == 3540)

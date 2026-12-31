@@ -390,7 +390,7 @@ int TitleInf::Calc()
             }
             else if (g_TitleMode == TITLE_MODE_REPLAY)
             {
-                g_GameData.setMode(0);
+                g_GameData.setMode(GameDataInf::Normal);
                 select.SetCount(TITLE_COUNT);
                 select = TITLE_REPLAY;
                 select.push();
@@ -401,7 +401,7 @@ int TitleInf::Calc()
             }
             else if (g_TitleMode == TITLE_MODE_GALLERY)
             {
-                g_GameData.setMode(0);
+                g_GameData.setMode(GameDataInf::Normal);
                 select.SetCount(TITLE_COUNT);
                 select = TITLE_PLAYER_DATA;
                 select.push();
@@ -861,12 +861,12 @@ int TitleInf::SelectTitle()
             if (g_GameData.isSpellPractice())
             {
                 select = TITLE_SPELL_PRACTICE;
-                g_GameData.setMode(0);
+                g_GameData.setMode(GameDataInf::Normal);
             }
             else if (g_GameData.isPractice())
             {
                 select = TITLE_PRACTICE;
-                g_GameData.setMode(0);
+                g_GameData.setMode(GameDataInf::Normal);
             }
 
             setMenu(1);
@@ -1052,7 +1052,7 @@ int TitleInf::SelectTitle()
                 {
                     case TITLE_START:
                     {
-                        g_GameData.setMode(0);
+                        g_GameData.setMode(GameDataInf::Normal);
                         sendInterrupt3(0);
                         setState(5);
                         select.push();
@@ -1063,7 +1063,7 @@ int TitleInf::SelectTitle()
 
                     case TITLE_EXTRA:
                     {
-                        g_GameData.setMode(0);
+                        g_GameData.setMode(GameDataInf::Normal);
                         sendInterrupt3(0);
                         setState(5);
                         select.push();
@@ -1074,7 +1074,7 @@ int TitleInf::SelectTitle()
 
                     case TITLE_PRACTICE:
                     {
-                        g_GameData.setMode(1);
+                        g_GameData.setMode(GameDataInf::StagePractice);
                         sendInterrupt3(0);
                         select.push();
                         select = lastDifficulty;
@@ -1085,7 +1085,7 @@ int TitleInf::SelectTitle()
 
                     case TITLE_SPELL_PRACTICE:
                     {
-                        g_GameData.setMode(2);
+                        g_GameData.setMode(GameDataInf::SpellPractice);
                         sendInterrupt3(0);
                         setState(6);
                         select.push();
@@ -1344,89 +1344,89 @@ int TitleInf::SelectStageList()
                 }
 
                 lastStage = select.Get();
-                int section = 0;
-                g_GameData.setPractice(0);
+                int lives = 0;
+                g_GameData.setPracticeLives(0);
 
                 if (!GetKeyInput(selection.keys))
                 {
                     if (selection.keys['1'] & 0x80)
                     {
-                        section = 1;
+                        lives = 1;
                     }
                     else if (selection.keys['2'] & 0x80)
                     {
-                        section = 2;
+                        lives = 2;
                     }
                     else if (selection.keys['3'] & 0x80)
                     {
-                        section = 3;
+                        lives = 3;
                     }
                     else if (selection.keys['4'] & 0x80)
                     {
-                        section = 4;
+                        lives = 4;
                     }
                     else if (selection.keys['5'] & 0x80)
                     {
-                        section = 5;
+                        lives = 5;
                     }
                     else if (selection.keys['6'] & 0x80)
                     {
-                        section = 6;
+                        lives = 6;
                     }
                     else if (selection.keys['7'] & 0x80)
                     {
-                        section = 7;
+                        lives = 7;
                     }
                     else if (selection.keys['8'] & 0x80)
                     {
-                        section = 8;
+                        lives = 8;
                     }
                     else if (selection.keys['9'] & 0x80)
                     {
-                        section = 9;
+                        lives = 9;
                     }
                 }
                 else
                 {
                     if (selection.keys[DIK_1] & 0x80)
                     {
-                        section = 1;
+                        lives = 1;
                     }
                     else if (selection.keys[DIK_2] & 0x80)
                     {
-                        section = 2;
+                        lives = 2;
                     }
                     else if (selection.keys[DIK_3] & 0x80)
                     {
-                        section = 3;
+                        lives = 3;
                     }
                     else if (selection.keys[DIK_4] & 0x80)
                     {
-                        section = 4;
+                        lives = 4;
                     }
                     else if (selection.keys[DIK_5] & 0x80)
                     {
-                        section = 5;
+                        lives = 5;
                     }
                     else if (selection.keys[DIK_6] & 0x80)
                     {
-                        section = 6;
+                        lives = 6;
                     }
                     else if (selection.keys[DIK_7] & 0x80)
                     {
-                        section = 7;
+                        lives = 7;
                     }
                     else if (selection.keys[DIK_8] & 0x80)
                     {
-                        section = 8;
+                        lives = 8;
                     }
                     else if (selection.keys[DIK_9] & 0x80)
                     {
-                        section = 9;
+                        lives = 9;
                     }
                 }
 
-                g_GameData.setPractice(section);
+                g_GameData.setPracticeLives(lives);
                 g_Mother.MusicFade(.05f);
                 break;
             }
@@ -2339,12 +2339,12 @@ int TitleInf::SelectReplay()
 
                 if (header->flags.spellPractice == 1)
                 {
-                    g_GameData.setMode(2);
+                    g_GameData.setMode(GameDataInf::SpellPractice);
                     g_GameData.setStageCard(header->card);
                 }
                 else
                 {
-                    g_GameData.setMode(0);
+                    g_GameData.setMode(GameDataInf::Normal);
                     g_GameData.setStageCard(-1);
                 }
 

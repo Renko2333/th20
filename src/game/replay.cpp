@@ -121,11 +121,11 @@ int ReplayInf::Init(ReplayMode type, const char *path)
         *getGamePlayData() = record->start.play;
         if (g_GameData.getStageCard() >= 0)
         {
-            g_GameData.setMode(2);
+            g_GameData.setMode(GameDataInf::SpellPractice);
         }
         else
         {
-            g_GameData.setMode(0);
+            g_GameData.setMode(GameDataInf::Normal);
         }
 
         calc = createCalcFuncStop(21, calcPlayFunc, this);
