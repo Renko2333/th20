@@ -1,6 +1,7 @@
 #pragma once
 #include "interpolate.h"
 #include "link.h"
+#include "sprtfile.h"
 #include "vector.h"
 #include "angle.h"
 #include "matrix.h"
@@ -253,25 +254,24 @@ struct SprtVarInf
     int limit = 0;
 };
 
-struct SprtInstruction
+enum SprtCreateFlag
 {
-    short code;
-    unsigned short size;
-    short frame;
-    unsigned short mask;
-    union {
-        // Only the operands present in this variable-size record may be read.
-        int i[16];
-        float f[16];
-        unsigned short w[32];
-        BYTE b[64];
-        BYTE first;
-        int label;
-    };
+    SPRT_FIELD_POS = 1,
+    SPRT_INSERT_FIRST = 2,
+    SPRT_FRONT = 4,
+    SPRT_KEEP_WORLD = 8,
+    SPRT_SECOND_LIST = 16
 };
 
 struct SprtFlag
 {
+    enum AnimMode : BYTE
+    {
+        IgnoreStop,
+        FollowStop,
+        InitScript
+    };
+
     unsigned char drawMode;
     unsigned char blendMode;
     unsigned char visible : 1;
@@ -300,7 +300,7 @@ struct SprtFlag
     unsigned scriptPaused : 1;
     unsigned fixedTransform : 1;
 
-    enum AnimMode : BYTE { IgnoreStop, FollowStop, InitScript } animMode : 2;
+    AnimMode animMode : 2;
     unsigned char filter : 2;
     unsigned char textureMode : 2;
     unsigned char anchor : 2;
@@ -940,36 +940,6 @@ inline void SprtInf::setTile(int number)
     size.y = uv[2].y - uv[0].y;
 }
 
-struct SprtHeader
-{
-    int version;
-    unsigned short spriteCount, scriptCount;
-    unsigned short state08;
-    unsigned short width, height, format;
-    int nameOffset;
-    short x, y;
-    int state18, textureOffset;
-    unsigned char textureSource, state21, highResolution, state23;
-    int nextOffset;
-    unsigned short imageWidth, imageHeight;
-    // The on-disk offset table starts exactly 64 bytes from the header.
-    unsigned char extension[20];
-};
-
-struct SprtFileData
-{
-    int id;
-    float x, y, width, height;
-    float pivotX, pivotY, factorX, factorY, angle;
-};
-
-struct SprtTextureHeader
-{
-    int signature, format;
-    short width, height;
-    int size;
-};
-
 class SprtGroupTexInf
 {
   public:
@@ -978,20 +948,12 @@ class SprtGroupTexInf
     int dataSize = 0;
     int pixelSize = 0;
     SprtHeader *header = nullptr;
+    enum Type : unsigned { Image, RenderTarget, Dynamic };
     struct
     {
-        unsigned type : 2;
+        Type type : 2;
     } flags = {};
     void Clear();
-};
-
-enum SprtCreateFlag
-{
-    SPRT_FIELD_POS = 1,
-    SPRT_INSERT_FIRST = 2,
-    SPRT_FRONT = 4,
-    SPRT_KEEP_WORLD = 8,
-    SPRT_SECOND_LIST = 16
 };
 
 class SprtGroupInf
@@ -1373,7 +1335,8 @@ class SprtCtrlInf
             {
                 for (int i = 0; i < group->textureCount; ++i)
                 {
-                    if (group->textures[i].flags.type && group->textures[i].texture)
+                    if (group->textures[i].flags.type != SprtGroupTexInf::Image &&
+                        group->textures[i].texture)
                     {
                         group->textures[i].texture->Release();
                         group->textures[i].texture = nullptr;
@@ -1392,11 +1355,11 @@ class SprtCtrlInf
                 {
                     switch (group->textures[i].flags.type)
                     {
-                    case 1:
+                    case SprtGroupTexInf::RenderTarget:
                         createTarget(&group->textures[i], group->textures[i].header->width,
                                      group->textures[i].header->height);
                         break;
-                    case 2:
+                    case SprtGroupTexInf::Dynamic:
                         createDynamic(&group->textures[i], group->textures[i].header->width,
                                       group->textures[i].header->height,
                                       group->textures[i].header->format);

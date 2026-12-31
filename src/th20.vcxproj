@@ -211,6 +211,7 @@
     <ClInclude Include="core\range.h" />
     <ClInclude Include="core\screen.h" />
     <ClInclude Include="core\sound.h" />
+    <ClInclude Include="core\sprtfile.h" />
     <ClInclude Include="core\sprtlib.h" />
     <ClInclude Include="core\stdafx.h" />
     <ClInclude Include="core\task.h" />

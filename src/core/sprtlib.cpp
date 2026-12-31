@@ -846,7 +846,7 @@ void SprtGroupInf::setSpriteData(int i, SprtDataInf *src)
 
 int SprtCtrlInf::createTarget(SprtGroupTexInf *info, int width, int height)
 {
-    info->flags.type = 1;
+    info->flags.type = SprtGroupTexInf::RenderTarget;
     if (g_Mother.GetDevice()->CreateTexture(
             width, height, 1, D3DUSAGE_RENDERTARGET, D3DFMT_A8R8G8B8,
             D3DPOOL_DEFAULT, &info->texture, nullptr))
@@ -861,7 +861,7 @@ int SprtCtrlInf::createTarget(SprtGroupTexInf *info, int width, int height)
 int SprtCtrlInf::createDynamic(SprtGroupTexInf *info, int width, int height,
                                int format)
 {
-    info->flags.type = 2;
+    info->flags.type = SprtGroupTexInf::Dynamic;
     if (g_Mother.GetDevice()->CreateTexture(
             width, height, 1, D3DUSAGE_DYNAMIC, textureFormats[format],
             D3DPOOL_DEFAULT, &info->texture, nullptr))
@@ -1011,7 +1011,7 @@ int SprtCtrlInf::preloadTexture(
 
     SprtHeader *header = (SprtHeader *)data;
 
-    if (header->version != 8)
+    if (header->version != SprtHeader::Version)
     {
         g_Log.addLogError("アニメのバージョンが違います\r\n");
 
@@ -1202,7 +1202,7 @@ int SprtCtrlInf::postloadTexture(
 
     SprtHeader *header = (SprtHeader *)data;
 
-    if (header->version != 8)
+    if (header->version != SprtHeader::Version)
     {
         g_Log.addLogError(
             "アニメのバージョンが違います %s\n",
@@ -1358,7 +1358,7 @@ int SprtCtrlInf::loadTexture(
 {
     format = getTextureFormat(format);
     info->dataSize = length;
-    info->flags.type = 0;
+    info->flags.type = SprtGroupTexInf::Image;
     {
         IDirect3DSurface9 *surface = nullptr;
         info->texture->GetSurfaceLevel(0, &surface);
@@ -1421,7 +1421,7 @@ int SprtCtrlInf::postloadTextureFile(
     int imageHeight)
 {
     format = getTextureFormat(format);
-    info->flags.type = 0;
+    info->flags.type = SprtGroupTexInf::Image;
 
     int w = width > imageWidth ? imageWidth : width;
 
@@ -1499,7 +1499,7 @@ int SprtCtrlInf::loadEmbeddedTexture(
 {
     IDirect3DSurface9 *surface = nullptr;
     format = getTextureFormat(format);
-    info->flags.type = 0;
+    info->flags.type = SprtGroupTexInf::Image;
     SprtTextureHeader *header = (SprtTextureHeader *)data;
     RECT src;
     src.left = 0;
