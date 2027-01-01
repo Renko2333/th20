@@ -691,7 +691,7 @@ class SprtInf : public SprtStateInf
     }
     int anim();
     int draw();
-    void getPoint(FVector *v);
+    void getPoint(FVector (&v)[4]);
     FVector &getScreenVector(FVector &out);
     FVector &getSpriteRotation();
     FVector &getTargetPosition(FVector &pos);
@@ -1470,7 +1470,7 @@ class SprtCtrlInf
     void calcQuad(SprtInf *sprt, FVector &a, FVector &b, FVector &c, FVector &d);
     void calcRotatedQuad(SprtInf *sprt, FVector &a, FVector &b, FVector &c, FVector &d);
     int draw2DVertices(SprtInf *sprt, int align);
-    int QueueQuad(const sprtVERTEXC *vertices);
+    int QueueQuad(const sprtVERTEXC (&vertices)[4]);
     void setBlend(SprtInf *sprt)
     {
         setBlendMode(sprt);

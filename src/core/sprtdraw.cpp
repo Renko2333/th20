@@ -187,7 +187,7 @@ void rotatePoint(FVector &pos, float x, float y, float s, float c, float dx, flo
 
 int SprtCtrlInf::DrawBox(float x, float y, float w, float h, float angle, DWORD a, DWORD b, int ax, int ay)
 {
-    if (&diffuseStart[4] >= &diffuse[65536])
+    if (&diffuseStart[4] >= &diffuse[_countof(diffuse)])
         return 0;
     auto v = diffuseStart;
     flush();
@@ -260,7 +260,7 @@ int SprtCtrlInf::DrawBoxBlur(float x, float y, float w, float h, float angle, DW
 
 int SprtCtrlInf::DrawBoxRound(float x, float y, float w, float h, float r, float angle, int n, DWORD a, DWORD b)
 {
-    if (&diffuseStart[n + 2] >= &diffuse[65536])
+    if (&diffuseStart[n + 2] >= &diffuse[_countof(diffuse)])
         return 0;
     if (n < 2)
         return 0;
@@ -320,7 +320,7 @@ int SprtCtrlInf::DrawBoxRound(float x, float y, float w, float h, float r, float
 
 int SprtCtrlInf::DrawBoxRoundLine(float x, float y, float w, float h, float r, float angle, int n, DWORD a)
 {
-    if (&diffuseStart[n + 2] >= &diffuse[65536])
+    if (&diffuseStart[n + 2] >= &diffuse[_countof(diffuse)])
         return 0;
     if (n < 2)
         return 0;
@@ -372,7 +372,7 @@ int SprtCtrlInf::DrawBoxRoundLine(float x, float y, float w, float h, float r, f
 
 int SprtCtrlInf::DrawBoxRoundRing(float x, float y, float w, float h, float r, float thick, float angle, int n, DWORD a, DWORD b)
 {
-    if (&diffuseStart[n + 2] >= &diffuse[65536])
+    if (&diffuseStart[n + 2] >= &diffuse[_countof(diffuse)])
         return 0;
     if (n < 2)
         return 0;
@@ -449,7 +449,7 @@ int SprtCtrlInf::DrawBoxRoundRing(float x, float y, float w, float h, float r, f
 
 int SprtCtrlInf::DrawBoxWire(float x, float y, float w, float h, float angle, DWORD a, DWORD b, int ax, int ay)
 {
-    if (&diffuseStart[5] >= &diffuse[65536])
+    if (&diffuseStart[5] >= &diffuse[_countof(diffuse)])
         return 0;
     auto v = diffuseStart;
     flush();
@@ -516,7 +516,7 @@ int SprtCtrlInf::DrawBoxWire(float x, float y, float w, float h, float angle, DW
 
 int SprtCtrlInf::DrawTriangle(float x, float y, float w, float h, float angle, DWORD a, DWORD b, int ax, int ay)
 {
-    if (&diffuseStart[3] >= &diffuse[65536])
+    if (&diffuseStart[3] >= &diffuse[_countof(diffuse)])
         return 0;
     auto v = diffuseStart;
     flush();
@@ -580,7 +580,7 @@ int SprtCtrlInf::DrawTriangle(float x, float y, float w, float h, float angle, D
 
 int SprtCtrlInf::DrawLine(float x, float y, float w, float angle, DWORD a, DWORD b, int ax, int)
 {
-    if (&diffuseStart[2] >= &diffuse[65536])
+    if (&diffuseStart[2] >= &diffuse[_countof(diffuse)])
         return 0;
     auto v = diffuseStart;
     flush();
@@ -626,7 +626,7 @@ int SprtCtrlInf::DrawLine(float x, float y, float w, float angle, DWORD a, DWORD
 
 int SprtCtrlInf::DrawFillPolygon(int n, const FVector &origin, const Vector2 *points, const EffectColor *colors)
 {
-    if (&diffuseStart[n + 1] >= &diffuse[65536])
+    if (&diffuseStart[n + 1] >= &diffuse[_countof(diffuse)])
         return 0;
     if (n < 3)
         return 0;
@@ -655,7 +655,7 @@ int SprtCtrlInf::DrawFillPolygon(int n, const FVector &origin, const Vector2 *po
 
 int SprtCtrlInf::DrawLineStrip(int n, const FVector &origin, const Vector2 *points, const EffectColor *colors)
 {
-    if (&diffuseStart[n + 1] >= &diffuse[65536])
+    if (&diffuseStart[n + 1] >= &diffuse[_countof(diffuse)])
         return 0;
     if (n < 2)
         return 0;
@@ -685,7 +685,7 @@ int SprtCtrlInf::DrawLineStrip(int n, const FVector &origin, const Vector2 *poin
 int SprtCtrlInf::DrawLineThick(int n, const FVector &origin, const Vector2 *points, const EffectColor *colors,
                                float width, bool closed)
 {
-    if (&diffuseStart[n + 1] >= &diffuse[65536])
+    if (&diffuseStart[n + 1] >= &diffuse[_countof(diffuse)])
         return 0;
     if (n < 2)
         return 0;
@@ -747,7 +747,7 @@ int SprtCtrlInf::DrawLineThick(int n, const FVector &origin, const Vector2 *poin
 
 int SprtCtrlInf::DrawPoint(float x, float y, DWORD a)
 {
-    if (&diffuseStart[0] >= &diffuse[65536])
+    if (&diffuseStart[0] >= &diffuse[_countof(diffuse)])
         return 0;
     auto v = diffuseStart;
     flush();
@@ -768,7 +768,7 @@ int SprtCtrlInf::DrawPoint(float x, float y, DWORD a)
 
 int SprtCtrlInf::DrawCircle(float x, float y, float radius, float angle, int n, DWORD a, DWORD b)
 {
-    if (&diffuseStart[n + 2] >= &diffuse[65536])
+    if (&diffuseStart[n + 2] >= &diffuse[_countof(diffuse)])
         return 0;
     auto v = diffuseStart;
     float current = angle;
@@ -807,7 +807,7 @@ int SprtCtrlInf::DrawCircle(float x, float y, float radius, float angle, int n, 
 
 int SprtCtrlInf::DrawCircleLine(float x, float y, float radius, float angle, int n, DWORD a)
 {
-    if (&diffuseStart[n + 1] >= &diffuse[65536])
+    if (&diffuseStart[n + 1] >= &diffuse[_countof(diffuse)])
         return 0;
     if (n < 2)
         return 0;
@@ -838,7 +838,7 @@ int SprtCtrlInf::DrawCircleLine(float x, float y, float radius, float angle, int
 
 int SprtCtrlInf::DrawCircleRing(float x, float y, float radius, float thickness, float angle, int n, DWORD a, DWORD b)
 {
-    if (&diffuseStart[n * 2 + 2] >= &diffuse[65536])
+    if (&diffuseStart[n * 2 + 2] >= &diffuse[_countof(diffuse)])
         return 0;
     if (n < 2)
         return 0;
@@ -880,7 +880,7 @@ int SprtCtrlInf::DrawCircleRing(float x, float y, float radius, float thickness,
 
 int SprtCtrlInf::DrawEllipse(float x, float y, float rx, float ry, float angle, int n, DWORD a, DWORD b)
 {
-    if (&diffuseStart[n + 2] >= &diffuse[65536])
+    if (&diffuseStart[n + 2] >= &diffuse[_countof(diffuse)])
         return 0;
     if (n < 2)
         return 0;
@@ -924,7 +924,7 @@ int SprtCtrlInf::DrawEllipse(float x, float y, float rx, float ry, float angle, 
 
 int SprtCtrlInf::DrawEllipseLine(float x, float y, float rx, float ry, float angle, int n, DWORD a, DWORD)
 {
-    if (&diffuseStart[n + 2] >= &diffuse[65536])
+    if (&diffuseStart[n + 2] >= &diffuse[_countof(diffuse)])
         return 0;
     if (n < 2)
         return 0;
@@ -960,7 +960,7 @@ int SprtCtrlInf::DrawEllipseLine(float x, float y, float rx, float ry, float ang
 
 int SprtCtrlInf::DrawEllipseRing(float x, float y, float rx, float ry, float thickness, float angle, int n, DWORD a, DWORD b)
 {
-    if (&diffuseStart[n + 2] >= &diffuse[65536])
+    if (&diffuseStart[n + 2] >= &diffuse[_countof(diffuse)])
         return 0;
     if (n < 2)
         return 0;
@@ -1007,7 +1007,7 @@ int SprtCtrlInf::DrawEllipseRing(float x, float y, float rx, float ry, float thi
 
 int SprtCtrlInf::DrawStar(float x, float y, float r1, float r2, float angle, int n, DWORD a, DWORD b)
 {
-    if (&diffuseStart[n + 2] >= &diffuse[65536])
+    if (&diffuseStart[n + 2] >= &diffuse[_countof(diffuse)])
         return 0;
     if (n < 2)
         return 0;
@@ -1048,7 +1048,7 @@ int SprtCtrlInf::DrawStar(float x, float y, float r1, float r2, float angle, int
 
 int SprtCtrlInf::DrawStarLine(float x, float y, float r1, float r2, float angle, int n, DWORD a)
 {
-    if (&diffuseStart[n + 1] >= &diffuse[65536])
+    if (&diffuseStart[n + 1] >= &diffuse[_countof(diffuse)])
         return 0;
     if (n < 2)
         return 0;
@@ -1079,7 +1079,7 @@ int SprtCtrlInf::DrawStarLine(float x, float y, float r1, float r2, float angle,
 
 int SprtCtrlInf::DrawStarRing(float x, float y, float r1, float r2, float thickness, float angle, int n, DWORD a, DWORD b)
 {
-    if (&diffuseStart[n * 2 + 2] >= &diffuse[65536])
+    if (&diffuseStart[n * 2 + 2] >= &diffuse[_countof(diffuse)])
         return 0;
     if (n < 2)
         return 0;
@@ -1243,9 +1243,9 @@ int SprtCtrlInf::draw2DRaw(SprtInf *sprt)
     return draw2DVertices(sprt, 0);
 }
 
-int SprtCtrlInf::QueueQuad(const sprtVERTEXC *vertices)
+int SprtCtrlInf::QueueQuad(const sprtVERTEXC (&vertices)[4])
 {
-    if (&vertexEnd[0] >= &vertex[1048576 - 6])
+    if (&vertexEnd[0] >= &vertex[_countof(vertex) - 6])
         return 1;
     vertexEnd[0] = vertices[0];
     vertexEnd[1] = vertexEnd[3] = vertices[1];
@@ -2156,7 +2156,7 @@ int SprtCtrlInf::drawSprt(SprtInf *sprt)
     return 0;
 }
 
-void SprtInf::getPoint(FVector *v)
+void SprtInf::getPoint(FVector (&v)[4])
 {
     switch (flags.drawMode) {
     case 0:

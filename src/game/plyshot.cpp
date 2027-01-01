@@ -379,7 +379,7 @@ int ShotInf::New(int id, int t, const FVector &pos, PlayerOptionInf *opt, int in
     return 0;
 }
 
-static int hasLeftField(const FVector *v, int)
+static int hasLeftField(const FVector (&v)[4], int)
 {
     return   (v[0].x <= g_Main.getScreenCenter()-FIELD_WIDTH/2 || v[0].x >= g_Main.getScreenCenter()+FIELD_WIDTH/2 ||
           v[0].y <= g_Main.getScreenTop() || v[0].y >= g_Main.getScreenTop()+FIELD_HEIGHT) &&
