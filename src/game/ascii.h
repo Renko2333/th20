@@ -94,7 +94,7 @@ public:
     int DrawGroup(int layer);
     int DrawField();
     int DrawJapanese(int layer);
-    void RenderString(AsciiStrInf *str);
+    void RenderString(const AsciiStrInf *str);
     void JPrintf(const FVector &pos, std::string_view format, ...);
     void PutJapanese(const FVector &pos, JapaneseStrInf *str);
     void addTask(std::function<void()> task);

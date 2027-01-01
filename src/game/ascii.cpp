@@ -484,11 +484,11 @@ int AsciiInf::DrawJapanese(int target)
     return 0;
 }
 
-void AsciiInf::RenderString(AsciiStrInf *str)
+void AsciiInf::RenderString(const AsciiStrInf *str)
 {
     int length = int(strlen(str->text));
     FVector offset(0, 0, 0);
-    BYTE *p;
+    const BYTE *p;
     float width, height;
 
     sprite.flags.visible = 1;
@@ -594,7 +594,7 @@ void AsciiInf::RenderString(AsciiStrInf *str)
             const int first =
                 str->style == 6 || str->style == 8 ? 320 : 516;
             float w = 0;
-            p = (BYTE *)str->text;
+            p = (const BYTE *)str->text;
             while (*p)
             {
                 sprite.setTile(*p + first - 32);
@@ -608,7 +608,7 @@ void AsciiInf::RenderString(AsciiStrInf *str)
         case 13: {
             const int first = 712;
             float w = 0;
-            p = (BYTE *)str->text;
+            p = (const BYTE *)str->text;
             while (*p)
             {
                 if (*p >= 32)
@@ -628,7 +628,7 @@ void AsciiInf::RenderString(AsciiStrInf *str)
         case 2:
         case 3: {
             float w = 0;
-            p = (BYTE *)str->text;
+            p = (const BYTE *)str->text;
             while (*p)
             {
                 if (*p == '.')
@@ -649,7 +649,7 @@ void AsciiInf::RenderString(AsciiStrInf *str)
         case 10:
         case 11: {
             float w = 0;
-            p = (BYTE *)str->text;
+            p = (const BYTE *)str->text;
             while (*p)
             {
                 if (*p == ',')
@@ -680,7 +680,7 @@ void AsciiInf::RenderString(AsciiStrInf *str)
             const int first =
                 str->style == 6 || str->style == 8 ? 320 : 516;
             float w = 0;
-            p = (BYTE *)str->text;
+            p = (const BYTE *)str->text;
             while (*p)
             {
                 sprite.setTile(*p + first - 32);
@@ -694,7 +694,7 @@ void AsciiInf::RenderString(AsciiStrInf *str)
         case 13: {
             const int first = 712;
             float w = 0;
-            p = (BYTE *)str->text;
+            p = (const BYTE *)str->text;
             while (*p)
             {
                 if (*p >= 32)
@@ -714,7 +714,7 @@ void AsciiInf::RenderString(AsciiStrInf *str)
         case 2:
         case 3: {
             float w = 0;
-            p = (BYTE *)str->text;
+            p = (const BYTE *)str->text;
             while (*p)
             {
                 if (*p == '.')
@@ -735,7 +735,7 @@ void AsciiInf::RenderString(AsciiStrInf *str)
         case 10:
         case 11: {
             float w = 0;
-            p = (BYTE *)str->text;
+            p = (const BYTE *)str->text;
             while (*p)
             {
                 if (*p == ',')
@@ -769,7 +769,7 @@ void AsciiInf::RenderString(AsciiStrInf *str)
 
     FVector start, pos, delta;
     start = offset;
-    p = (BYTE *)str->text;
+    p = (const BYTE *)str->text;
     while (*p)
     {
         delta.x = 0;
