@@ -1,11 +1,13 @@
 #pragma once
-#include "effect.h"
+#include "../core/task.h"
+#include "../core/sprtlib.h"
 #include "../core/camera.h"
 
 struct StageFileHeaderInf;
 struct StageObjectInf;
 struct StagePlacement;
 struct StageCommand;
+class RenderMeshInf;
 class BackGroundInf;
 
 struct BackGroundSceneInf {
@@ -27,8 +29,9 @@ struct BackGroundSceneInf {
     float stateC8[2] = {};
     int stateD0[2] = {};
     CTimer meshTimes[2];
-    Radian angles[2], rates[2];
-    int meshMode = 0;
+    Radian phaseX[2], phaseY[2];
+    enum MeshMode { NoWave, UpperWave, FieldWave };
+    MeshMode meshMode = NoWave;
     SprtTint tint;
     void CalcMesh();
     void draw(int layer);

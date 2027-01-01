@@ -298,7 +298,7 @@ int WeaponStoneInf::Reset()
     attack->Init();
     attack->OptionBonus();
     timer = 0;
-    timer2 = 0;
+    meshTime = 0;
     mesh = nullptr;
     timer3 = 0;
     state54 = 0;
@@ -479,8 +479,8 @@ int WeaponStoneInf::Calc()
 void WeaponStoneInf::startEffect()
 {
     DELETE_OBJECT(mesh);
-    mesh = NEW_OBJECT(RenderMeshInf, 12, 12, 0, player);
-    timer2 = 0;
+    mesh = NEW_OBJECT(RenderMeshInf, 12, 12, RenderMeshInf::Playfield, player);
+    meshTime = 0;
 
     mesh->setCalcFunc([](SprtInf *) {
         getWeaponStone(0)->calcEffect();
@@ -516,7 +516,7 @@ void WeaponStoneInf::calcEffect()
 {
     if (mesh)
     {
-        if (timer2 >= 80)
+        if (meshTime >= 80)
         {
             DELETE_OBJECT(mesh);
         }
@@ -536,9 +536,9 @@ void WeaponStoneInf::calcEffect()
             pos.y += g_Main.getPlayCenterY(player);
 
             Radian phase, wave;
-            phase = timer2.Get() * PI / 10;
+            phase = meshTime.Get() * PI / 10;
 
-            auto point = mesh->points;
+            auto point = mesh->sourcePoints;
             auto vertex = mesh->vertices;
 
             for (int i = 0; i < mesh->cols; ++i)
@@ -568,14 +568,14 @@ void WeaponStoneInf::calcEffect()
                             vertex->rgba.a =
                                 BYTE(255 - (distance - .8f) * 255 / .2f);
                         }
-                        if (timer2 > 60)
+                        if (meshTime > 60)
                         {
                             vertex->rgba.a = BYTE(
-                                vertex->rgba.a * (80 - timer2.Get()) / 20);
+                                vertex->rgba.a * (80 - meshTime.Get()) / 20);
                         }
 
                         wave = PI * 2 * distance;
-                        wave -= timer2.Get() * PI / 2 / 60;
+                        wave -= meshTime.Get() * PI / 2 / 60;
                         delta.x *= sinf(wave) * distance * .5f;
                         delta.y *= sinf(wave) * distance * .5f;
                         vertex->position += delta;
@@ -626,7 +626,7 @@ void WeaponStoneInf::calcEffect()
             }
 
             mesh->buildVertices();
-            timer2++;
+            meshTime++;
         }
     }
 }
@@ -649,8 +649,8 @@ void WeaponStoneInf::startEffectEnd()
                       ? getPlayer(0)->getPosition()
                       : *main->getPosition();
     DELETE_OBJECT(mesh);
-    mesh = NEW_OBJECT(RenderMeshInf, 12, 12, 0, player);
-    timer2 = 0;
+    mesh = NEW_OBJECT(RenderMeshInf, 12, 12, RenderMeshInf::Playfield, player);
+    meshTime = 0;
 
     mesh->setCalcFunc([](SprtInf *) {
         getWeaponStone(0)->calcEffect();

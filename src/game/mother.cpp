@@ -1027,7 +1027,7 @@ SprtID MotherInf::stripScreen(int count, int script)
         sprt->flags.drawMode = 12;
         sprt->flags.textureMode = 3;
         sprt->getParams().i0 = count;
-        auto v = (sprtVERTEXC *)sprt->getUserData();
+        auto v = (sprtVERTEXC *)sprt->getVertexData();
         for (int i = 0; i < count * 2; ++i) {
             v->position.z = 0;
             v->rhw = 1;
@@ -1057,7 +1057,7 @@ SprtID MotherInf::stripField(int count, int script)
     if (count > 2) {
         sprt->flags.drawMode = 12;
         sprt->getParams().i0 = count;
-        auto v = (sprtVERTEXC *)sprt->getUserData();
+        auto v = (sprtVERTEXC *)sprt->getVertexData();
         for (int i = 0; i < count * 2; ++i) {
             v->position.z = 0;
             v->rhw = 1;

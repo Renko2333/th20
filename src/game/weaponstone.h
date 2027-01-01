@@ -118,7 +118,7 @@ public:
     StoneBaseInf *attack = nullptr;
     StoneGaugeInf gauge;
     RenderMeshInf *mesh = nullptr;
-    CTimer timer2;
+    CTimer meshTime;
     int state54 = 0;
     FVector position;
     CTimer timer3;

@@ -2386,13 +2386,13 @@ int EnemyDataInf::Exec()
         DELETE_OBJECT(render);
         render = NEW_OBJECT(EnemyDataInf::BossRenderInf);
         render->mesh = nullptr;
-        render->size = getValueF(0);
-        render->width = 16;
+        render->targetRadius = getValueF(0);
+        render->radius = 16;
         render->color = getValueI(1);
-        render->angle = 0;
-        render->angle2 = 0;
-        if (render->size > 0)
-            render->mesh = NEW_OBJECT(RenderMeshInf, 17, 17, 0, player);
+        render->phaseX = 0;
+        render->phaseY = 0;
+        if (render->targetRadius > 0)
+            render->mesh = NEW_OBJECT(RenderMeshInf, 17, 17, RenderMeshInf::Playfield, player);
         break;
     case 622:
         g_BackGround->scriptJump(getValueI(0));

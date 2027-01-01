@@ -338,7 +338,7 @@ void RenderMeshInf::FitScreen(float x, float y, float width, float height)
     float dx = width / (cols - 1.0f);
     float dy = height / (rows - 1.0f);
     auto vertex = vertices;
-    auto point = points;
+    auto point = sourcePoints;
 
     for (int i = 0; i < cols; ++i)
     {
@@ -373,7 +373,7 @@ void RenderMeshInf::InitRect(float x, float y, float width, float height)
     float dx = width / (cols - 1.0f);
     float dy = height / (rows - 1.0f);
     auto vertex = vertices;
-    auto point = points;
+    auto point = sourcePoints;
 
     for (int i = 0; i < cols; ++i)
     {
@@ -403,7 +403,7 @@ void RenderMeshInf::buildVertices()
     auto src = vertices;
     for (int i = 0; i < cols - 1; ++i)
     {
-        auto dst = (sprtVERTEXC *)sprites[i]->getUserData();
+        auto dst = (sprtVERTEXC *)strips[i]->getVertexData();
         for (int j = 0; j < rows; ++j)
         {
             *dst = src[0];
@@ -415,7 +415,7 @@ void RenderMeshInf::buildVertices()
     }
 }
 
-RenderMeshInf::RenderMeshInf(int width, int height, int field, int index)
+RenderMeshInf::RenderMeshInf(int width, int height, Space space, int index)
 {
     if (!g_Mother.surface1)
     {
@@ -427,11 +427,11 @@ RenderMeshInf::RenderMeshInf(int width, int height, int field, int index)
     cols = width;
     rows = height;
 
-    strips = ALLOCATE(SprtID, sizeof(SprtID) * width - 1);
-    sprites = ALLOCATE(SprtInf*, sizeof(SprtInf *) * width - 1);
+    stripIDs = ALLOCATE(SprtID, sizeof(SprtID) * width - 1);
+    strips = ALLOCATE(SprtInf*, sizeof(SprtInf *) * width - 1);
     vertices = ALLOCATE(sprtVERTEXC, sizeof(sprtVERTEXC) * width * height);
-    points = ALLOCATE(FVector, sizeof(FVector) * width * height);
-    if (!field)
+    sourcePoints = ALLOCATE(FVector, sizeof(FVector) * width * height);
+    if (space == Playfield)
     {
         root = g_Mother.stripScreen(2, 0);
         auto sprt = root.getSprt();
@@ -439,10 +439,10 @@ RenderMeshInf::RenderMeshInf(int width, int height, int field, int index)
         sprt->setHidden();
         for (int i = 0; i < cols - 1; ++i)
         {
-            strips[i] = g_Mother.stripScreen(height, 0);
-            sprites[i] = strips[i].getSprt();
-            sprites[i]->flags.blendMode = 0;
-            sprites[i]->flags.origin = 0;
+            stripIDs[i] = g_Mother.stripScreen(height, 0);
+            strips[i] = stripIDs[i].getSprt();
+            strips[i]->flags.blendMode = 0;
+            strips[i]->flags.origin = 0;
         }
     }
     else
@@ -455,11 +455,11 @@ RenderMeshInf::RenderMeshInf(int width, int height, int field, int index)
         sprt->setPriority(LAYER_MESH_START);
         for (int i = 0; i < cols - 1; ++i)
         {
-            strips[i] = g_Mother.stripField(height, script);
-            sprites[i] = strips[i].getSprt();
-            sprites[i]->flags.blendMode = 0;
-            sprites[i]->flags.origin = 0;
-            sprites[i]->setPriority(LAYER_MESH_START);
+            stripIDs[i] = g_Mother.stripField(height, script);
+            strips[i] = stripIDs[i].getSprt();
+            strips[i]->flags.blendMode = 0;
+            strips[i]->flags.origin = 0;
+            strips[i]->setPriority(LAYER_MESH_START);
         }
     }
 }

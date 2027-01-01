@@ -13,7 +13,7 @@
 #include "stonemenu.h"
 #include "weaponstone.h"
 #include "score.h"
-#include "scenes.h"
+#include "effect.h"
 #include "notice.h"
 #include "gallery.h"
 #include "help.h"
@@ -5217,7 +5217,7 @@ void TitleInf::CalcMesh()
     if (mesh)
     {
         auto vertex = mesh->vertices;
-        auto point = mesh->points;
+        auto point = mesh->sourcePoints;
         mesh->FitScreen(0, 0, float(g_Main.width), float(g_Main.height));
         FVector delta;
         FVector center(
@@ -5299,7 +5299,7 @@ void TitleInf::SetMesh()
     std::lock_guard lock(g_Mutex.getMutex(LOCK_SPRITE));
     DELETE_OBJECT(mesh);
     mesh = nullptr;
-    mesh = NEW_OBJECT(RenderMeshInf, 64, 48, 1, 0);
+    mesh = NEW_OBJECT(RenderMeshInf, 64, 48, RenderMeshInf::FullScreen, 0);
     mesh->FitScreen(0, 0, float(g_Main.width), float(g_Main.height));
     angle = 0;
     mesh->setCalcFunc([](SprtInf *) {

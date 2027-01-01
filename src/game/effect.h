@@ -106,23 +106,24 @@ public:
 
 class RenderMeshInf {
 public:
+    enum Space { Playfield, FullScreen };
     int cols = 0, rows = 0;
     SprtID root;
-    SprtID *strips = nullptr;
-    SprtInf **sprites = nullptr;
+    SprtID *stripIDs = nullptr;
+    SprtInf **strips = nullptr;
     sprtVERTEXC *vertices = nullptr;
-    FVector *points = nullptr;
+    FVector *sourcePoints = nullptr;
     int player = 0;
     PlayerSlotInf *slot = nullptr;
-    RenderMeshInf(int width, int height, int field, int index);
+    RenderMeshInf(int width, int height, Space space, int index);
     ~RenderMeshInf() {
         root.setErase();
         FREE_OBJECT(vertices);
-        FREE_OBJECT(points);
+        FREE_OBJECT(sourcePoints);
         for (int i = 0; i < cols - 1; ++i)
-            strips[i].setErase();
+            stripIDs[i].setErase();
+        FREE_OBJECT(stripIDs);
         FREE_OBJECT(strips);
-        FREE_OBJECT(sprites);
     }
     void setSlot(int index);
     void InitRect(float x, float y, float width, float height);

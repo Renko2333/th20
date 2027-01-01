@@ -900,7 +900,7 @@ class SprtInf : public SprtStateInf
     void deleteData();
     void freeData();
 
-    void *getUserData()
+    void *getVertexData()
     {
         return data;
     }

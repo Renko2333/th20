@@ -167,9 +167,9 @@ public:
     struct BossRenderInf {
         RenderMeshInf *mesh = nullptr;
         int state04 = 0;
-        float size = 0, width = 0;
+        float targetRadius = 0, radius = 0;
         DWORD color = 0;
-        Radian angle, angle2;
+        Radian phaseX, phaseY;
         ~BossRenderInf();
     };
 

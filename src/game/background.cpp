@@ -2,7 +2,7 @@
 #include "background.h"
 #include "stagefile.h"
 #include "field.h"
-#include "../core/angle.h"
+#include "effect.h"
 #include "game.h"
 #include "mother.h"
 #include "../core/filectrl.h"
@@ -246,12 +246,12 @@ void BackGroundSceneInf::CalcMesh()
     {
         if (meshes[i])
         {
-            auto point = meshes[i]->points;
+            auto point = meshes[i]->sourcePoints;
             FVector shift;
-            Radian x = angles[i];
-            Radian y = rates[i];
+            Radian x = phaseX[i];
+            Radian y = phaseY[i];
             sprtVERTEXC *vertex;
-            if (meshMode == 1)
+            if (meshMode == UpperWave)
             {
                 meshes[i]->InitRect(-192, 0, 384, 128);
                 vertex = meshes[i]->vertices;
@@ -276,10 +276,10 @@ void BackGroundSceneInf::CalcMesh()
                     }
                     y -= PI / 2.1f;
                 }
-                angles[i] += PI / 64;
-                rates[i] += PI / 80;
+                phaseX[i] += PI / 64;
+                phaseY[i] += PI / 80;
             }
-            else if (meshMode == 2)
+            else if (meshMode == FieldWave)
             {
                 meshes[i]->InitRect(-192, 0, 384, 448);
                 vertex = meshes[i]->vertices;
@@ -304,8 +304,8 @@ void BackGroundSceneInf::CalcMesh()
                     }
                     y -= PI / 2.1f;
                 }
-                angles[i] += PI / 64;
-                rates[i] += PI / 80;
+                phaseX[i] += PI / 64;
+                phaseY[i] += PI / 80;
                 meshTimes[i]++;
             }
         }
@@ -1012,23 +1012,23 @@ int BackGroundSceneInf::runScript()
 
             case 17:
             {
-                meshMode = cmd->i[0];
+                meshMode = MeshMode(cmd->i[0]);
                 for (int i = 0; i < 2; ++i)
                 {
                     DELETE_OBJECT(meshes[i]);
                     stateC0[i] = 112;
                     stateC8[i] = 192;
                     stateD0[i] = -1;
-                    angles[i] = 0;
-                    rates[i] = 0;
+                    phaseX[i] = 0;
+                    phaseY[i] = 0;
                     meshTimes[i] = 0;
                     g_Sprt->setFieldIndex(i);
                     if (stateC0[i] > 0)
                     {
-                        if (meshMode == 1)
-                            meshes[i] = NEW_OBJECT(RenderMeshInf, 17, 7, 0, i);
+                        if (meshMode == UpperWave)
+                            meshes[i] = NEW_OBJECT(RenderMeshInf, 17, 7, RenderMeshInf::Playfield, i);
                         else
-                            meshes[i] = NEW_OBJECT(RenderMeshInf, 17, 17, 0, i);
+                            meshes[i] = NEW_OBJECT(RenderMeshInf, 17, 17, RenderMeshInf::Playfield, i);
                     }
                 }
                 break;

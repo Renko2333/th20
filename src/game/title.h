@@ -3,8 +3,8 @@
 #include "../core/task.h"
 #include "select.h"
 #include "scenes.h"
-#include "effect.h"
 
+class RenderMeshInf;
 class ReplayInf;
 
 struct TitleColor {

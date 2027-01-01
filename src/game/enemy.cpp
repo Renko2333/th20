@@ -772,19 +772,19 @@ int EnemyDataInf::Simulate()
 void EnemyDataInf::BossDraw()
 {
     if (render) {
-        auto point = render->mesh->points;
+        auto point = render->mesh->sourcePoints;
         FVector pos, delta;
-        float radius = render->width;
-        Radian a = render->angle;
-        Radian b = render->angle2;
+        float radius = render->radius;
+        Radian a = render->phaseX;
+        Radian b = render->phaseY;
         const float amplitude = 8;
-        if (render->width < render->size)
-            render->width += g_GameSpeed.Get()*2;
+        if (render->radius < render->targetRadius)
+            render->radius += g_GameSpeed.Get()*2;
         BYTE alpha = 255;
-        if (render->width < 32)
+        if (render->radius < 32)
             alpha = 0;
-        else if (render->width < 64)
-            alpha = BYTE((render->width-32)*255/32);
+        else if (render->radius < 64)
+            alpha = BYTE((render->radius-32)*255/32);
         pos = getPosition();
         render->mesh->InitRect(pos.x-radius-20,pos.y-radius-20,radius*2+40,radius*2+40);
         pos.x += g_Main.getPlayCenterX(player);
@@ -831,8 +831,8 @@ void EnemyDataInf::BossDraw()
                 ++vertex;
             }
         }
-        render->angle += PI/16*g_GameSpeed.Get();
-        render->angle2 += PI/32*g_GameSpeed.Get();
+        render->phaseX += PI/16*g_GameSpeed.Get();
+        render->phaseY += PI/32*g_GameSpeed.Get();
         render->mesh->buildVertices();
     }
 }
