@@ -115,7 +115,8 @@ public:
     InterpolateInf<float> resize;
     CTimer grazeTimer, grazeDuration, outOfRangeTime;
     int grazeInterval = 0, grazesLeft = 0;
-    CTimer time, time2, timer, timer2;
+    CTimer timeScale, timeScale2;
+    CTimer timer, timer2;
     int state518 = 0;
     DECLARE_PLAYER_SLOT()
 
@@ -144,7 +145,7 @@ public:
     void Exec();
     FVector &getPosition() { return position; }
     SprtInf *GetSprite() { return sprite; }
-    void setVelocityScale(float t) { time = t; }
+    void setVelocityScale(float t) { timeScale = t; }
     void setNoCancel() { protectedTime = 10; }
     void resetProtection() { protectedTime = 0; }
     void BreakItem(const FVector &pos, int drop);

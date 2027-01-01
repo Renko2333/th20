@@ -19,13 +19,13 @@
 #include "../core/input.h"
 
 static int sharedValues[4];
-using EnemyUpdate = int (EnemyDataInf::*)();
-using EnemyDamage = int (EnemyDataInf::*)(int);
-using EnemyContact = void (EnemyDataInf::*)();
-static EnemyUpdate const enemyUpdates[] = {nullptr, &EnemyDataInf::SlowField,
-                                           &EnemyDataInf::ResetField};
-static EnemyDamage const enemyDamage[] = {nullptr};
-static EnemyContact const enemyContacts[] = {nullptr};
+static const EnemyDataInf::UpdateFunc enemyUpdates[] = {
+    nullptr,
+    &EnemyDataInf::SlowField,
+    &EnemyDataInf::ResetField,
+};
+static const EnemyDataInf::DamageFunc enemyDamage[] = {nullptr};
+static const EnemyDataInf::ContactFunc enemyContacts[] = {nullptr};
 
 void EnemyItemInf::Drop(const FVector &pos, bool bomb)
 {

@@ -164,6 +164,10 @@ struct EnemyFlags {
 
 class EnemyDataInf {
 public:
+    using UpdateFunc = int (EnemyDataInf::*)();
+    using DamageFunc = int (EnemyDataInf::*)(int);
+    using ContactFunc = void (EnemyDataInf::*)();
+
     struct BossRenderInf {
         RenderMeshInf *mesh = nullptr;
         int state04 = 0;
@@ -209,9 +213,9 @@ public:
     EnemyFlags flags = {};
     BossRenderInf *render = nullptr;
     int state2d8 = 0;
-    int (EnemyDataInf::*onDamage)(int) = nullptr;
-    int (EnemyDataInf::*onUpdate)() = nullptr;
-    void (EnemyDataInf::*onContact)() = nullptr;
+    DamageFunc onDamage = nullptr;
+    UpdateFunc onUpdate = nullptr;
+    ContactFunc onContact = nullptr;
     DECLARE_PLAYER_SLOT()
 
     int Init();

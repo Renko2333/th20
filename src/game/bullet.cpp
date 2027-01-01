@@ -786,7 +786,7 @@ PlayerHitResult EtamaInf::calcPlayerHit(int grazeOnly)
     sprite->setColorMode(0);
     sprite->setPosition(zeroVector);
     if (flags.moving && size.x > 0) {
-        time = 1.f;
+        timeScale = 1.f;
         if (!flags.scaled) {
             if (!flags.circle)
                 result = slot->getPlayer()->HitBox(position,size,grazeOnly);
@@ -879,7 +879,7 @@ int EtamaInf::move()
     }
     float originalSpeed = g_GameSpeed.Get();
     if (state != Appearing && state != Hit && state != Clearing && !flags.hidden)
-        g_GameSpeed = time.GetFloat()*time2.GetFloat();
+        g_GameSpeed = timeScale.GetFloat()*timeScale2.GetFloat();
     if (mask.resize) {
         scale = resize.Update();
         if (!resize.length()) {
@@ -892,8 +892,8 @@ int EtamaInf::move()
     case Appearing:
         position += velocity/2;
     appear:
-        time = 1.f;
-        time2 = 1.f;
+        timeScale = 1.f;
+        timeScale2 = 1.f;
         g_GameSpeed = 1;
         if (!sprite->getParams().i0)
             break;
@@ -951,14 +951,14 @@ int EtamaInf::move()
         break;
     }
     case Hit:
-        time = 1.f;
-        time2 = 1.f;
+        timeScale = 1.f;
+        timeScale2 = 1.f;
         g_GameSpeed = 1;
         position += velocity*g_GameSpeed.Get()/2;
         break;
     case Clearing:
-        time = 1.f;
-        time2 = 1.f;
+        timeScale = 1.f;
+        timeScale2 = 1.f;
         g_GameSpeed = 1;
     }
     if (sprite->getTileData()) {
@@ -1376,8 +1376,8 @@ int EtamaInf::Break(int drop)
     }
     position += velocity * g_GameSpeed.Get() / 2;
     state = Clearing;
-    time = 1.f;
-    time2 = 1.f;
+    timeScale = 1.f;
+    timeScale2 = 1.f;
     timer = 0;
     g_Sprt->setFieldIndex(listIndex);
     return 0;
@@ -1539,8 +1539,8 @@ int BulletInf::MakeOne(EtamaFireInf *shot, std::shared_ptr<EtamaArgInf> pattern,
     bullet->pattern = std::move(pattern);
     bullet->setSlot(player);
     float angle = 0;
-    bullet->time = 1.f;
-    bullet->time2 = 1.f;
+    bullet->timeScale = 1.f;
+    bullet->timeScale2 = 1.f;
     float speed = shot->layers > 1 ? shot->speed-(shot->speed-shot->speed2)*layer/(shot->layers-1.f) : shot->speed;
     bullet->initialSpeed = speed;
     switch (arg->mode) {
