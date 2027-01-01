@@ -85,6 +85,8 @@ struct EtamaFlags {
     unsigned clearMode : 2;
 };
 
+enum PlayerHitResult : int;
+
 class EtamaInf {
 public:
     LinkInf<EtamaInf *> link{this};
@@ -118,7 +120,7 @@ public:
     DECLARE_PLAYER_SLOT()
 
     int Break(int drop);
-    int calcPlayerHit(int grazeOnly);
+    PlayerHitResult calcPlayerHit(int grazeOnly);
     int Calc();
     int move();
     int RunInitialSpeed();

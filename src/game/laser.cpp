@@ -1138,22 +1138,22 @@ int LaserLineInf::HitCheck(int grazeOnly)
     FVector pos, playerPos;
     int grazed = 0;
     pos = box->position;
-    int result = slot->getPlayer()->HitRect(pos, box->angle, box->size.y, box->size.x,
+    PlayerHitResult result = slot->getPlayer()->HitRect(pos, box->angle, box->size.y, box->size.x,
                                             grazeOnly);
-    if (result == 2)
+    if (result == PLAYER_GRAZE)
     {
         playerPos = slot->getPlayer()->getPosition();
     }
-    else if (result == 0 && grazed)
+    else if (result == PLAYER_NO_HIT && grazed)
     {
-        result = 2;
+        result = PLAYER_GRAZE;
     }
-    if (result == 1)
+    if (result == PLAYER_HIT)
     {
         FVector extent(32, 32, 0);
         BreakBox(slot->getPlayer()->getPosition(), extent, 0, 0, 1);
     }
-    else if (result == 2)
+    else if (result == PLAYER_GRAZE)
     {
         ++grazeCount;
         if (!(time % 8))
@@ -1983,22 +1983,22 @@ int LaserInfiniteInf::HitCheck(int grazeOnly)
     FVector pos, playerPos;
     float grazeRange = 0;
     pos = box->position;
-    int result = slot->getPlayer()->HitRect(pos,
+    PlayerHitResult result = slot->getPlayer()->HitRect(pos,
                                             box->angle,
                                             box->size.y,
                                             box->size.x,
                                             grazeOnly);
-    if (result == 2)
+    if (result == PLAYER_GRAZE)
     {
         playerPos = slot->getPlayer()->getPosition();
         grazeRange = box->size.y + 5 + 30;
     }
-    if (result == 1)
+    if (result == PLAYER_HIT)
     {
         FVector extent(32, 32, 0);
         BreakBox(slot->getPlayer()->getPosition(), extent, 0, 0, 1);
     }
-    else if (result == 2)
+    else if (result == PLAYER_GRAZE)
     {
         ++grazeCount;
         if (!(time % 8))
@@ -3455,7 +3455,7 @@ int LaserCurveInf::HitCheck(int grazeOnly)
 {
     struct Contact
     {
-        int result;
+        PlayerHitResult result;
         LaserHitDataInf *box;
     } contact;
     contact.box = hit;
@@ -3479,16 +3479,16 @@ int LaserCurveInf::HitCheck(int grazeOnly)
             contact.box->size.y,
             contact.box->size.x,
             grazeOnly);
-        if (contact.result == 2)
+        if (contact.result == PLAYER_GRAZE)
         {
             playerPos = slot->getPlayer()->getPosition();
         }
-        if (contact.result == 1)
+        if (contact.result == PLAYER_HIT)
         {
             FVector extent(32, 32, 0);
             BreakBox(slot->getPlayer()->getPosition(), extent, 0, 0, 1);
         }
-        else if (contact.result == 2 && !grazed)
+        else if (contact.result == PLAYER_GRAZE && !grazed)
         {
             grazed = 1;
             selected = contact.box;

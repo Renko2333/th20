@@ -394,7 +394,7 @@ int ItemInf::Calc()
                     (**item)->NewEffect();
                 continue;
             }
-            if ((slot->getPlayer()->GetState() != 2 && slot->getPlayer()->GetState() != 4 &&
+            if ((slot->getPlayer()->GetState() != PlayerInf::Dying && slot->getPlayer()->GetState() != PlayerInf::HitPending &&
                  slot->getPlayer()->getPosition().y < slot->getPlayer()->getItemLine()) ||
                 slot->getBombInf()->hasBombStarted(60) || g_Front->isMessage()) {
                 (**item)->collectSpeed = slot->getPlayer()->getCollectSpeed();
@@ -433,13 +433,13 @@ collect:
             (**item)->position += (**item)->velocity*g_GameSpeed.Get();
             if ((**item)->collectSpeed < 12)
                 (**item)->collectSpeed += .2f;
-            if (slot->getPlayer()->GetState() == 4) {
+            if (slot->getPlayer()->GetState() == PlayerInf::HitPending) {
                 (**item)->state = ItemDataInf::Falling;
                 (**item)->velocity.x = 0;
                 (**item)->velocity.y = 0;
             }
         } else if ((**item)->state == ItemDataInf::Attracted) {
-            if ((slot->getPlayer()->GetState() != 2 && slot->getPlayer()->GetState() != 4 &&
+            if ((slot->getPlayer()->GetState() != PlayerInf::Dying && slot->getPlayer()->GetState() != PlayerInf::HitPending &&
                  slot->getPlayer()->getPosition().y < slot->getPlayer()->getItemLine()) ||
                 slot->getBombInf()->hasBombStarted(60) || g_Front->isMessage()) {
                 (**item)->collectSpeed = slot->getPlayer()->getCollectSpeed();
@@ -451,13 +451,13 @@ collect:
             (**item)->position += (**item)->velocity*g_GameSpeed.Get();
             if ((**item)->collectSpeed < 12)
                 (**item)->collectSpeed += .2f;
-            if (slot->getPlayer()->GetState() == 4) {
+            if (slot->getPlayer()->GetState() == PlayerInf::HitPending) {
                 (**item)->state = ItemDataInf::Falling;
                 (**item)->velocity.x = 0;
                 (**item)->velocity.y = 0;
             }
         }
-        if (slot->getPlayer()->GetState() != 2) {
+        if (slot->getPlayer()->GetState() != PlayerInf::Dying) {
             // The old rectangular bounds are still computed before the circular test.
             FVector lo, hi;
             lo.x = (**item)->position.x - ITEM_WIDTH/2;

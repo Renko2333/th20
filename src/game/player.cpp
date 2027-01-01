@@ -126,11 +126,11 @@ int PlayerInf::Init(int index)
     slot->getData()->setPowerMax(data->levels * data->step);
     slot->getData()->setPowerBase(data->step);
     timer = 0;
-    timer4 = 0;
+    barrierTime = 0;
     timer5 = 0;
     optionRate = 30;
     optionCount = 0;
-    value20ec = 1;
+    moveRate = 1;
     for (auto &option : options)
     {
         option.next.y = -400 * PlayerPoint::Scale;
@@ -142,8 +142,8 @@ int PlayerInf::Init(int index)
         option.setSlot(player);
     }
     setBombStop();
-    change.Init();
-    value2238 = 1;
+    scaleChange.Init();
+    spriteScale = 1;
     action.Init(index);
     return 0;
 }
@@ -343,8 +343,8 @@ void PlayerInf::DeathHit()
         slot->getEffect()->getSprtGroup(EffectInf::MainGroup)->sprtNew("effect",22,getPosition(),0,-1,nullptr);
         slot->getCard()->ResetBonus();
         timer = 0;
-        SetState(4);
-        timer4 = 6;
+        SetState(HitPending);
+        barrierTime = 6;
         group->initSprite(&sprite,0,nullptr);
         setDelay(8);
     }
@@ -352,7 +352,7 @@ void PlayerInf::DeathHit()
 
 void PlayerInf::Graze(const FVector &pos, DWORD color)
 {
-    slot->getData()->addFieldE4(1);
+    slot->getData()->addGrazes(1);
     {
         EffectParam param;
         param.position = pos;
@@ -368,16 +368,16 @@ void PlayerInf::Graze(const FVector &pos, DWORD color)
     g_Sound.Play(42,pos.x);
 }
 
-int PlayerInf::HitBox(const FVector &pos, const Vector2 &size, int grazeOnly)
+PlayerHitResult PlayerInf::HitBox(const FVector &pos, const Vector2 &size, int grazeOnly)
 {
     Vector2 lo, hi;
     FVector playerLo, playerHi;
     if (getFocus()) {
-        playerLo = getPosition()-range.maxPos;
-        playerHi = getPosition()+range.maxPos;
+        playerLo = getPosition()-range.focusedHalf;
+        playerHi = getPosition()+range.focusedHalf;
     } else {
-        playerLo = getPosition()-range.minPos;
-        playerHi = getPosition()+range.minPos;
+        playerLo = getPosition()-range.normalHalf;
+        playerHi = getPosition()+range.normalHalf;
     }
     lo.x = pos.x-size.x/2;
     lo.y = pos.y-size.y/2;
@@ -389,93 +389,93 @@ int PlayerInf::HitBox(const FVector &pos, const Vector2 &size, int grazeOnly)
         hi.x = pos.x+48.f/2;
         hi.y = pos.y+48.f/2;
         if (playerLo.x > hi.x || playerLo.y > hi.y || playerHi.x < lo.x || playerHi.y < lo.y)
-            return 0;
-        return 2;
+            return PLAYER_NO_HIT;
+        return PLAYER_GRAZE;
     }
     if (g_Front && g_Front->isMessage())
-        return 0;
+        return PLAYER_NO_HIT;
     if (grazeOnly)
-        return 2;
-    if (GetState() == 2)
-        return 0;
-    if (GetState() == 4)
-        return 0;
-    if (GetState() == 3)
-        return 0;
-    if (timer4 > 0)
-        return 1;
+        return PLAYER_GRAZE;
+    if (GetState() == Dying)
+        return PLAYER_NO_HIT;
+    if (GetState() == HitPending)
+        return PLAYER_NO_HIT;
+    if (GetState() == State3)
+        return PLAYER_NO_HIT;
+    if (barrierTime > 0)
+        return PLAYER_HIT;
     DeathHit();
-    return 1;
+    return PLAYER_HIT;
 }
 
-int PlayerInf::HitCircle(const FVector &pos, float radius, int grazeOnly)
+PlayerHitResult PlayerInf::HitCircle(const FVector &pos, float radius, int grazeOnly)
 {
     float distance = getDistanceSqPos(getPosition(),pos);
-    float r = focused ? range.height : range.width;
+    float r = focused ? range.focusedSize : range.normalSize;
     r = slot->getData()->getAreaScale()*r/100;
     if (isBoosted())
-        r *= value2238*3.6f;
+        r *= spriteScale*3.6f;
     if (distance >= r*r+radius*radius) {
         float nearRange = radius/2.5f;
         if (nearRange < 40)
             nearRange = 40;
         if (distance >= (r+nearRange)*(r+nearRange)+radius*radius)
-            return 0;
-        return 2;
+            return PLAYER_NO_HIT;
+        return PLAYER_GRAZE;
     }
     if (g_Front && g_Front->isMessage())
-        return 0;
+        return PLAYER_NO_HIT;
     if (grazeOnly)
-        return 2;
-    if (GetState() == 2)
-        return 0;
-    if (GetState() == 4)
-        return 0;
-    if (GetState() == 3)
-        return 0;
-    if (timer4 > 0)
-        return 1;
+        return PLAYER_GRAZE;
+    if (GetState() == Dying)
+        return PLAYER_NO_HIT;
+    if (GetState() == HitPending)
+        return PLAYER_NO_HIT;
+    if (GetState() == State3)
+        return PLAYER_NO_HIT;
+    if (barrierTime > 0)
+        return PLAYER_HIT;
     DeathHit();
-    return 1;
+    return PLAYER_HIT;
 }
 
-int PlayerInf::HitRect(const FVector &pos, float rotation, float height, float width, int grazeOnly)
+PlayerHitResult PlayerInf::HitRect(const FVector &pos, float rotation, float height, float width, int grazeOnly)
 {
     FVector center;
     center = pos;
-    float r = getFocus() ? range.height : range.width;
+    float r = getFocus() ? range.focusedSize : range.normalSize;
     r = slot->getData()->getAreaScale()*r/100;
     if (!isHitRectCircle(center.x,center.y,width,height,rotation,getPosition().x,getPosition().y,
-                    getFocus() ? range.height+30 : range.width+30))
-        return 0;
+                    getFocus() ? range.focusedSize+30 : range.normalSize+30))
+        return PLAYER_NO_HIT;
     if (!isHitRectCircle(center.x,center.y,width,height,rotation,getPosition().x,getPosition().y,r))
-        return 2;
+        return PLAYER_GRAZE;
     if (g_Front && g_Front->isMessage())
-        return 0;
+        return PLAYER_NO_HIT;
     if (grazeOnly)
-        return 2;
-    if (GetState() == 2)
-        return 0;
-    if (GetState() == 4)
-        return 0;
-    if (GetState() == 3)
-        return 0;
-    if (timer4 > 0)
-        return 0;
+        return PLAYER_GRAZE;
+    if (GetState() == Dying)
+        return PLAYER_NO_HIT;
+    if (GetState() == HitPending)
+        return PLAYER_NO_HIT;
+    if (GetState() == State3)
+        return PLAYER_NO_HIT;
+    if (barrierTime > 0)
+        return PLAYER_NO_HIT;
     DeathHit();
-    return 1;
+    return PLAYER_HIT;
 }
 
 void PlayerInf::setHidden()
 {
     sprite.setHidden();
-    SetState(6);
+    SetState(Hidden);
     clearPlayer();
 }
 
 void PlayerInf::Reset()
 {
-    state10 = 1;
+    state = Playing;
     timer = 0;
     timer2 = 0;
     flags.bit0 = 0;
@@ -487,14 +487,14 @@ void PlayerInf::Reset()
     shots.Clear();
     onReturn();
     OptionCalc(-1);
-    value20ec = 1;
+    moveRate = 1;
     setBombStop();
-    change.Init();
-    value2238 = 1;
+    scaleChange.Init();
+    spriteScale = 1;
     setAttackRate(1);
     for (auto &p : history)
         p = getPoint();
-    state2204 = 8;
+    deathDelay = 8;
     moveSpeed = int(data->speed * PlayerPoint::Scale);
     slowSpeed = int(data->slow * PlayerPoint::Scale);
     diagonalSpeed = int(data->diagonal * PlayerPoint::Scale);
@@ -504,13 +504,13 @@ void PlayerInf::Reset()
     collect.attract = 70;
     collect.valueC = 70;
     collect.line = 128;
-    range.width = 3;
-    range.height = 3;
-    range.minPos.x = range.minPos.y = range.width/2;
-    range.minPos.z = 10.f/2;
-    range.maxPos.x = range.maxPos.y = range.height/2;
-    range.maxPos.z = 10.f/2;
-    state2204 = 8;
+    range.normalSize = 3;
+    range.focusedSize = 3;
+    range.normalHalf.x = range.normalHalf.y = range.normalSize/2;
+    range.normalHalf.z = 10.f/2;
+    range.focusedHalf.x = range.focusedHalf.y = range.focusedSize/2;
+    range.focusedHalf.z = 10.f/2;
+    deathDelay = 8;
     scripts[0] = 0;
     scripts[1] = 1;
     scripts[2] = 2;
@@ -522,7 +522,7 @@ void PlayerInf::Reset()
 
 int PlayerInf::Draw()
 {
-    if (GetState() == 2)
+    if (GetState() == Dying)
         return FUNC_NEXT;
     g_Sprt->setCamera(LAYER_INGAME_ENTITY_START,player);
     sprite.world = getPosition();
@@ -657,7 +657,7 @@ int PlayerInf::Move()
             spriteA = slot->getEffect()->getSprtGroup(EffectInf::MainGroup)->sprtNew("effect",19);
         if (auto spr = spriteA.getSprt()) {
             if (isBoosted())
-                spr->setScale2((value2238-1)*2+1,(value2238-1)*2+1);
+                spr->setScale2((spriteScale-1)*2+1,(spriteScale-1)*2+1);
             else
                 spr->setScale2(1,1);
         }
@@ -673,8 +673,8 @@ int PlayerInf::Move()
     }
     x += int(pos20f0.x * PlayerPoint::Scale);
     y += int(pos20f0.y * PlayerPoint::Scale);
-    x = int(x*value20ec);
-    y = int(y*value20ec);
+    x = int(x*moveRate);
+    y = int(y*moveRate);
 move:
     if (x < 0 && lastX >= 0)
         group->initSprite(&sprite,scripts[1],nullptr);
@@ -744,7 +744,7 @@ int PlayerInf::MoveOption(PlayerOptionInf *option)
             return 0;
         }
     }
-    if (!option->stateFc) {
+    if (!option->snapFrames) {
         PlayerPoint step;
         if (optionRate >= 30) {
             step = (option->point-option->next)*optionRate/100;
@@ -754,7 +754,7 @@ int PlayerInf::MoveOption(PlayerOptionInf *option)
                 option->next = option->point;
         }
     } else {
-        --option->stateFc;
+        --option->snapFrames;
         option->next = option->point;
     }
     option->next.convert(pos);
@@ -867,9 +867,9 @@ void PlayerInf::Dead()
     getCharaData(0)->addStoneRankYellow(-3);
     getCharaData(0)->addStoneRankGreen(-3);
     getCharaData(0)->addStonePower(-100);
-    SetState(2);
+    SetState(Dying);
     timer = 0;
-    timer4 = 180;
+    barrierTime = 180;
     group->initSprite(&sprite,0,nullptr);
     for (auto &option : options) {
         option.state = 0;
@@ -893,12 +893,12 @@ int PlayerInf::Calc()
     g_Sprt->setFieldIndex(player);
     int pad = g_Input->getInputIndex(player);
     switch (GetState()) {
-    case 6:
+    case Hidden:
         timer = 0;
         position = {0,480,0};
         point = {0,480};
         break;
-    case 0:
+    case Returning:
         if (timer <= 1)
             group->initSprite(&sprite,scripts[0]);
         getPoint().y = timer.Get()*(-80 * PlayerPoint::Scale)/60 + 480 * PlayerPoint::Scale;
@@ -917,12 +917,12 @@ int PlayerInf::Calc()
         }
         if (timer >= 60) {
             onReturn();
-            SetState(1);
+            SetState(Playing);
             timer = 0;
             goto play;
         }
         break;
-    case 1:
+    case Playing:
 play:
         if (timer <= 1)
             group->initSprite(&sprite,scripts[0]);
@@ -930,8 +930,8 @@ play:
             slot->getBombInf()->Start();
         Move();
         break;
-    case 4:
-        if (timer >= state2204) {
+    case HitPending:
+        if (timer >= deathDelay) {
             Dead();
             goto dead;
         } else {
@@ -941,7 +941,7 @@ play:
             }
         }
         break;
-    case 2:
+    case Dying:
 dead:
         if (timer == 3) {
             if (getCharaData(0)->getMainPower() >= 4)
@@ -963,7 +963,7 @@ dead:
             OptionCalc(-1);
         }
         if (timer >= 30) {
-            if (flags.bit10)
+            if (flags.clearOnDeath)
                 slot->getBullet()->BreakCircle(getPosition(),80,0);
             if (getCharaData(0)->getLife() < 0 && timer == 30) {
                 if (!g_Replay->isPlaying())
@@ -971,7 +971,7 @@ dead:
                 timer++;
                 break;
             }
-            SetState(0);
+            SetState(Returning);
             g_GameSpeed = 1;
             getHit(0)->newCircle(getPosition(),32,16,30,150);
             int bombs = 0;
@@ -982,24 +982,24 @@ dead:
             getCharaData(0)->setBombCount(bombs);
             velocity = getPosition();
             setPosition(0,480);
-            timer4 = 280;
+            barrierTime = 280;
             timer = 0;
         }
         break;
-    case 3:
+    case State3:
         if (timer == 4) {
         } else if (timer == 15)
             slot->getLaser()->BreakAll(1,0);
         else if (timer == 30) {
         }
         break;
-    case 5: {
+    case Drifting: {
         FVector step;
         angle.getVector(step,nullptr,1);
         GetNormalScale(&step,&step,2-timer.Get()*2.f/40);
         processMove(int(step.x * PlayerPoint::Scale),int(step.y * PlayerPoint::Scale));
         if (timer >= 40) {
-            state10 = 1;
+            state = Playing;
             timer = 0;
         }
         break;
@@ -1007,8 +1007,8 @@ dead:
     }
     if (timer5 > 0)
         timer5--;
-    if (timer4 > 0) {
-        timer4--;
+    if (barrierTime > 0) {
+        barrierTime--;
         auto spr = &sprite;
         if (timer.IsMultiple(3)) {
             spr->setColor2(0xff0000ff);
@@ -1031,14 +1031,14 @@ dead:
             }
         }
     }
-    value20ec = 1;
+    moveRate = 1;
     setVectorOffset(zeroVector);
     sprite.anim();
     if (isBoosted()) {
-        if (change.length())
-            value2238 = change.Update();
-        if (!change.length() || timer.Get()%3)
-            sprite.setScale(value2238,value2238);
+        if (scaleChange.length())
+            spriteScale = scaleChange.Update();
+        if (!scaleChange.length() || timer.Get()%3)
+            sprite.setScale(spriteScale,spriteScale);
         else
             sprite.setScale(1,1);
     } else

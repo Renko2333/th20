@@ -744,11 +744,11 @@ int EtamaInf::Calc()
     switch (state) {
     case Appearing:
         if (timer >= 8) {
-            if (calcPlayerHit(0) == 1)
+            if (calcPlayerHit(0) == PLAYER_HIT)
                 break;
         }
     case Flying:
-        if (!flags.hidden && calcPlayerHit(0) == 1)
+        if (!flags.hidden && calcPlayerHit(0) == PLAYER_HIT)
             break;
         break;
     }
@@ -779,9 +779,9 @@ int BulletInf::Draw()
     return 1;
 }
 
-int EtamaInf::calcPlayerHit(int grazeOnly)
+PlayerHitResult EtamaInf::calcPlayerHit(int grazeOnly)
 {
-    int result = 0;
+    PlayerHitResult result = PLAYER_NO_HIT;
     int grazed = 0;
     sprite->setColorMode(0);
     sprite->setPosition(zeroVector);
@@ -800,7 +800,7 @@ int EtamaInf::calcPlayerHit(int grazeOnly)
                 result = slot->getPlayer()->HitCircle(position,size.x*scale,grazeOnly);
         }
         if (grazed && !result)
-            result = 2;
+            result = PLAYER_GRAZE;
         if (!result) {
             outOfRangeTime++;
             if (outOfRangeTime >= 60 && !grazesLeft) {
@@ -808,7 +808,7 @@ int EtamaInf::calcPlayerHit(int grazeOnly)
                 grazeTimer = 0;
             }
         }
-        if (result == 1 && !protectedTime) {
+        if (result == PLAYER_HIT && !protectedTime) {
         remove:
             state = Hit;
             sprite->sendInterrupt(1);
@@ -827,7 +827,7 @@ int EtamaInf::calcPlayerHit(int grazeOnly)
                     slot->getEffect()->New(4,&param);
                 }
             }
-        } else if (result == 2) {
+        } else if (result == PLAYER_GRAZE) {
             if (grazesLeft && grazeTimer.IsMultiple(grazeInterval)) {
                 slot->getPlayer()->Graze(position,color.Get());
                 grazeTimer = 0;

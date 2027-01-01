@@ -23,7 +23,7 @@ public:
     float valueD8 = 0;
     SprtID sprite, secondary;
     CTimer timer;
-    int stateF4 = 0, index = 0, stateFc = 0;
+    int stateF4 = 0, index = 0, snapFrames = 0;
     struct {
         unsigned bit0 : 1;
         unsigned bit1 : 1;
@@ -220,23 +220,26 @@ struct PlayerCollectInf {
 };
 
 struct PlayerAreaInf {
-    float width = 0, height = 0;
-    FVector minPos, maxPos;
+    float normalSize = 0, focusedSize = 0;
+    FVector normalHalf, focusedHalf;
 };
+
+enum PlayerHitResult : int { PLAYER_NO_HIT, PLAYER_HIT, PLAYER_GRAZE };
 
 class PlayerInf : public TaskInf {
 public:
-    int state10 = 0;
+    enum State { Returning, Playing, Dying, State3, HitPending, Drifting, Hidden };
+    State state = Returning;
     struct {
         unsigned bit0 : 1;
         unsigned withdrawing : 1;
         unsigned bombing : 1;
         unsigned state3 : 1;
-        unsigned state4 : 1;
+        unsigned boosted : 1;
         unsigned bit5 : 1;
         unsigned bits6 : 2;
         unsigned mode : 2;
-        unsigned bit10 : 1;
+        unsigned clearOnDeath : 1;
     } flags = {};
     Radian angle;
     SprtGroupInf *group = nullptr;
@@ -254,21 +257,21 @@ public:
     static constexpr size_t MaxSubOptions = 12;
     std::array<PlayerOptionInf,MaxSubOptions> subOptions;
     bool focused = false;
-    CTimer timer4, timer5, timer6;
+    CTimer barrierTime, timer5, timer6;
     PlayerCollectInf collect;
     PlayerAreaInf range;
     int moveSpeed = 0, slowSpeed = 0, diagonalSpeed = 0, slowDiagonalSpeed = 0;
     FVector pos20c4, pos20d0;
     PlayerPoint point20dc;
     int optionRate = 0, withdrawTime = 0;
-    float value20ec = 0;
+    float moveRate = 0;
     FVector pos20f0;
     static constexpr size_t HistorySize = 33;
     std::array<PlayerPoint,HistorySize> history;
-    int state2204 = 0;
+    int deathDelay = 0;
     PlayerShotDataInf *data = nullptr;
-    InterpolateInf<float> change;
-    float value2238 = 0, value223c = 0;
+    InterpolateInf<float> scaleChange;
+    float spriteScale = 0, attackRate = 0;
     int state2240 = 0;
     PlayerActionInf action;
     int scripts[5] = {};
@@ -303,11 +306,11 @@ public:
     }
     void onReturn();
     void Dead();
-    void DeadEnd() { timer = 60; SetState(1); }
+    void DeadEnd() { timer = 60; SetState(Playing); }
     int setWarp(int n) { timer6 = 0; return flags.bits6 = n; }
-    void OptionResetSub(int n) {
+    void OptionResetSub(int frames) {
         for (auto &option : subOptions)
-            option.stateFc = n;
+            option.snapFrames = frames;
     }
     static int calcFunc(void *p) { return static_cast<PlayerInf *>(p)->Calc(); }
     static int drawFunc(void *p) { return static_cast<PlayerInf *>(p)->Draw(); }
@@ -329,11 +332,11 @@ public:
         for (int i = 0; i < HistorySize; ++i)
             history[i] = getPoint();
     }
-    void OptionReset(int state) {
+    void OptionReset(int frames) {
         for (auto &option : options)
-            option.stateFc = state;
+            option.snapFrames = frames;
         for (auto &option : subOptions)
-            option.stateFc = state;
+            option.snapFrames = frames;
     }
     void setInputPoint(const PlayerPoint &p) {
         point = p;
@@ -347,36 +350,36 @@ public:
     float getCollectRadius() { return collect.pickup; }
     float getAttractRadius() { return collect.attract; }
     bool getFocus() { return focused ? 1 : 0; }
-    void setBarrierTime(int n) { timer4 = n; }
-    void setDeathClear(int n) { flags.bit10 = n; }
+    void setBarrierTime(int n) { barrierTime = n; }
+    void setDeathClear(int n) { flags.clearOnDeath = n; }
     void setBombStart() { flags.bombing = 1; }
     void setBombStop() { flags.bombing = 0; }
-    void setBombSpeed(float value) { value20ec = value; }
+    void setBombSpeed(float value) { moveRate = value; }
     FVector &getPositionInput() { return pos20c4; }
     PlayerShotCtrlInf *getShots();
     PlayerActionInf *getAttackState() { return &action; }
     float getAim(const FVector &origin);
     float getAimTo(const FVector &pos);
-    int GetState() { return state10; }
-    void SetState(int n) { state10 = n; }
-    int isBoosted() { return flags.state4; }
+    State GetState() { return state; }
+    void SetState(State n) { state = n; }
+    int isBoosted() { return flags.boosted; }
     void setRateUp(int n) { flags.bit5 = n; }
     int isDamageUp() { return flags.bit5; }
     int isWarping() { return flags.bits6; }
-    float getMoveSpeedBomb() { return value20ec; }
+    float getMoveSpeedBomb() { return moveRate; }
     void setVectorOffset(const FVector &v) { pos20f0 = v; }
     int isTriggerEnabled() { return !flags.bombing ? 1 : 0; }
     int getAttackEnabled() { return timer.Passed(); }
-    void setAttackRate(float n) { value223c = n; }
-    float getAttackRate() { return value223c; }
-    void setDelay(int n) { state2204 = n; }
+    void setAttackRate(float n) { attackRate = n; }
+    float getAttackRate() { return attackRate; }
+    void setDelay(int n) { deathDelay = n; }
     ShotInf *getShot(int id) { return shots.getShot(id); }
     int getAttackLimit();
     void DeathHit();
     void Graze(const FVector &pos, DWORD color);
-    int HitBox(const FVector &pos, const Vector2 &size, int grazeOnly);
-    int HitCircle(const FVector &pos, float radius, int grazeOnly);
-    int HitRect(const FVector &pos, float angle, float height, float width, int grazeOnly);
+    PlayerHitResult HitBox(const FVector &pos, const Vector2 &size, int grazeOnly);
+    PlayerHitResult HitCircle(const FVector &pos, float radius, int grazeOnly);
+    PlayerHitResult HitRect(const FVector &pos, float angle, float height, float width, int grazeOnly);
 };
 
 PlayerInf *startPlayer(int index);

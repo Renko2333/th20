@@ -978,7 +978,7 @@ int EnemyDataInf::HitCheck()
             damage += pendingDamage;
             pendingDamage = 0;
         }
-        if (slot->getPlayer()->GetState() == 2 || !slot->getPlayer()->GetState())
+        if (slot->getPlayer()->GetState() == PlayerInf::Dying || slot->getPlayer()->GetState() == PlayerInf::Returning)
             damage /= 5;
         if (g_Front->isMessage())
             damage = 0;
@@ -1030,7 +1030,7 @@ int EnemyDataInf::HitCheck()
         if (onContact)
             (this->*onContact)();
         else {
-            int result;
+            PlayerHitResult result;
             if (!flags.script.rectangular)
                 result = slot->getPlayer()->HitCircle(absolute.getPosition(),hitSize.x/2,0);
             else {
@@ -1044,7 +1044,7 @@ int EnemyDataInf::HitCheck()
                 pos += absolute.getPosition();
                 result = slot->getPlayer()->HitRect(pos,spriteAngle,hitSize.y,hitSize.x,0);
             }
-            if (flags.script.graze && result == 2 && !(time%6))
+            if (flags.script.graze && result == PLAYER_GRAZE && !(time%6))
                 slot->getPlayer()->Graze(slot->getPlayer()->getPosition(),0);
         }
     }

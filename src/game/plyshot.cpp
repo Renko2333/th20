@@ -126,7 +126,7 @@ int PlayerShotCtrlInf::Shoot()
     int index = g_Input->getInputIndex(player);
     if (PAD_HELD(index,PAD_SHOT))
         flags.firing = 1;
-    if (slot->getPlayer()->GetState() == 1) {
+    if (slot->getPlayer()->GetState() == PlayerInf::Playing) {
         if (getShotClock() < 0) {
             if (PAD_HELD(index,PAD_SHOT) && !flags.bit2) {
                 if (timer2 < 0)
@@ -1020,9 +1020,9 @@ int ShotInf::CalcBeam()
     if (state == 1) {
         if (!def->value3c && owner->getShotClock() < 0)
             goto stop;
-        if (slot->getPlayer()->GetState() == 2)
+        if (slot->getPlayer()->GetState() == PlayerInf::Dying)
             goto stop;
-        if (slot->getPlayer()->GetState() == 4)
+        if (slot->getPlayer()->GetState() == PlayerInf::HitPending)
             goto stop;
         if (owner->isActive())
             goto stop;

@@ -126,7 +126,7 @@ public:
     int bombLimit = 0;
     int phaseTotal = 0;
     int phaseCount = 0;
-    int intE4 = 0;
+    int grazes = 0;
     int areaScale = 0;
     int playerIndex = 0;
 
@@ -298,7 +298,7 @@ public:
     DATA_VALUE(BombLimit, bombLimit, 0, 7)
     DATA_ADD(PhaseTotal, phaseTotal, 0, 999999)
     DATA_ADD(PhaseCount, phaseCount, 0, 999999)
-    DATA_VALUE(FieldE4, intE4, 0, 99999999)
+    DATA_VALUE(Grazes, grazes, 0, 99999999)
     DATA_GET(AreaScale, areaScale, 0, 100)
 };
 

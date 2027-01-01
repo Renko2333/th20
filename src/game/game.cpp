@@ -62,7 +62,7 @@ void PlayerDataInf::NewGame(int player)
     setBombPieces(0);
     setLifePieces(0);
     setExtendCount(0);
-    setFieldE4(0);
+    setGrazes(0);
     setStrikeGauge(0);
     setStrikeGaugeLimit(100);
     setStrikeGaugeLevel(1);
@@ -304,7 +304,7 @@ int GameInf::LoadStage()
             g_GameData.setContinues(0);
         }
         {
-            getCharaData(0)->setFieldE4(0);
+            getCharaData(0)->setGrazes(0);
             g_GameData.setScore(0);
             g_GameData.play.NewGame();
             getCharaData(0)->setStrikeGauge(0);
