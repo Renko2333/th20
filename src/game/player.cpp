@@ -958,7 +958,7 @@ dead:
                                ITEM_POWER, ITEM_POWER, ITEM_POWER};
             for (int i = 0; i < 7; ++i) {
                 float a = i*PI/28+heading-PI*3.5f/28;
-                getItem(0)->New(drop[i],getPosition(),-1,a,3,0,0,-1);
+                getItem(0)->New(drop[i], getPosition(), 0xffffffff, a, 3);
             }
             OptionCalc(-1);
         }

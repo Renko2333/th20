@@ -1519,7 +1519,7 @@ void EtamaInf::BreakItem(const FVector &pos, int drop)
             if (slot->getBullet()->drops % 5 == 0 ||
                 (slot->getBullet()->drops % 5 == 2 && g_GameRandom.Rand() % 2 == 0) ||
                 (slot->getBullet()->drops % 5 == 4 && g_GameRandom.Rand() % 3 == 0)) {
-                slot->getItem()->New(ITEM_POINT,pos,-1,-PI/2,2.2f,0,0,-1);
+                slot->getItem()->New(ITEM_POINT, pos);
             } else {
                 slot->getItem()->NewWithSpread(pos,1,ITEM_RANDOM_STONE);
             }

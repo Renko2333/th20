@@ -2,6 +2,7 @@
 #include "playdata.h"
 #include "itemdata.h"
 #include <cstring>
+#include "../core/angle.h"
 #include "../core/task.h"
 #include "../core/sprtlib.h"
 
@@ -19,7 +20,7 @@ public:
     ItemType type = ITEM_NONE;
     int aboveTop = 0;
     float collectSpeed = 0;
-    int delay = 0, state38 = 0, state3c = 0, sound = 0;
+    int delay = 0, state38 = 0, mode = 0, sound = 0;
     DECLARE_PLAYER_SLOT()
     int NewEffect();
     int NewStone();
@@ -38,16 +39,16 @@ public:
     static constexpr int StoneCapacity = 1024;
     std::array<ItemDataInf,NormalCapacity + StoneCapacity> pool;
     LinkListInf<ItemDataInf *> live, free, smallFree;
-    float value60 = 0;
-    int state64 = 0, created = 0, meter = 0, count = 0, state74 = 0, duplicates = 0;
-    int state7c = 0, state80 = 0, state84 = 0;
-    FVector position;
+    float moveRate = 0;
+    int updatedCount = 0, created = 0, meter = 0, count = 0, state74 = 0, duplicates = 0;
+    int state7c = 0, state80 = 0, collectAtPoint = 0;
+    FVector collectPoint;
     DECLARE_PLAYER_SLOT()
 
     ItemInf() noexcept;
     ~ItemInf() override;
     void Play() override;
-    void setMoveRate(float n) { value60 = n; }
+    void setMoveRate(float n) { moveRate = n; }
     int Init(int index);
     void Reset() {
         created = 0;
@@ -67,7 +68,7 @@ public:
             pool[i+NormalCapacity].freeList = &smallFree;
             smallFree.Insert(&pool[i+NormalCapacity].link);
         }
-        value60 = 1;
+        moveRate = 1;
         state80 = 0;
         state7c = 100;
         duplicates = 0;
@@ -77,8 +78,9 @@ public:
     static int calcFunc(void *p);
     static int drawFunc(void *p);
     static int drawFunc2(void *p);
-    ItemDataInf *New(ItemType type, const FVector &pos, int color, float angle, float speed,
-                        int delay, int mode, int sound);
+    ItemDataInf *New(ItemType type, const FVector &pos, DWORD color = 0xffffffff,
+                     float angle = -PI / 2, float speed = 2.2f, int delay = 0,
+                     int mode = 0, int sound = -1);
     void NewWithSpread(const FVector &pos, int n, ItemType type);
 };
 

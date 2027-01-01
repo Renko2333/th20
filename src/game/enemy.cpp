@@ -458,7 +458,7 @@ void EnemyItemInf::CreateItems(const FVector &pos)
             offset *= g_GameRandom.GetRandFloat()*.5f+.5f;
             offset.z = 0;
             offset += pos;
-            ::getItem(player)->New(ItemType(i+1),offset,-1,-PI/2,2.2f,0,0,-1);
+            ::getItem(player)->New(ItemType(i+1), offset);
             angle = normalizeAngle(angle+PI/2+g_GameRandom.GetRandAngle()/4);
         }
     }

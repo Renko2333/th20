@@ -103,7 +103,7 @@ int ItemDataInf::NewEffect()
 void ItemInf::NewWithSpread(const FVector &pos, int n, ItemType type)
 {
     while (n > 0) {
-        New(type,pos,-1,g_GameRandom.GetRandSigned(PI/180*10)-PI/2,2,0,0,-1);
+        New(type, pos, 0xffffffff, g_GameRandom.GetRandSigned(PI/180*10)-PI/2, 2);
         --n;
     }
 }
@@ -124,8 +124,8 @@ error:
     return nullptr;
 }
 
-ItemDataInf *ItemInf::New(ItemType type, const FVector &pos, int color, float angle, float speed,
-                             int delay, int mode, int sound)
+ItemDataInf *ItemInf::New(ItemType type, const FVector &pos, DWORD color, float angle, float speed,
+                          int delay, int mode, int sound)
 {
     if (type == ITEM_POWER && getCharaData(0)->hasPowerRepeat()) {
         ++duplicates;
@@ -134,8 +134,8 @@ ItemDataInf *ItemInf::New(ItemType type, const FVector &pos, int color, float an
             period = 14;
         if (duplicates % period == period - 1) {
             getWeaponStone(0)->getStoneAttack()->setStoneAttack(true);
-            New(type,FVector(g_GameRandom.GetRandSigned()*16+pos.x,g_GameRandom.GetRandSigned()*16+pos.y,0),
-                   color,angle,speed,delay+16,mode,sound);
+            New(type, FVector(g_GameRandom.GetRandSigned()*16+pos.x,g_GameRandom.GetRandSigned()*16+pos.y,0),
+                color, angle, speed, delay+16, mode, sound);
         }
     }
     if (type >= ITEM_TYPE_COUNT)
@@ -166,7 +166,7 @@ ItemDataInf *ItemInf::New(ItemType type, const FVector &pos, int color, float an
             item->time = 0;
             item->angle = angle;
             item->speed = speed;
-            item->state3c = mode;
+            item->mode = mode;
             item->sound = sound;
             item->setSlot(player);
         }
@@ -210,7 +210,7 @@ ItemDataInf *ItemInf::New(ItemType type, const FVector &pos, int color, float an
                 item->effect = 0;
                 item->sprite.setColor(color);
             }
-            item->state3c = mode;
+            item->mode = mode;
         }
         return item;
     }
@@ -378,7 +378,7 @@ int ItemInf::Calc()
 {
     g_Sprt->setFieldIndex(player);
     count = 0;
-    state64 = 0;
+    updatedCount = 0;
     for (auto item : live) {
         if (!(**item)->state)
             continue;
@@ -401,8 +401,8 @@ int ItemInf::Calc()
                 (**item)->state = ItemDataInf::AutoCollect;
                 goto collect;
             } else {
-                (**item)->position += (**item)->velocity*g_GameSpeed.Get()*value60;
-                (**item)->velocity.y += g_GameSpeed.Get()*.03f*value60;
+                (**item)->position += (**item)->velocity*g_GameSpeed.Get()*moveRate;
+                (**item)->velocity.y += g_GameSpeed.Get()*.03f*moveRate;
                 if ((**item)->time >= 32) {
                     // No action on the result survives in this build.
                 }
@@ -466,7 +466,7 @@ collect:
             hi.y = (**item)->position.y + ITEM_HEIGHT/2;
             if (getDistanceSqPos(slot->getPlayer()->getPosition(),(**item)->position) <
                 slot->getPlayer()->getCollectRadius()*slot->getPlayer()->getCollectRadius() ||
-                (state84 && getDistanceSqPos(position,(**item)->position) < 256)) {
+                (collectAtPoint && getDistanceSqPos(collectPoint,(**item)->position) < 256)) {
                 switch ((**item)->type) {
                 case ITEM_POINT:
                 case ITEM_POINT_METER:
@@ -545,10 +545,10 @@ collect:
             (**item)->indicator.anim();
         (**item)->effect.setOrigin((**item)->position);
         (**item)->time++;
-        ++state64;
+        ++updatedCount;
     }
-    if (value60 < 1)
-        setMoveRate(value60+.1f);
-    state84 = 0;
+    if (moveRate < 1)
+        setMoveRate(moveRate+.1f);
+    collectAtPoint = 0;
     return FUNC_NEXT;
 }

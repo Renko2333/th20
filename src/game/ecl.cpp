@@ -30,9 +30,9 @@ static EnemyContact const enemyContacts[] = {nullptr};
 void EnemyItemInf::Drop(const FVector &pos, bool bomb)
 {
     if (alternate && !bomb)
-        ::getItem(player)->New(alternate, pos, -1, -PI / 2, 2.2f, 0, 0, -1);
+        ::getItem(player)->New(alternate, pos);
     else if (item)
-        ::getItem(player)->New(item, pos, -1, -PI / 2, 2.2f, 0, 0, -1);
+        ::getItem(player)->New(item, pos);
     CreateItems(pos);
     item = ITEM_NONE;
 }
