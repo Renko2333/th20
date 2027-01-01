@@ -3,7 +3,7 @@
 #include "ascii.h"
 #include "player.h"
 #include "mother.h"
-#include "../core/main.h"
+#include "../core/debug.h"
 
 static int nextBonus;
 

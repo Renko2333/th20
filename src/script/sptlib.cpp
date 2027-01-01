@@ -1,6 +1,6 @@
 #include "core/stdafx.h"
 #include "sptlib.h"
-#include "../core/main.h"
+#include "../core/debug.h"
 #include <algorithm>
 #include <cstdint>
 #include <cstring>

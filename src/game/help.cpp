@@ -2,7 +2,7 @@
 #include "help.h"
 #include "mother.h"
 #include "../core/filectrl.h"
-#include "../core/main.h"
+#include "../core/debug.h"
 #include "../core/pad.h"
 #include "../core/sound.h"
 #include <cstdio>

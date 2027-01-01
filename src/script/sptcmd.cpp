@@ -1,6 +1,6 @@
 #include "core/stdafx.h"
 #include "sptlib.h"
-#include "../core/main.h"
+#include "../core/debug.h"
 #include "../core/memory.h"
 #include "../core/random.h"
 #include "../core/angle.h"

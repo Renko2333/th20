@@ -1,5 +1,6 @@
 #pragma once
 #include "config.h"
+#include "debug.h"
 #include <windows.h>
 #include <d3d9.h>
 
@@ -21,9 +22,6 @@
 #define FIELD_OFFSET_X 32
 #define FIELD_TOP 16
 #define FIELD_MARGIN 32.0f
-
-// Release logging keeps the call sites and returns without writing.
-inline void DebugPrint(const char *, ...) {}
 
 enum DisplayDialogState : unsigned {
     DISPLAY_PLAY, DISPLAY_CANCEL, DISPLAY_SELECT

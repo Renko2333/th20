@@ -1,5 +1,5 @@
 #pragma once
-#include "../core/main.h"
+#include "../core/debug.h"
 #include "../core/task.h"
 #include <chrono>
 #include <ctime>

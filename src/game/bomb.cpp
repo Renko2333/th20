@@ -4,7 +4,7 @@
 #include "enemy.h"
 #include "front.h"
 #include "player.h"
-#include "../core/main.h"
+#include "../core/debug.h"
 
 BombFactory g_BombTable[CHARACTER_COUNT] = {startBombReimuA,startBombMarisaA};
 

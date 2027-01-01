@@ -3,7 +3,7 @@
 #include "game.h"
 #include "mother.h"
 #include "ascii.h"
-#include "../core/main.h"
+#include "../core/debug.h"
 #include "../core/number.h"
 #include "../core/pad.h"
 #include "../core/screen.h"
