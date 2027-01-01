@@ -92,11 +92,13 @@ public:
     int protectedTime = 0;
     SprtInf *sprite = nullptr;
     float speed = 0, initialSpeed = 0;
-    int index = 0, state2c = 0, state30 = 0, clearScript = 0;
-    int step = 0, state3c = 0, sound = 0, layer = 0;
+    int index = 0, id = 0, offscreenDelay = 0, clearScript = 0;
+    int step = 0, loopCount = 0, sound = 0, layer = 0;
     float scale = 0;
     short type = {}, variant = {};
-    int state = 0, state54 = 0;
+    enum State { Inactive, Flying, Appearing, Hit, Clearing, End };
+    State state = Inactive;
+    int state54 = 0;
     BulletTypeInf *info = nullptr;
     SprtID effect;
     EtamaInf *drawNext = nullptr;
@@ -148,14 +150,17 @@ public:
 
 class BulletInf : public TaskInf {
 public:
+    static constexpr int Capacity = 2000;
+    static constexpr int LayerCount = 6;
+
     EtamaInf *first = nullptr;
-    EtamaInf *heads[6] = {nullptr};
-    EtamaInf *tails[6] = {nullptr};
+    EtamaInf *heads[LayerCount] = {nullptr};
+    EtamaInf *tails[LayerCount] = {nullptr};
     int activeCount = 0;
-    float value48 = 0;
+    float noBulletRangeSq = 0;
     Vector2 pos1, pos2;
-    std::array<EtamaInf,2001> pool;
-    std::array<SprtID,2001> effects;
+    std::array<EtamaInf, Capacity + 1> pool;
+    std::array<SprtID, Capacity + 1> effects;
     LinkListInf<EtamaInf *> free, live;
     int frameCount = 0, drops = 0, state286d84 = 0, cancelled = 0;
     SprtGroupInf *group = nullptr;
@@ -181,7 +186,7 @@ public:
     LinkListInf<EtamaInf *> &getList() { return live; }
     LinkListInf<EtamaInf *> &getFree() { return free; }
     int getNumUsed() { return activeCount; }
-    void setNoBulletRange(float n) { value48 = n; }
+    void setNoBulletRangeSq(float n) { noBulletRangeSq = n; }
     void setPosition(float x, float y) { pos1.x = x; pos1.y = y; }
     int Make(EtamaFireInf *shot, std::shared_ptr<EtamaArgInf> pattern);
     int MakeOne(EtamaFireInf *shot, std::shared_ptr<EtamaArgInf> pattern, int index, int layer, float aim);

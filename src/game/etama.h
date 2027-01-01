@@ -50,13 +50,30 @@ struct EtamaCmdInf {
     const char *script = nullptr;
 };
 
+enum EtamaFireMode : unsigned short {
+    FIRE_AIMED_FAN,
+    FIRE_FAN,
+    FIRE_AIMED_RING,
+    FIRE_RING,
+    FIRE_AIMED_OFFSET_RING,
+    FIRE_OFFSET_RING,
+    FIRE_RANDOM_ANGLE,
+    FIRE_RANDOM_SPEED_RING,
+    FIRE_RANDOM,
+    FIRE_AIMED_PAIRED_RING,
+    FIRE_PAIRED_RING,
+    FIRE_ELLIPSE,
+    FIRE_SINE_RING
+};
+
 struct EtamaArgInf {
     float radius = 0;
     std::pmr::vector<EtamaCmdInf> steps;
     float width = 0, length = 0, value1c = 0, value20 = 0;
     int laserParam = 0;  // Infinite laser delay, curve point count or beam flags.
     int expandTime = 0, activeTime = 0, shrinkTime = 0, laserFlags = 0;
-    unsigned short mode = 0, state3a = 0;
+    EtamaFireMode mode = FIRE_AIMED_FAN;
+    unsigned short state3a = 0;
     int sound = 21, sound2 = 38, firstStep = 0;
     unsigned char state48 = 0;
     bool state49 = false;

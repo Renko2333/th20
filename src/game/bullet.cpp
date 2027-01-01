@@ -636,14 +636,14 @@ int BulletInf::Init(int index)
     setSlot(index);
     g_Sprt->setFieldIndex(player);
     first = pool.data();
-    pool[2000].state = 5;
+    pool[Capacity].state = EtamaInf::End;
     calc = createCalcFuncStop(38,calcFunc,this);
     draw = createDrawFuncStop(41,drawFunc,this);
     free.Init(nullptr);
     live.Init(nullptr);
     int i = 0;
 
-    for (auto &bullet : TAKE_RANGE(pool, 2000)) {
+    for (auto &bullet : TAKE_RANGE(pool, Capacity)) {
         bullet.index = i++;
         free.InsertFirst(&bullet.link);
     }
@@ -711,7 +711,7 @@ int BulletInf::Calc()
         if (g_Game && g_Game->state.bit11)
             goto drawBullet;
         if ((**node)->flags.grazeOnly) {
-            if (((**node)->state == 2 && (**node)->timer >= 8) || (**node)->state == 1) {
+            if (((**node)->state == EtamaInf::Appearing && (**node)->timer >= 8) || (**node)->state == EtamaInf::Flying) {
                 (**node)->calcPlayerHit(1);
                 goto drawBullet;
             }
@@ -742,12 +742,12 @@ int EtamaInf::Calc()
     if (effect != 0)
         effect.setOrigin(position);
     switch (state) {
-    case 2:
+    case Appearing:
         if (timer >= 8) {
             if (calcPlayerHit(0) == 1)
                 break;
         }
-    case 1:
+    case Flying:
         if (!flags.hidden && calcPlayerHit(0) == 1)
             break;
         break;
@@ -774,7 +774,7 @@ int BulletInf::Draw(int i)
 int BulletInf::Draw()
 {
     g_Sprt->setCamera(LAYER_INGAME_ENTITY_START,player);
-    for (int i = 0; i < 6; ++i)
+    for (int i = 0; i < LayerCount; ++i)
         Draw(i);
     return 1;
 }
@@ -810,7 +810,7 @@ int EtamaInf::calcPlayerHit(int grazeOnly)
         }
         if (result == 1 && !protectedTime) {
         remove:
-            state = 3;
+            state = Hit;
             sprite->sendInterrupt(1);
             if (effect.hasSprt())
                 effect.sendInterrupt(1);
@@ -878,7 +878,7 @@ int EtamaInf::move()
         return -1;
     }
     float originalSpeed = g_GameSpeed.Get();
-    if (state != 2 && state != 3 && state != 4 && !flags.hidden)
+    if (state != Appearing && state != Hit && state != Clearing && !flags.hidden)
         g_GameSpeed = time.GetFloat()*time2.GetFloat();
     if (mask.resize) {
         scale = resize.Update();
@@ -889,7 +889,7 @@ int EtamaInf::move()
         }
     }
     switch (state) {
-    case 2:
+    case Appearing:
         position += velocity/2;
     appear:
         time = 1.f;
@@ -897,12 +897,12 @@ int EtamaInf::move()
         g_GameSpeed = 1;
         if (!sprite->getParams().i0)
             break;
-        state = 1;
-    case 1: {
+        state = Flying;
+    case Flying: {
     again:
         if (!mask.hide) {
             Exec();
-            if (state == 2)
+            if (state == Appearing)
                 goto appear;
         }
         int finished = 0;
@@ -950,13 +950,13 @@ int EtamaInf::move()
             position += velocity*g_GameSpeed.Get();
         break;
     }
-    case 3:
+    case Hit:
         time = 1.f;
         time2 = 1.f;
         g_GameSpeed = 1;
         position += velocity*g_GameSpeed.Get()/2;
         break;
-    case 4:
+    case Clearing:
         time = 1.f;
         time2 = 1.f;
         g_GameSpeed = 1;
@@ -964,7 +964,7 @@ int EtamaInf::move()
     if (sprite->getTileData()) {
         if (mask.wrap)
             Repeat();
-        if (!mask.delay && state30 < 1 &&
+        if (!mask.delay && offscreenDelay < 1 &&
             frameOutTop(position,sprite->getTileData()->width*scale,sprite->getTileData()->height*scale)) {
             Delete();
             g_GameSpeed = originalSpeed;
@@ -973,8 +973,8 @@ int EtamaInf::move()
     }
     if (protectedTime)
         --protectedTime;
-    if (state30 > 0)
-        --state30;
+    if (offscreenDelay > 0)
+        --offscreenDelay;
     if (!flags.hidden && sprite->anim()) {
         Delete();
         g_GameSpeed = originalSpeed;
@@ -1375,7 +1375,7 @@ int EtamaInf::Break(int drop)
         BreakItem(position,drop);
     }
     position += velocity * g_GameSpeed.Get() / 2;
-    state = 4;
+    state = Clearing;
     time = 1.f;
     time2 = 1.f;
     timer = 0;
@@ -1388,7 +1388,7 @@ int BulletInf::BreakAll(int drop)
     int count = 0;
     for (auto node : getList()) {
         auto bullet = node->getData();
-        if (bullet->state == 0 || bullet->state == 3)
+        if (bullet->state == EtamaInf::Inactive || bullet->state == EtamaInf::Hit)
             continue;
         bullet->Break(drop);
         ++count;
@@ -1405,7 +1405,7 @@ int BulletInf::BreakArea(const FVector &pos, const FVector &size, float angle, i
     max = pos + max;
     for (auto node : getList()) {
         auto bullet = node->getData();
-        if (bullet->state != 2 && bullet->state != 1)
+        if (bullet->state != EtamaInf::Appearing && bullet->state != EtamaInf::Flying)
             continue;
         if (bullet->protectedTime)
             continue;
@@ -1434,7 +1434,7 @@ int BulletInf::BreakArea(const FVector &pos, float radius, int drop, int limit, 
     int count = 0;
     for (auto node : getList()) {
         auto bullet = node->getData();
-        if (bullet->state != 2 && bullet->state != 1)
+        if (bullet->state != EtamaInf::Appearing && bullet->state != EtamaInf::Flying)
             continue;
         if (bullet->protectedTime)
             continue;
@@ -1456,7 +1456,7 @@ int BulletInf::BreakCircle(const FVector &pos, float radius, int drop)
     int count = 0;
     for (auto node : live) {
         auto bullet = node->getData();
-        if (bullet->state != 2 && bullet->state != 1)
+        if (bullet->state != EtamaInf::Appearing && bullet->state != EtamaInf::Flying)
             continue;
         if (isInCircle(bullet->position,pos,radius + bullet->size.x/2)) {
             bullet->Break(drop);
@@ -1472,12 +1472,12 @@ void BulletInf::ResetPool()
     g_Sprt->setEraseGroup(SPRT_GROUP_BULLET,false);
     std::memset(pool.data(),0,sizeof(pool));
     first = pool.data();
-    pool[2000].state = 5;
+    pool[Capacity].state = EtamaInf::End;
     effects.fill(SprtID(0));
     free.Init(nullptr);
     int i = 0;
 
-    for (auto &bullet : TAKE_RANGE(pool, 2000)) {
+    for (auto &bullet : TAKE_RANGE(pool, Capacity)) {
         bullet.link.InitData(&bullet);
         bullet.index = i++;
         free.InsertFirst(&bullet.link);
@@ -1495,7 +1495,7 @@ int BulletInf::BreakCircle(const FVector &pos, float radius, std::function<int(F
     int count = 0;
     for (auto node : getList()) {
         auto bullet = node->getData();
-        if (bullet->state != 2 && bullet->state != 1)
+        if (bullet->state != EtamaInf::Appearing && bullet->state != EtamaInf::Flying)
             continue;
         if (bullet->protectedTime)
             continue;
@@ -1544,44 +1544,44 @@ int BulletInf::MakeOne(EtamaFireInf *shot, std::shared_ptr<EtamaArgInf> pattern,
     float speed = shot->layers > 1 ? shot->speed-(shot->speed-shot->speed2)*layer/(shot->layers-1.f) : shot->speed;
     bullet->initialSpeed = speed;
     switch (arg->mode) {
-    case 0:
-    case 1:
+    case FIRE_AIMED_FAN:
+    case FIRE_FAN:
         angle += shot->count & 1 ? ((index+1)/2)*shot->step : (index/2)*shot->step+shot->step*.5f;
         if (index & 1)
             angle *= -1;
-        if (!arg->mode)
+        if (arg->mode == FIRE_AIMED_FAN)
             angle += aim;
         angle += shot->angle;
         break;
-    case 2:
+    case FIRE_AIMED_RING:
         angle += aim;
         [[fallthrough]];
-    case 3:
+    case FIRE_RING:
         angle += index*(PI*2)/shot->count;
         angle += layer*shot->step+shot->angle;
         break;
-    case 4:
+    case FIRE_AIMED_OFFSET_RING:
         angle += aim;
         [[fallthrough]];
-    case 5:
+    case FIRE_OFFSET_RING:
         angle += PI/shot->count;
         angle += index*(PI*2)/shot->count;
         angle += layer*shot->step+shot->angle;
         break;
-    case 6:
+    case FIRE_RANDOM_ANGLE:
         angle = shot->angle+g_GameRandom.GetRandSigned(shot->step);
         break;
-    case 7:
+    case FIRE_RANDOM_SPEED_RING:
         speed = shot->speed+g_GameRandom.GetRandFloat(shot->speed2);
         angle += index*(PI*2)/shot->count;
         angle += layer*shot->step+shot->angle;
         break;
-    case 8:
+    case FIRE_RANDOM:
         angle = shot->angle+g_GameRandom.GetRandSigned(shot->step);
         speed = shot->speed+g_GameRandom.GetRandFloat(shot->speed2);
         break;
-    case 9:
-    case 10:
+    case FIRE_AIMED_PAIRED_RING:
+    case FIRE_PAIRED_RING:
         angle = index*(PI*2)/shot->count;
         if (shot->layers & 1) {
             angle += ((layer+1)/2)*shot->step;
@@ -1594,11 +1594,11 @@ int BulletInf::MakeOne(EtamaFireInf *shot, std::shared_ptr<EtamaArgInf> pattern,
         }
         if (layer & 1)
             angle *= -1;
-        if (arg->mode == 9)
+        if (arg->mode == FIRE_AIMED_PAIRED_RING)
             angle += aim;
         angle += shot->angle;
         break;
-    case 11: {
+    case FIRE_ELLIPSE: {
         float phase = index*(PI*2)/shot->count;
         angle = phase;
         float x = shot->speed*cosf(angle);
@@ -1607,7 +1607,7 @@ int BulletInf::MakeOne(EtamaFireInf *shot, std::shared_ptr<EtamaArgInf> pattern,
         angle = atan2f(y,x)+shot->angle;
         break;
     }
-    case 12: {
+    case FIRE_SINE_RING: {
         float a = index*(PI*2)/shot->count+PI/shot->count;
         angle += a+shot->angle;
         speed = (1-fabsf(sinf(a))*shot->speed2)*speed;
@@ -1624,7 +1624,7 @@ int BulletInf::MakeOne(EtamaFireInf *shot, std::shared_ptr<EtamaArgInf> pattern,
         bullet->position.y += delta.y;
     }
     bullet->position.z = .1f;
-    bullet->state = 1;
+    bullet->state = EtamaInf::Flying;
     bullet->flags.active = 1;
     bullet->timer = 0;
     bullet->timer2 = 0;
@@ -1696,15 +1696,15 @@ int BulletInf::MakeOne(EtamaFireInf *shot, std::shared_ptr<EtamaArgInf> pattern,
     bullet->flags.clearMode = 0;
     bullet->layer = g_BulletTypes[shot->type].layer;
     bullet->sound = arg->sound2;
-    bullet->state30 = 5;
+    bullet->offscreenDelay = 5;
     bullet->size.x = bullet->size.y = getEtamaRadius(shot->type);
     bullet->mask.value = 0;
-    bullet->state3c = 0;
+    bullet->loopCount = 0;
     bullet->step = arg->firstStep;
     if (unsigned(bullet->step) < arg->steps.size() && arg->steps[bullet->step].type == ET_APPEAR) {
         if (short(arg->steps[bullet->step].i0) != 1)
             bullet->sprite->sendInterrupt(short(arg->steps[bullet->step].i0)+7);
-        bullet->state = 2;
+        bullet->state = EtamaInf::Appearing;
         bullet->position -= bullet->velocity*4;
         ++bullet->step;
     } else {
@@ -1712,7 +1712,7 @@ int BulletInf::MakeOne(EtamaFireInf *shot, std::shared_ptr<EtamaArgInf> pattern,
     }
     bullet->Exec();
     bullet->sprite->anim();
-    if (value48 > 0 && value48 > getDistanceSqPos(bullet->position,slot->getPlayer()->getPosition())) {
+    if (noBulletRangeSq > 0 && noBulletRangeSq > getDistanceSqPos(bullet->position,slot->getPlayer()->getPosition())) {
         bullet->Delete();
         return -1;
     }
@@ -1725,14 +1725,14 @@ void EtamaInf::Delete()
         return;
     link.Cut();
     slot->getBullet()->getFree().InsertFirst(&link);
-    state = 0;
+    state = Inactive;
     timer = 0;
     timer2 = 0;
     grazeTimer = 0;
     grazeDuration = 0;
     outOfRangeTime = 0;
     state54 = 0;
-    state2c = 0;
+    id = 0;
     flags.active = 0;
     flags.grazeOnly = 0;
     flags.hidden = 0;
@@ -1770,7 +1770,7 @@ void EtamaInf::Exec()
         switch (kind) {
         case ET_APPEAR:
             sprite->sendInterrupt(short(op->i0)+7);
-            state = 2;
+            state = Appearing;
             position -= velocity*4;
             ++step;
             continue;
@@ -1953,7 +1953,7 @@ void EtamaInf::Exec()
             auto arg = next.get();
             EtamaFireInf shot;
             shot.position = position;
-            arg->mode = (unsigned short)op->i0;
+            arg->mode = EtamaFireMode(op->i0);
             arg->firstStep = op->i1;
             shot.count = short(op->i2);
             shot.layers = short(op->i3);
@@ -2040,20 +2040,20 @@ void EtamaInf::Exec()
             }
             continue;
         case ET_ID:
-            state2c = op->i0;
+            id = op->i0;
             ++step;
             continue;
         case ET_JUMP:
             if (op->i1 <= 0) {
                 step = op->i0;
-            } else if (state3c == 0) {
-                state3c = op->i1;
+            } else if (loopCount == 0) {
+                loopCount = op->i1;
                 step = op->i0;
-            } else if (state3c == 1) {
-                state3c = 0;
+            } else if (loopCount == 1) {
+                loopCount = 0;
                 break;
             } else {
-                --state3c;
+                --loopCount;
                 step = op->i0;
             }
             continue;

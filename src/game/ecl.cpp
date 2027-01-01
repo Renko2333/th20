@@ -1527,8 +1527,8 @@ int EnemyDataInf::Exec()
         flags.limited = 0;
         break;
     case 526:
-        value274 = getValueF(0);
-        value274 *= value274;
+        noBulletRangeSq = getValueF(0);
+        noBulletRangeSq *= noBulletRangeSq;
         break;
     case 527: {
         float value = getValueF(1);
@@ -1858,9 +1858,9 @@ int EnemyDataInf::Exec()
         {
             emitter->shot.position = absolute.getPosition() + emitter->origin;
         }
-        slot->getBullet()->setNoBulletRange(value274);
+        slot->getBullet()->setNoBulletRangeSq(noBulletRangeSq);
         slot->getBullet()->Make(&emitter->shot, emitter->pattern);
-        slot->getBullet()->setNoBulletRange(0);
+        slot->getBullet()->setNoBulletRangeSq(0);
         break;
     }
     case 602: {
@@ -1929,7 +1929,7 @@ int EnemyDataInf::Exec()
     case 607: {
         int emitterIndex = getValueI(0);
         auto [emitter, arg] = getEtamaEdit(emitterIndex);
-        arg->mode = short(getValueI(1));
+        arg->mode = EtamaFireMode(getValueI(1));
         break;
     }
     case 608: {

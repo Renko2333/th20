@@ -1047,7 +1047,7 @@ void LaserLineInf::Exec()
             setSpeedXY(shot.position, angle, length);
             shot.position += position;
             shot.position.z = 0;
-            pattern->mode = (unsigned short)op->i0;
+            pattern->mode = EtamaFireMode(op->i0);
             pattern->firstStep = op->i1;
             shot.count = short(op->i2);
             shot.layers = short(op->i3);
@@ -3374,7 +3374,7 @@ void LaserCurveInf::Exec()
             setSpeedXY(shot.position, angle, length);
             shot.position += position;
             shot.position.z = 0;
-            pattern->mode = (unsigned short)op->i0;
+            pattern->mode = EtamaFireMode(op->i0);
             pattern->firstStep = op->i1;
             shot.count = short(op->i2);
             shot.layers = short(op->i3);

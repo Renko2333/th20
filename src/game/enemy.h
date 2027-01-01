@@ -201,7 +201,7 @@ public:
     int deathSound = 0, deathScript = 0, deathGroup = 0;
     int flashWait = 0, state260 = 0, hitSound = 0;
     int state268 = 0, hitTime = 0, bossIndex = 0;
-    float value274 = 0;
+    float noBulletRangeSq = 0;
     int points = 10, deathSub = -1, state280 = 0, state284 = 0;
     CTimer damageDelay, contactDelay, hitTimer;
     std::pmr::vector<ScriptInterruptInf> interrupts;
