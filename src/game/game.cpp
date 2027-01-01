@@ -804,7 +804,7 @@ int GameInf::Calc()
         if (isReplay() && endingFrames == 120)
             g_Pause->OpenReplayEnd();
         if (!isReplay() && endingFrames == 180)
-            screenNew(5,60,0,0,0,103);
+            screenNew(SCREEN_FADE_OUT_ALL,60,0,0,0,103);
         if (!isReplay() && endingFrames >= 240) {
             if (g_GameData.getDifficulty() != 4)
                 g_Mother.setScreenMode(SCENE_ENDING);
@@ -829,7 +829,7 @@ int GameInf::Calc()
         if (PAD_KEY(0,PAD_MENU) || state.suspended || state.bit5 || state.clear)
             g_Mother.setScreenMode(SCENE_TITLE);
         if (time == 3540)
-            screenNew(5,60,0,0,0,109);
+            screenNew(SCREEN_FADE_OUT_ALL,60,0,0,0,109);
         else if (time == 3600)
             g_Mother.setScreenMode(SCENE_TITLE);
     }

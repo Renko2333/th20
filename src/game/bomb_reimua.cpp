@@ -247,7 +247,7 @@ int BombReimuAInf::Calc()
                 {
                     orb->Cancel();
                     g_Sound.Play(27, orb->move.getPosition().x);
-                    screenNew(1, 4, 6, 6, 0);
+                    screenNew(SCREEN_SHAKE_LINEAR, 4, 6, 6, 0);
                     continue;
                 }
                 orb->hit.setPosition(orb->move.getPosition());

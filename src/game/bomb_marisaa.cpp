@@ -154,7 +154,7 @@ int BombMarisaAInf::Init(int)
     getCard(0)->ResetBonus();
     getPlayer(0)->setBarrierTime(120);
     getEnemy(0)->addBomb(1);
-    screenNew(8, 3, 60, 240, 30);
+    screenNew(SCREEN_SHAKE, 3, 60, 240, 30);
     getPlayer(0)->setBombStart();
     return 0;
 }

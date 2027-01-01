@@ -2059,7 +2059,7 @@ int EnemyDataInf::Exec()
         g_Sound.Play(getValueI(0), getPosition().x);
         break;
     case 517:
-        screenNew(1, getValueI(0), getValueI(1), getValueI(2), 0, 0, 0);
+        screenNew(SCREEN_SHAKE_LINEAR, getValueI(0), getValueI(1), getValueI(2), 0, 0, 0);
         break;
     case 518: {
         g_Front->startMessage(getValueI(0));

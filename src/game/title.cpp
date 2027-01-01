@@ -414,7 +414,7 @@ int TitleInf::Calc()
                     0,
                     getCharaData(0)->getCharacter(),
                     g_GameData.getWeaponType());
-                screenNew(9, 30, 0, 0, 0);
+                screenNew(SCREEN_HOLD, 30, 0, 0, 0);
                 sprtNew(0);
                 sendInterrupt3(0);
                 setState(23);
@@ -424,7 +424,7 @@ int TitleInf::Calc()
             }
             else if (g_TitleMode == TITLE_MODE_SPELL_PRACTICE)
             {
-                screenNew(9, 30, 0, 0, 0);
+                screenNew(SCREEN_HOLD, 30, 0, 0, 0);
                 sprtNew(0);
                 sendInterrupt3(0);
                 setState(6);
@@ -433,7 +433,7 @@ int TitleInf::Calc()
             }
             else if (g_TitleMode == TITLE_MODE_PRACTICE)
             {
-                screenNew(9, 30, 0, 0, 0);
+                screenNew(SCREEN_HOLD, 30, 0, 0, 0);
                 sprtNew(0);
                 sendInterrupt3(0);
                 setState(5);

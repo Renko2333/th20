@@ -1,258 +1,202 @@
 #include "core/stdafx.h"
 #include "screen.h"
 #include "main.h"
-#include "memory.h"
 #include "random.h"
 #include "sprtlib.h"
+#include "task.h"
+#include "timer.h"
+#include "vector.h"
 #include "../game/field.h"
 #include "../game/game.h"
 #include "../game/mother.h"
 
+struct ScreenRect {
+    float left, top, right, bottom;
+};
+
+class ScreenInf : public TaskInf {
+    struct ScreenVertex {
+        FVector position;
+        float rhw = 0;
+        unsigned color = 0;
+    };
+
+public:
+    ScreenEffect type = SCREEN_FADE_IN_ALL;
+    int state14 = 0;
+    int alpha = 0;
+    union {
+        struct { int a, b, c; unsigned d; } args = {0, 0, 0, 0};
+        struct { int duration, color; } fade;
+        struct { int duration, count, color; } flash;
+        struct { int duration, start, end; } linear;
+        struct { int amplitude, rise, hold; unsigned fall; } shake;
+    };
+    int closing = 0;
+    CTimer timer;
+    int slot = 0;
+
+    ScreenInf() noexcept;
+    ~ScreenInf() override;
+    void Init(ScreenEffect effect, int a, int b, int c, int d, int priority);
+    static void DrawRect(const ScreenRect &rect, unsigned color);
+};
+
 int g_CancelScreen;
-ScreenInf g_Screen;
+static ScreenInf g_Screen;
 
 ScreenInf::ScreenInf() noexcept
 {
     DebugPrint("initialize ScreenInf\n");
 }
 
-void ScreenInf::Init(
-    int effect,
-    int a,
-    int b,
-    int c,
-    int d,
-    int priority)
-{
-    switch (effect)
-    {
-        default:
-            break;
-        case 0:
-            calc = createCalcFunc(24, (FuncPtr)screenCalcFadeIn, this);
-            draw =
-                createDrawFunc(priority, (FuncPtr)screenDrawAll, this);
-            break;
-        case 1:
-            calc = createCalcFunc(
-                24,
-                (FuncPtr)screenCalcShakeAlways,
-                this);
-            break;
-        case 2:
-            calc =
-                createCalcFunc(24, (FuncPtr)screenCalcFadeOut, this);
-            draw = createDrawFunc(
-                priority,
-                (FuncPtr)screenDrawFill,
-                this);
-            break;
-        case 3:
-            alpha = 255;
-            calc = createCalcFunc(24, (FuncPtr)screenCalcFadeIn, this);
-            draw = createDrawFunc(
-                priority,
-                (FuncPtr)screenDrawFill,
-                this);
-            break;
-        case 5:
-            calc =
-                createCalcFunc(24, (FuncPtr)screenCalcFadeOut, this);
-            draw =
-                createDrawFunc(priority, (FuncPtr)screenDrawAll, this);
-            break;
-        case 4:
-            calc = createCalcFunc(24, (FuncPtr)screenCalcFlash, this);
-            draw = createDrawFunc(
-                priority,
-                (FuncPtr)screenDrawFlash,
-                this);
-            break;
-        case 6:
-            calc = createCalcFunc(
-                24,
-                (FuncPtr)screenCalcFadeInHalf,
-                this);
-            draw = createDrawFunc(
-                priority,
-                (FuncPtr)screenDrawFill,
-                this);
-            break;
-        case 7:
-            calc = createCalcFunc(
-                24,
-                (FuncPtr)screenCalcFadeInHalf,
-                this);
-            draw = createDrawFunc(
-                priority,
-                (FuncPtr)screenDrawField,
-                this);
-            break;
-        case 8:
-            calc = createCalcFunc(24, (FuncPtr)screenCalcShake, this);
+#define SCREEN(p) static_cast<ScreenInf *>(p)
 
-            break;
-        case 9:
-            calc = createCalcFunc(24, (FuncPtr)screenCalcHold, this);
-            draw = createDrawFunc(
-                priority,
-                (FuncPtr)screenDrawFill,
-                this);
-            break;
-    }
-    calc->setOnDelete((FuncPtr)screenFinish);
-    timer = 0;
-    type = effect;
-    duration = a;
-    arg2 = b;
-    arg3 = c;
-    arg4 = d;
-}
-
-int screenCalcFadeIn(ScreenInf *screen)
+static int screenCalcFadeIn(void *p)
 {
     if (g_CancelScreen)
     {
         return FUNC_FINISH;
     }
 
-    if (screen->duration)
+    if (SCREEN(p)->fade.duration)
     {
-        screen->alpha =
+        SCREEN(p)->alpha =
             int(255.0f -
-                screen->timer.GetFloat() * 255.0f / screen->duration);
-        if (screen->alpha < 0)
+                SCREEN(p)->timer.GetFloat() * 255.0f / SCREEN(p)->fade.duration);
+        if (SCREEN(p)->alpha < 0)
         {
-            screen->alpha = 0;
+            SCREEN(p)->alpha = 0;
         }
     }
 
-    if (screen->timer >= screen->duration)
+    if (SCREEN(p)->timer >= SCREEN(p)->fade.duration)
     {
         return FUNC_FINISH;
     }
-    screen->timer++;
+    SCREEN(p)->timer++;
 
     return FUNC_NEXT;
 }
 
-int screenCalcFadeInHalf(ScreenInf *screen)
+static int screenCalcFadeInHalf(void *p)
 {
-    if (!screen->closing)
+    if (!SCREEN(p)->closing)
     {
-        if (screen->duration && screen->timer <= screen->duration)
+        if (SCREEN(p)->fade.duration && SCREEN(p)->timer <= SCREEN(p)->fade.duration)
         {
-            screen->alpha = int(
-                screen->timer.GetFloat() * 128.0f / screen->duration);
+            SCREEN(p)->alpha = int(
+                SCREEN(p)->timer.GetFloat() * 128.0f / SCREEN(p)->fade.duration);
         }
     }
     else
     {
-        if (screen->timer <= 8)
+        if (SCREEN(p)->timer <= 8)
         {
-            screen->alpha =
-                128 - int(screen->timer.GetFloat() * 128.0f / 8.0f);
+            SCREEN(p)->alpha =
+                128 - int(SCREEN(p)->timer.GetFloat() * 128.0f / 8.0f);
         }
         else
         {
             return FUNC_FINISH;
         }
     }
-    screen->timer++;
+    SCREEN(p)->timer++;
 
     return FUNC_NEXT;
 }
 
-int screenCalcFadeOut(ScreenInf *screen)
+static int screenCalcFadeOut(void *p)
 {
     if (g_CancelScreen)
     {
         return FUNC_FINISH;
     }
 
-    if (screen->duration)
+    if (SCREEN(p)->fade.duration)
     {
-        if (screen->timer < screen->duration)
+        if (SCREEN(p)->timer < SCREEN(p)->fade.duration)
         {
-            screen->alpha = int(
-                screen->timer.GetFloat() * 255.0f / screen->duration);
+            SCREEN(p)->alpha = int(
+                SCREEN(p)->timer.GetFloat() * 255.0f / SCREEN(p)->fade.duration);
         }
         else
         {
-            screen->alpha = 255;
+            SCREEN(p)->alpha = 255;
         }
 
-        if (screen->alpha < 0)
+        if (SCREEN(p)->alpha < 0)
         {
-            screen->alpha = 0;
+            SCREEN(p)->alpha = 0;
         }
     }
 
-    if (screen->timer >= screen->duration + 2)
+    if (SCREEN(p)->timer >= SCREEN(p)->fade.duration + 2)
     {
         return FUNC_FINISH;
     }
 
     if (!g_Game || !g_Game->isPaused())
     {
-        screen->timer++;
+        SCREEN(p)->timer++;
     }
     return FUNC_NEXT;
 }
 
-int screenCalcFlash(ScreenInf *screen)
+static int screenCalcFlash(void *p)
 {
     unsigned alpha =
-        (static_cast<unsigned>(screen->arg3) >> 24) & 0xff;
+        (static_cast<unsigned>(SCREEN(p)->flash.color) >> 24) & 0xff;
     if (g_CancelScreen)
     {
         return FUNC_FINISH;
     }
 
-    if (screen->timer < screen->duration)
+    if (SCREEN(p)->timer < SCREEN(p)->flash.duration)
     {
-        screen->alpha = alpha - int(screen->timer.GetFloat() * alpha /
-                                    screen->duration);
-        if (screen->alpha < 0)
+        SCREEN(p)->alpha = alpha - int(SCREEN(p)->timer.GetFloat() * alpha /
+                                      SCREEN(p)->flash.duration);
+        if (SCREEN(p)->alpha < 0)
         {
-            screen->alpha = 0;
+            SCREEN(p)->alpha = 0;
         }
     }
     else
     {
-        screen->alpha = 0;
-        screen->arg2--;
-        if (screen->arg2 <= 0)
+        SCREEN(p)->alpha = 0;
+        // Keep args active when updating the flash count.
+        SCREEN(p)->args.b--;
+        if (SCREEN(p)->flash.count <= 0)
         {
             return FUNC_FINISH;
         }
-        screen->timer = 0;
+        SCREEN(p)->timer = 0;
     }
-    screen->timer++;
+    SCREEN(p)->timer++;
 
     return FUNC_NEXT;
 }
 
-int screenCalcHold(ScreenInf *screen)
+static int screenCalcHold(void *p)
 {
-    screen->alpha = 255;
-    if (screen->timer >= screen->duration)
+    SCREEN(p)->alpha = 255;
+    if (SCREEN(p)->timer >= SCREEN(p)->fade.duration)
     {
         return FUNC_FINISH;
     }
-    screen->timer++;
+    SCREEN(p)->timer++;
 
     return FUNC_NEXT;
 }
 
-int screenFinish(ScreenInf *screen)
+static int screenFinish(void *p)
 {
-    DELETE_OBJECT(screen);
-
+    DELETE_OBJECT_NO_CLEAR(SCREEN(p));
+    p = nullptr;
     return 0;
 }
 
-int screenCalcShake(ScreenInf *screen)
+static int screenCalcShake(void *p)
 {
     if (g_CancelScreen)
     {
@@ -272,55 +216,54 @@ int screenCalcShake(ScreenInf *screen)
     {
         return FUNC_NEXT;
     }
-    screen->timer++;
+    SCREEN(p)->timer++;
     float magnitude;
-    if (screen->timer < screen->arg2)
+    if (SCREEN(p)->timer < SCREEN(p)->shake.rise)
     {
-        magnitude = screen->timer.GetFloat() / screen->arg2;
+        magnitude = SCREEN(p)->timer.GetFloat() / SCREEN(p)->shake.rise;
     }
-    else if (screen->timer.Get() < screen->arg2 + screen->arg3)
+    else if (SCREEN(p)->timer.Get() < SCREEN(p)->shake.rise + SCREEN(p)->shake.hold)
     {
         magnitude = 1.0f;
     }
     else if (
-        screen->timer.Get() <
-        screen->arg2 + screen->arg3 + screen->arg4)
+        SCREEN(p)->timer.Get() <
+        int(SCREEN(p)->shake.rise + SCREEN(p)->shake.hold + SCREEN(p)->shake.fall))
     {
-        magnitude = float(unsigned(
-                        screen->arg2 + screen->arg3 + screen->arg4 -
-                        screen->timer.Get())) /
-                    float(unsigned(screen->arg4));
+        magnitude = float(SCREEN(p)->shake.rise + SCREEN(p)->shake.hold +
+                          SCREEN(p)->shake.fall - SCREEN(p)->timer.Get()) /
+                    float(SCREEN(p)->shake.fall);
     }
     else
     {
         return FUNC_FINISH;
     }
-    magnitude = screen->duration * magnitude;
+    magnitude = SCREEN(p)->shake.amplitude * magnitude;
     switch (g_EffectRandom.Rand(3))
     {
         default:
         case 0:
-            g_Mother.camera[3].shift[screen->slot].x = 0;
-            g_Mother.camera[1].shift[screen->slot].x = 0;
-            g_Mother.camera[0].shift[screen->slot].x = 0;
-            g_Mother.camera[5].shift[screen->slot].x = 0;
+            g_Mother.camera[3].shift[SCREEN(p)->slot].x = 0;
+            g_Mother.camera[1].shift[SCREEN(p)->slot].x = 0;
+            g_Mother.camera[0].shift[SCREEN(p)->slot].x = 0;
+            g_Mother.camera[5].shift[SCREEN(p)->slot].x = 0;
 
             break;
         case 1: {
-            g_Mother.camera[3].shift[screen->slot].x = magnitude;
+            g_Mother.camera[3].shift[SCREEN(p)->slot].x = magnitude;
             float scaled = magnitude * g_Main.scale;
-            g_Mother.camera[1].shift[screen->slot].x = scaled;
-            g_Mother.camera[0].shift[screen->slot].x = scaled;
-            g_Mother.camera[5].shift[screen->slot].x = scaled;
+            g_Mother.camera[1].shift[SCREEN(p)->slot].x = scaled;
+            g_Mother.camera[0].shift[SCREEN(p)->slot].x = scaled;
+            g_Mother.camera[5].shift[SCREEN(p)->slot].x = scaled;
 
             break;
         }
         case 2: {
-            g_Mother.camera[3].shift[screen->slot].x = -magnitude;
+            g_Mother.camera[3].shift[SCREEN(p)->slot].x = -magnitude;
             float scaled = -magnitude * g_Main.scale;
-            g_Mother.camera[1].shift[screen->slot].x = scaled;
-            g_Mother.camera[0].shift[screen->slot].x = scaled;
-            g_Mother.camera[5].shift[screen->slot].x = scaled;
+            g_Mother.camera[1].shift[SCREEN(p)->slot].x = scaled;
+            g_Mother.camera[0].shift[SCREEN(p)->slot].x = scaled;
+            g_Mother.camera[5].shift[SCREEN(p)->slot].x = scaled;
 
             break;
         }
@@ -330,27 +273,27 @@ int screenCalcShake(ScreenInf *screen)
     {
         default:
         case 0:
-            g_Mother.camera[3].shift[screen->slot].y = 0;
-            g_Mother.camera[1].shift[screen->slot].y = 0;
-            g_Mother.camera[0].shift[screen->slot].y = 0;
-            g_Mother.camera[5].shift[screen->slot].y = 0;
+            g_Mother.camera[3].shift[SCREEN(p)->slot].y = 0;
+            g_Mother.camera[1].shift[SCREEN(p)->slot].y = 0;
+            g_Mother.camera[0].shift[SCREEN(p)->slot].y = 0;
+            g_Mother.camera[5].shift[SCREEN(p)->slot].y = 0;
 
             break;
         case 1: {
-            g_Mother.camera[3].shift[screen->slot].y = magnitude;
+            g_Mother.camera[3].shift[SCREEN(p)->slot].y = magnitude;
             float scaled = magnitude * g_Main.scale;
-            g_Mother.camera[1].shift[screen->slot].y = scaled;
-            g_Mother.camera[0].shift[screen->slot].y = scaled;
-            g_Mother.camera[5].shift[screen->slot].y = scaled;
+            g_Mother.camera[1].shift[SCREEN(p)->slot].y = scaled;
+            g_Mother.camera[0].shift[SCREEN(p)->slot].y = scaled;
+            g_Mother.camera[5].shift[SCREEN(p)->slot].y = scaled;
 
             break;
         }
         case 2: {
-            g_Mother.camera[3].shift[screen->slot].y = -magnitude;
+            g_Mother.camera[3].shift[SCREEN(p)->slot].y = -magnitude;
             float scaled = -magnitude * g_Main.scale;
-            g_Mother.camera[1].shift[screen->slot].y = scaled;
-            g_Mother.camera[0].shift[screen->slot].y = scaled;
-            g_Mother.camera[5].shift[screen->slot].y = scaled;
+            g_Mother.camera[1].shift[SCREEN(p)->slot].y = scaled;
+            g_Mother.camera[0].shift[SCREEN(p)->slot].y = scaled;
+            g_Mother.camera[5].shift[SCREEN(p)->slot].y = scaled;
 
             break;
         }
@@ -358,46 +301,46 @@ int screenCalcShake(ScreenInf *screen)
     return FUNC_NEXT;
 }
 
-int screenCalcShakeAlways(ScreenInf *screen)
+static int screenCalcShakeAlways(void *p)
 {
     if (g_CancelScreen)
     {
         return FUNC_FINISH;
     }
-    screen->timer++;
-    if (screen->timer >= screen->duration)
+    SCREEN(p)->timer++;
+    if (SCREEN(p)->timer >= SCREEN(p)->linear.duration)
     {
         return FUNC_FINISH;
     }
     float magnitude =
-        screen->timer.GetFloat() * (screen->arg3 - screen->arg2);
-    magnitude /= screen->duration;
-    magnitude = screen->arg2 + magnitude;
+        SCREEN(p)->timer.GetFloat() * (SCREEN(p)->linear.end - SCREEN(p)->linear.start);
+    magnitude /= SCREEN(p)->linear.duration;
+    magnitude = SCREEN(p)->linear.start + magnitude;
     switch (g_EffectRandom.Rand(3))
     {
         default:
         case 0:
             g_Mother.camera[3].shift[0].x = 0;
-            g_Mother.camera[1].shift[screen->slot].x = 0;
-            g_Mother.camera[0].shift[screen->slot].x = 0;
-            g_Mother.camera[5].shift[screen->slot].x = 0;
+            g_Mother.camera[1].shift[SCREEN(p)->slot].x = 0;
+            g_Mother.camera[0].shift[SCREEN(p)->slot].x = 0;
+            g_Mother.camera[5].shift[SCREEN(p)->slot].x = 0;
 
             break;
         case 1: {
             g_Mother.camera[3].shift[0].x = magnitude;
             float scaled = magnitude * g_Main.scale;
-            g_Mother.camera[1].shift[screen->slot].x = scaled;
-            g_Mother.camera[0].shift[screen->slot].x = scaled;
-            g_Mother.camera[5].shift[screen->slot].x = scaled;
+            g_Mother.camera[1].shift[SCREEN(p)->slot].x = scaled;
+            g_Mother.camera[0].shift[SCREEN(p)->slot].x = scaled;
+            g_Mother.camera[5].shift[SCREEN(p)->slot].x = scaled;
 
             break;
         }
         case 2: {
             g_Mother.camera[3].shift[0].x = -magnitude;
             float scaled = -magnitude * g_Main.scale;
-            g_Mother.camera[1].shift[screen->slot].x = scaled;
-            g_Mother.camera[0].shift[screen->slot].x = scaled;
-            g_Mother.camera[5].shift[screen->slot].x = scaled;
+            g_Mother.camera[1].shift[SCREEN(p)->slot].x = scaled;
+            g_Mother.camera[0].shift[SCREEN(p)->slot].x = scaled;
+            g_Mother.camera[5].shift[SCREEN(p)->slot].x = scaled;
 
             break;
         }
@@ -407,27 +350,27 @@ int screenCalcShakeAlways(ScreenInf *screen)
     {
         default:
         case 0:
-            g_Mother.camera[1].shift[screen->slot].y = 0;
+            g_Mother.camera[1].shift[SCREEN(p)->slot].y = 0;
             g_Mother.camera[3].shift[2].y = 0;
-            g_Mother.camera[0].shift[screen->slot].y = 0;
-            g_Mother.camera[5].shift[screen->slot].y = 0;
+            g_Mother.camera[0].shift[SCREEN(p)->slot].y = 0;
+            g_Mother.camera[5].shift[SCREEN(p)->slot].y = 0;
 
             break;
         case 1: {
             g_Mother.camera[3].shift[0].y = magnitude;
             float scaled = magnitude * g_Main.scale;
-            g_Mother.camera[1].shift[screen->slot].y = scaled;
-            g_Mother.camera[0].shift[screen->slot].y = scaled;
-            g_Mother.camera[5].shift[screen->slot].y = scaled;
+            g_Mother.camera[1].shift[SCREEN(p)->slot].y = scaled;
+            g_Mother.camera[0].shift[SCREEN(p)->slot].y = scaled;
+            g_Mother.camera[5].shift[SCREEN(p)->slot].y = scaled;
 
             break;
         }
         case 2: {
             g_Mother.camera[3].shift[0].y = -magnitude;
             float scaled = -magnitude * g_Main.scale;
-            g_Mother.camera[1].shift[screen->slot].y = scaled;
-            g_Mother.camera[0].shift[screen->slot].y = scaled;
-            g_Mother.camera[5].shift[screen->slot].y = scaled;
+            g_Mother.camera[1].shift[SCREEN(p)->slot].y = scaled;
+            g_Mother.camera[0].shift[SCREEN(p)->slot].y = scaled;
+            g_Mother.camera[5].shift[SCREEN(p)->slot].y = scaled;
 
             break;
         }
@@ -505,41 +448,41 @@ void ScreenInf::DrawRect(const ScreenRect &rect, unsigned color)
         D3DTA_TEXTURE);
 }
 
-int screenDrawAll(ScreenInf *screen)
+static int screenDrawAll(void *p)
 {
     ScreenRect rect =
         {0, 0, float(g_Main.width), float(g_Main.height)};
     g_Sprt->flush();
     g_Mother.setCamera(2);
-    ScreenInf::DrawRect(rect, (screen->alpha << 24) | screen->arg2);
+    ScreenInf::DrawRect(rect, (SCREEN(p)->alpha << 24) | SCREEN(p)->fade.color);
 
     return FUNC_NEXT;
 }
 
-int screenDrawField(ScreenInf *screen)
+static int screenDrawField(void *p)
 {
     // The selected slot is read even though the field bounds are shared.
-    int slot = screen->slot;
+    int slot = SCREEN(p)->slot;
     ScreenRect rect = {
         FIELD_LEFT,
         FIELD_TOP,
         FIELD_LEFT + FIELD_WIDTH,
         FIELD_TOP + FIELD_HEIGHT};
-    ScreenInf::DrawRect(rect, (screen->alpha << 24) | screen->arg2);
+    ScreenInf::DrawRect(rect, (SCREEN(p)->alpha << 24) | SCREEN(p)->fade.color);
 
     return FUNC_NEXT;
 }
 
-int screenDrawFill(ScreenInf *screen)
+static int screenDrawFill(void *p)
 {
     ScreenRect rect =
         {0, 0, float(g_Main.width), float(g_Main.height)};
-    ScreenInf::DrawRect(rect, (screen->alpha << 24) | screen->arg2);
+    ScreenInf::DrawRect(rect, (SCREEN(p)->alpha << 24) | SCREEN(p)->fade.color);
 
     return FUNC_NEXT;
 }
 
-int screenDrawFlash(ScreenInf *screen)
+static int screenDrawFlash(void *p)
 {
     ScreenRect rect = {
         float(g_Main.getOffsetX()),
@@ -548,17 +491,74 @@ int screenDrawFlash(ScreenInf *screen)
         float(g_Main.getOffsetY()) + g_Main.getMainHeight()};
     ScreenInf::DrawRect(
         rect,
-        (screen->alpha << 24) | (screen->arg3 & 0xffffff));
+        (SCREEN(p)->alpha << 24) | (SCREEN(p)->flash.color & 0xffffff));
     return FUNC_NEXT;
 }
 
-ScreenInf *screenNew(int type, int a, int b, int c, int d)
+#undef SCREEN
+
+void ScreenInf::Init(ScreenEffect effect, int a, int b, int c, int d, int priority)
+{
+    switch (effect)
+    {
+        default:
+            break;
+        case SCREEN_FADE_IN_ALL:
+            calc = createCalcFunc(24, screenCalcFadeIn, this);
+            draw = createDrawFunc(priority, screenDrawAll, this);
+            break;
+        case SCREEN_SHAKE_LINEAR:
+            calc = createCalcFunc(24, screenCalcShakeAlways, this);
+            break;
+        case SCREEN_FADE_OUT:
+            calc = createCalcFunc(24, screenCalcFadeOut, this);
+            draw = createDrawFunc(priority, screenDrawFill, this);
+            break;
+        case SCREEN_FADE_IN:
+            alpha = 255;
+            calc = createCalcFunc(24, screenCalcFadeIn, this);
+            draw = createDrawFunc(priority, screenDrawFill, this);
+            break;
+        case SCREEN_FADE_OUT_ALL:
+            calc = createCalcFunc(24, screenCalcFadeOut, this);
+            draw = createDrawFunc(priority, screenDrawAll, this);
+            break;
+        case SCREEN_FLASH:
+            calc = createCalcFunc(24, screenCalcFlash, this);
+            draw = createDrawFunc(priority, screenDrawFlash, this);
+            break;
+        case SCREEN_DIM:
+            calc = createCalcFunc(24, screenCalcFadeInHalf, this);
+            draw = createDrawFunc(priority, screenDrawFill, this);
+            break;
+        case SCREEN_DIM_FIELD:
+            calc = createCalcFunc(24, screenCalcFadeInHalf, this);
+            draw = createDrawFunc(priority, screenDrawField, this);
+            break;
+        case SCREEN_SHAKE:
+            calc = createCalcFunc(24, screenCalcShake, this);
+            break;
+        case SCREEN_HOLD:
+            calc = createCalcFunc(24, screenCalcHold, this);
+            draw = createDrawFunc(priority, screenDrawFill, this);
+            break;
+    }
+    calc->setOnDelete(screenFinish);
+    timer = 0;
+    type = effect;
+    args.a = a;
+    args.b = b;
+    args.c = c;
+    args.d = d;
+}
+
+ScreenInf *screenNew(ScreenEffect type, int a, int b, int c, int d)
 {
     return screenNew(type, a, b, c, d, 109, 0);
 }
 
 ScreenInf *screenNew(
-    int type,
+    ScreenEffect type,
     int a,
     int b,
     int c,
@@ -569,7 +569,7 @@ ScreenInf *screenNew(
 }
 
 ScreenInf *screenNew(
-    int type,
+    ScreenEffect type,
     int a,
     int b,
     int c,

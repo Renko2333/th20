@@ -134,7 +134,7 @@ int OptionTaskInf::Calc()
                 setVolume();
                 break;
             case Screen:
-                screenNew(9,10,0,0,0);
+                screenNew(SCREEN_HOLD,10,0,0,0);
                 phase = ChangeDisplay;
                 timer = 0;
                 switch (g_Main.getWindowMode()) {
@@ -174,7 +174,7 @@ int OptionTaskInf::Calc()
                 setVolume();
                 break;
             case Screen:
-                screenNew(9,10,0,0,0);
+                screenNew(SCREEN_HOLD,10,0,0,0);
                 phase = ChangeDisplay;
                 timer = 0;
                 switch (g_Main.getWindowMode()) {

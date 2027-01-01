@@ -746,7 +746,7 @@ int BackGroundInf::Draw()
     {
         if (timer.Get() < 30)
         {
-            screenNew(3, 30, 0, 0, 0, 10);
+            screenNew(SCREEN_FADE_IN, 30, 0, 0, 0, 10);
             flags.visible = 1;
             timer = 1;
         }
@@ -791,7 +791,7 @@ void BackGroundInf::startFadeIn()
 
 void BackGroundInf::startFadeOut()
 {
-    screenNew(2, 30, 0, 0, 0, 10);
+    screenNew(SCREEN_FADE_OUT, 30, 0, 0, 0, 10);
     timer = 30;
     flags.fadingOut = 1;
 }

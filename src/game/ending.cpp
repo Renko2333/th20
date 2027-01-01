@@ -409,10 +409,10 @@ int EndingMsgInf::Anim()
                 return -1;
             continue;
         case 13:
-            screenNew(0,data->i[0],0,0,0,109);
+            screenNew(SCREEN_FADE_IN_ALL,data->i[0],0,0,0,109);
             break;
         case 14:
-            screenNew(5,data->i[0],0,0,0,109);
+            screenNew(SCREEN_FADE_OUT_ALL,data->i[0],0,0,0,109);
         }
         data = (MsgCommand *)((BYTE *)&data->i[0]+data->length);
     }
