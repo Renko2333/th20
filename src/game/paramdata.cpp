@@ -1,5 +1,5 @@
 #include "core/stdafx.h"
-#include "playdata.h"
+#include "param.h"
 
 unsigned g_LifeRequirements[] = {
     3,3,3,3,3,3,3,3,3,3,

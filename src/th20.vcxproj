@@ -258,6 +258,7 @@
     <ClInclude Include="game\mother.h" />
     <ClInclude Include="game\notice.h" />
     <ClInclude Include="game\option.h" />
+    <ClInclude Include="game\param.h" />
     <ClInclude Include="game\pause.h" />
     <ClInclude Include="game\playdata.h" />
     <ClInclude Include="game\player.h" />

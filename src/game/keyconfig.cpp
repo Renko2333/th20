@@ -1,6 +1,6 @@
 #include "core/stdafx.h"
 #include "keyconfig.h"
-#include "playdata.h"
+#include "param.h"
 #include "mother.h"
 #include "ascii.h"
 #include "../core/main.h"
