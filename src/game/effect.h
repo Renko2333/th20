@@ -1,20 +1,10 @@
 #pragma once
+#include "playdata.h"
 #include "../core/task.h"
-#include "../core/color.h"
 #include "../core/sprtlib.h"
+#include "../effect/effectparam.h"
 
-class PlayerSlotInf;
 void getScreenCoord(FVector point, float *u, float *v);
-
-struct EffectParam {
-    FVector position;
-    FVector offset;
-    float angle = 0, turn = 0;
-    EffectColor color = 0;
-    float radius = 0;
-    bool follow = true;
-    FVector direction;
-};
 
 struct EffectEntry {
     int index = -1;
@@ -37,12 +27,10 @@ public:
     int loaded = 0;
     std::array<EffectSlot, 1024> active;
     std::array<EffectEntry, 1024> requests;
-    int player = 0;
-    PlayerSlotInf *slot = nullptr;
+    DECLARE_PLAYER_SLOT()
 
     EffectInf() noexcept;
     ~EffectInf() override;
-    void setSlot(int i);
     int Init(int index);
     int Load();
     int IsLoaded() { return loaded; }

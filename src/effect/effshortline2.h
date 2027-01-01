@@ -1,5 +1,6 @@
 #pragma once
-#include "../game/effect.h"
+#include "../core/sprtlib.h"
+#include "effectparam.h"
 
 class EffectShortLineEffect2Inf : public SprtFuncBaseInf {
 public:

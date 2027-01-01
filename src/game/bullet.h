@@ -1,10 +1,10 @@
 #pragma once
 #include "playdata.h"
-#include "effect.h"
 #include "etama.h"
 #include "../core/task.h"
 #include "../core/sprtlib.h"
 #include "../core/angle.h"
+#include "../core/color.h"
 
 struct BulletTypeInf {
     int script = 0;

@@ -1,5 +1,6 @@
 #pragma once
-#include "../game/effect.h"
+#include "../core/sprtlib.h"
+#include "effectparam.h"
 
 struct ShortLineInf {
     std::array<Vector2, 30> points;

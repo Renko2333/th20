@@ -1,5 +1,6 @@
 #pragma once
-#include "effect.h"
+#include "../core/task.h"
+#include "../core/sprtlib.h"
 #include "select.h"
 #include "stone.h"
 

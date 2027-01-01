@@ -224,6 +224,7 @@
     <ClInclude Include="core\vector.h" />
     <ClInclude Include="core\zwave.h" />
     <ClInclude Include="effect\effchargepoint.h" />
+    <ClInclude Include="effect\effectparam.h" />
     <ClInclude Include="effect\effscreenswitch.h" />
     <ClInclude Include="effect\effshortline.h" />
     <ClInclude Include="effect\effshortline2.h" />

@@ -1,14 +1,9 @@
 #pragma once
+#include "effectparam.h"
+
 class SprtInf;
 
 typedef int EffectInitFunc(SprtInf *sprite, void *arg, int player);
-
-struct EffectDefinition {
-    short group, script;
-    EffectInitFunc *init;
-    // Each entry is 32 bytes. These six words are zero in all fifteen records.
-    int parameters[6];
-};
 
 EffectInitFunc NewScreenSwitch;
 EffectInitFunc NewChargePoint;

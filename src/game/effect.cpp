@@ -1,11 +1,17 @@
 #include "core/stdafx.h"
-#include "playdata.h"
 #include "scenes.h"
 #include "mother.h"
 #include "effect.h"
 #include "../core/log.h"
 #include "../core/main.h"
 #include "../effect/factory.h"
+
+struct EffectDefinition {
+    short group, script;
+    EffectInitFunc *init;
+    // Each entry is 32 bytes. These six words are zero in all fifteen records.
+    int parameters[6];
+};
 
 static EffectDefinition g_EffectTable[] =
 {
@@ -104,12 +110,6 @@ static EffectDefinition g_EffectTable[] =
 EffectInf::EffectInf() noexcept
 {
     DebugPrint("initialize EffectInf\n");
-}
-
-void EffectInf::setSlot(int i)
-{
-    player = i;
-    slot = g_GameData.GetSlot(player);
 }
 
 int EffectInf::Init(int index)

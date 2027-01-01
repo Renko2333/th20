@@ -1,5 +1,5 @@
 #include "core/stdafx.h"
-#include "../game/effect.h"
+#include "../core/sprtlib.h"
 #include "factory.h"
 #include "../core/angle.h"
 #include "../core/random.h"

@@ -1,5 +1,6 @@
 #pragma once
 #include "player.h"
+#include "effect.h"
 #include "weapondata.h"
 #include "itemdata.h"
 
