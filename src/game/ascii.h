@@ -8,26 +8,30 @@
 #include <list>
 #include <string_view>
 
+struct TextAnchor {
+    int x, y;
+};
+
 struct AsciiStrInf {
-    char text[256] = {};
+    static constexpr int TextSize = 256;
+    char text[TextSize] = {};
     FVector position;
     DWORD color = 0;
-    int state110 = 0;
+    int blendMode = 0;
     float scaleX = 0, scaleY = 0;
     float angle = 0;
     int state120 = 0;
     int align = 0;
     int style = 0;
-    int state12c = 0;
+    int shadow = 0;
     int layer = 0, lifetime = 0;
-    int state138 = 1, state13c = 1;
+    TextAnchor anchor = {1, 1};
 };
 
-struct AsciiSize {
-    int width = 0;
-    int height = 0;
-    AsciiSize() = default;
-    AsciiSize(int w, int h) : width(w), height(h) {}
+struct AsciiPoint {
+    int x = 0, y = 0;
+    AsciiPoint() = default;
+    AsciiPoint(int x, int y) : x(x), y(y) {}
 };
 
 class JapaneseStrInf {
@@ -42,7 +46,8 @@ public:
     struct { int x = 0, y = 0, width = 0, height = 0; } bounds;
     DWORD color = 0, color2 = 0, shadowColor = 0;
     float scaleX = 0, scaleY = 0;
-    int anchorX = 1, anchorY = 1, state668 = 0;
+    TextAnchor anchor = {1, 1};
+    int state668 = 0;
     Radian angle;
     int shadow = 0, duration = 0;
     bool complete = false;
@@ -55,7 +60,8 @@ public:
 class AsciiInf : public TaskInf {
 public:
     SprtInf sprite, sprite2, sprite3;
-    std::array<AsciiStrInf, 320> strings;
+    static constexpr int MaxStrings = 320;
+    std::array<AsciiStrInf, MaxStrings> strings;
     int count = 0;
     union { DWORD color = 0xffffffff; ColorChannels rgba; };
     union { DWORD shadowColor = 0xff000000; ColorChannels shadowRGBA; };
@@ -64,23 +70,24 @@ public:
     int align = 0, state1d8 = 0, shadow = 0;
     int style = 0, font = 2, spacing = 0;
     int layer = 0, lifetime = 0;
-    int state1f4 = 1, state1f8 = 1, state1fc = 0;
-    AsciiSize textureSize;
+    TextAnchor anchor = {1, 1};
+    int blendMode = 0;
+    AsciiPoint textureSize;
     Radian angle = 0;
     LinkListInf<JapaneseStrInf *> japanese;
     ThreadInf worker;
     std::list<std::function<void()>> pending;
-    int state23c = 9, frame = 0;
+    int digitWidth = 9, frame = 0;
     SprtGroupInf *group = nullptr;
     SprtID loading, loading2;
     funcChainInf *draw1 = nullptr, *draw2 = nullptr, *draw3 = nullptr, *draw4 = nullptr;
-    char discard[256] = {};
+    char discard[AsciiStrInf::TextSize] = {};
 
     AsciiInf() noexcept;
     ~AsciiInf() override;
     void Play() override;
     SprtGroupInf *getSprtGroup() { return group; }
-    AsciiSize getTextureSpace(int width, int height);
+    AsciiPoint getTextureSpace(int width, int height);
     static AsciiInf *start();
     int Init();
     int Calc();
@@ -112,16 +119,16 @@ public:
     void setLayer(int value) { layer = value; }
     void setScale(float x, float y) { scaleX = x; scaleY = y; }
     void setFont(int index) { font = index; }
-    void setAnchor(int x, int y) { state1f4 = x; state1f8 = y; }
+    void setAnchor(int x, int y) { anchor.x = x; anchor.y = y; }
     void Reset() { count = 0; }
     void setBackColor(DWORD value) { shadowColor = value; }
     void setStyle(int type) { style = type; }
     void setFlag(int n) { state1d8 = n; }
-    void setDigitWidth(int n) { state23c = n; }
+    void setDigitWidth(int n) { digitWidth = n; }
     void setShadow(int n) { shadow = n; }
     void setTime(int n) { lifetime = n; }
     void setRotation(float a) { angle = a; }
-    void setAttr(int n) { state1fc = n; }
+    void setAttr(int n) { blendMode = n; }
     void reset() {
         setColor(0xffffffff);
         setColor2(0xffffffff);
@@ -138,7 +145,7 @@ public:
         setRotation(0);
         setAttr(0);
     }
-    char *getBuffer() { return count >= 320 ? discard : strings[count].text; }
+    char *getBuffer() { return count >= MaxStrings ? discard : strings[count].text; }
     void Printf(const FVector &pos, const char *format, ...);
     void Printf(const FVector &pos, int value);
     void PrintfFast(const FVector &pos, char value);

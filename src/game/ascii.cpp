@@ -73,8 +73,8 @@ int AsciiInf::Init()
     draw4 = createDrawFuncStop(85, drawFunc4, this);
     group->initSpriteData(&sprite, 0);
     group->initSpriteData(&sprite2, 98);
-    textureSize.width = 2048;
-    textureSize.height = 2048;
+    textureSize.x = 2048;
+    textureSize.y = 2048;
     return 0;
 }
 
@@ -132,7 +132,7 @@ void AsciiInf::Printf(const FVector &pos, const char *format, ...)
     auto str = getBuffer();
     va_list args;
     va_start(args, format);
-    vsprintf_s(str, 256, format, args);
+    vsprintf_s(str, AsciiStrInf::TextSize, format, args);
     PrintfFast(pos);
     va_end(args);
 }
@@ -196,14 +196,14 @@ void AsciiInf::PrintfFast(const FVector &pos, int value)
 {
     std::lock_guard lock(g_Mutex.getMutex(LOCK_TEXT));
     auto str = getBuffer();
-    auto result = std::to_chars(&str[0], &str[255], value);
+    auto result = std::to_chars(&str[0], &str[AsciiStrInf::TextSize - 1], value);
     *result.ptr = 0;
     PrintfFast(pos);
 }
 
-int digitFormat(char *str, int value, int width, char fill)
+static int digitFormat(char *str, int value, int width, char fill)
 {
-    auto result = std::to_chars(&str[0], &str[255], value);
+    auto result = std::to_chars(&str[0], &str[AsciiStrInf::TextSize - 1], value);
     int length = result.ptr - str;
     int padding = width - length;
     if (padding > 0)
@@ -237,7 +237,7 @@ void AsciiInf::PrintfFast(const FVector &pos, int value,
                           std::string_view suffix)
 {
     auto str = getBuffer();
-    auto result = std::to_chars(&str[0], &str[255], value);
+    auto result = std::to_chars(&str[0], &str[AsciiStrInf::TextSize - 1], value);
     suffix.copy(result.ptr, suffix.size(), 0);
     result.ptr[suffix.size()] = 0;
     PrintfFast(pos);
@@ -245,12 +245,12 @@ void AsciiInf::PrintfFast(const FVector &pos, int value,
 
 void AsciiInf::PrintfFast(const FVector &pos, std::string_view text)
 {
-    if (count >= 320)
+    if (count >= MaxStrings)
     {
         return;
     }
     auto str = strings[count].text;
-    strcpy_s(str, 256, text.data());
+    strcpy_s(str, AsciiStrInf::TextSize, text.data());
     PrintfFast(pos);
 }
 
@@ -260,7 +260,7 @@ void AsciiInf::PrintfFast(const FVector &pos, std::string_view prefix,
     auto str = getBuffer();
     prefix.copy(str, prefix.size(), 0);
     auto result =
-        std::to_chars(&str[prefix.size()], &str[255], value);
+        std::to_chars(&str[prefix.size()], &str[AsciiStrInf::TextSize - 1], value);
     suffix.copy(result.ptr, suffix.size(), 0);
     result.ptr[suffix.size()] = 0;
     PrintfFast(pos);
@@ -272,7 +272,7 @@ void AsciiInf::PrintfFast(const FVector &pos, std::string_view prefix,
     auto str = getBuffer();
     prefix.copy(str, prefix.size(), 0);
     auto result =
-        std::to_chars(&str[prefix.size()], &str[255], value);
+        std::to_chars(&str[prefix.size()], &str[AsciiStrInf::TextSize - 1], value);
     result.ptr[0] = 0;
     PrintfFast(pos);
 }
@@ -281,7 +281,7 @@ void AsciiInf::PrintfFast(const FVector &pos, long long value,
                           int digit)
 {
     auto str = getBuffer();
-    ToCommaString(str, 256, value * 10 + digit);
+    ToCommaString(str, AsciiStrInf::TextSize, value * 10 + digit);
     PrintfFast(pos, str);
 }
 
@@ -289,7 +289,7 @@ void AsciiInf::PrintfFast(const FVector &pos, float value,
                           std::string_view suffix, int precision)
 {
     auto str = getBuffer();
-    auto result = std::to_chars(&str[0], &str[255], value,
+    auto result = std::to_chars(&str[0], &str[AsciiStrInf::TextSize - 1], value,
                                 std::chars_format::fixed, precision);
     suffix.copy(result.ptr, suffix.size(), 0);
     result.ptr[suffix.size()] = 0;
@@ -298,7 +298,7 @@ void AsciiInf::PrintfFast(const FVector &pos, float value,
 
 void AsciiInf::PrintfFast(const FVector &pos)
 {
-    if (count >= 320)
+    if (count >= MaxStrings)
     {
         return;
     }
@@ -327,23 +327,23 @@ void AsciiInf::PrintfFast(const FVector &pos)
     record->scaleY = scaleY;
     record->align = align;
     record->style = style;
-    record->state12c = shadow;
+    record->shadow = shadow;
     record->lifetime = lifetime;
-    record->state110 = state1fc;
-    record->state138 = state1f4;
-    record->state13c = state1f8;
+    record->blendMode = blendMode;
+    record->anchor.x = anchor.x;
+    record->anchor.y = anchor.y;
     record->angle = angle;
 }
 
 void AsciiInf::PrintfShadow(const FVector &pos, int type)
 {
-    if (count + 1 >= 320)
+    if (count + 1 >= MaxStrings)
     {
         return;
     }
     auto dst = strings[count + 1].text;
     auto src = strings[count].text;
-    strcpy_s(dst, 256, src);
+    strcpy_s(dst, AsciiStrInf::TextSize, src);
     DWORD savedColor = color;
     int savedStyle = style;
     color = shadowColor;
@@ -447,8 +447,8 @@ int AsciiInf::DrawJapanese(int target)
                     (**item)->sprite.setScale(
                         (**item)->scaleX * g_Main.scale / 2,
                         (**item)->scaleY * g_Main.scale / 2);
-                    (**item)->sprite.setAnchor((**item)->anchorX,
-                                               (**item)->anchorY);
+                    (**item)->sprite.setAnchor((**item)->anchor.x,
+                                               (**item)->anchor.y);
                     (**item)->sprite.setRotateZ((**item)->angle);
                     if ((**item)->shadow)
                     {
@@ -496,7 +496,7 @@ void AsciiInf::RenderString(AsciiStrInf *str)
     sprite.flags.anchorX = 1;
     sprite.flags.anchorY = 1;
     sprite.setPosition(str->position);
-    sprite.setBlendMode(str->state110);
+    sprite.setBlendMode(str->blendMode);
     sprite.setScale(str->scaleX, str->scaleY);
 
     switch (str->style)
@@ -511,7 +511,7 @@ void AsciiInf::RenderString(AsciiStrInf *str)
         {
             sprite.flags.filter = 0;
         }
-        width = state23c * str->scaleX;
+        width = digitWidth * str->scaleX;
         height = 14 * str->scaleY;
         break;
     case 1:
@@ -582,7 +582,7 @@ void AsciiInf::RenderString(AsciiStrInf *str)
         break;
     }
 
-    switch (str->state138)
+    switch (str->anchor.x)
     {
     case 0:
         switch (str->style)
@@ -757,7 +757,7 @@ void AsciiInf::RenderString(AsciiStrInf *str)
         }
         break;
     }
-    switch (str->state13c)
+    switch (str->anchor.y)
     {
     case 0:
         offset.y = -height / 2 * g_Main.scale;
@@ -939,7 +939,7 @@ void AsciiInf::RenderString(AsciiStrInf *str)
             rotatePointXY(pos, delta, str->angle);
             pos += str->position;
             sprite.setRotateZ(str->angle);
-            if (str->state12c)
+            if (str->shadow)
             {
                 sprite.setColor(str->color & 0xff000000);
                 sprite.setRGBA_A(BYTE((str->color >> 24) >> 1));
@@ -1014,7 +1014,7 @@ static bool intersects(int x, int y, int w, int h, int left, int top,
            y + h >= top;
 }
 
-AsciiSize AsciiInf::getTextureSpace(int width, int height)
+AsciiPoint AsciiInf::getTextureSpace(int width, int height)
 {
     std::lock_guard lock(g_Mutex.getMutex(LOCK_TEXT));
     int x = 0;
@@ -1033,7 +1033,7 @@ retry:
                 (**item)->bounds.height - 1))
         {
             if ((**item)->bounds.x + (**item)->bounds.width + width <
-                textureSize.width)
+                textureSize.x)
             {
                 x = (**item)->bounds.x + (**item)->bounds.width;
             }
@@ -1041,15 +1041,15 @@ retry:
             {
                 x = 0;
                 y = (**item)->bounds.y + (**item)->bounds.height + 1;
-                if (y + height > textureSize.height)
+                if (y + height > textureSize.y)
                 {
-                    return AsciiSize(-1, -1);
+                    return AsciiPoint(-1, -1);
                 }
             }
             goto retry;
         }
     }
-    return AsciiSize(x, y);
+    return AsciiPoint(x, y);
 }
 
 SprtGroupInf *AsciiInf::getScreenGroup()
@@ -1074,8 +1074,8 @@ void AsciiInf::PutJapanese(const FVector &pos, JapaneseStrInf *str)
     str->layer = layer;
     str->scaleX = scaleX;
     str->scaleY = scaleY;
-    str->anchorX = state1f4;
-    str->anchorY = state1f8;
+    str->anchor.x = anchor.x;
+    str->anchor.y = anchor.y;
     str->angle = angle;
     str->shadow = shadow;
     str->duration = lifetime;
@@ -1090,7 +1090,7 @@ void AsciiInf::JPrintf(const FVector &pos, std::string_view format,
 {
     std::lock_guard lock(g_Mutex.getMutex(LOCK_TEXT));
 
-    char buffer[256];
+    char buffer[AsciiStrInf::TextSize];
     va_list args;
     va_start(args, format);
     vsprintf_s(buffer, format.data(), args);
@@ -1155,13 +1155,13 @@ void AsciiInf::JPrintf(const FVector &pos, std::string_view format,
         }
         auto point =
             getTextureSpace(str->bounds.width, str->bounds.height);
-        if (point.width < 0)
+        if (point.x < 0)
         {
             DELETE_OBJECT(str);
             return;
         }
-        str->bounds.x = point.width;
-        str->bounds.y = point.height;
+        str->bounds.x = point.x;
+        str->bounds.y = point.y;
         str->sprite.setRect(str->bounds.x, str->bounds.y,
                             str->bounds.width, str->bounds.height);
         str->complete = false;
