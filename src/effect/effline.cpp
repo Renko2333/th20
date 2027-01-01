@@ -114,9 +114,9 @@ int EffectLineEffectInf::Draw()
     FVector pos;
     sprite->getScreenVector(pos);
     g_Sprt->DrawLineStrip(timer.Get(),
-                          (Vector2 &)pos,
+                          pos,
                           points.data(),
-                          (DWORD *)&colors[0]);
+                          &colors[0]);
     return 0;
 }
 

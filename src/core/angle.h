@@ -17,6 +17,16 @@ inline float getAbs(float x) { return x < 0 ? -x : x; }
 void rotatePointXY(FVector &dst, const FVector &src, float angle);
 void rotatePointXY(Vector2 &dst, const Vector2 &src, float angle);
 
+inline float getLengthSq(const FVector &v)
+{
+    return v.x * v.x + v.y * v.y + v.z * v.z;
+}
+
+inline float getLength(const FVector &v)
+{
+    return sqrtf(getLengthSq(v));
+}
+
 inline void GetNormal(Vector2 *dst, const Vector2 *src)
 {
     float length = sqrtf(src->x * src->x + src->y * src->y);

@@ -1154,6 +1154,8 @@ struct CopyRequestInf
     int dstX = 0, dstY = 0, dstWidth = 0, dstHeight = 0;
 };
 
+struct EffectColor;
+
 class SprtCtrlInf
 {
   public:
@@ -1535,9 +1537,9 @@ class SprtCtrlInf
                     int ay);
     int DrawLine(float x, float y, float w, float angle, DWORD a, DWORD b, int ax, int ay);
     int DrawPoint(float x, float y, DWORD a);
-    int DrawFillPolygon(int n, const Vector2 &origin, const Vector2 *points, const DWORD *colors);
-    int DrawLineStrip(int n, const Vector2 &origin, const Vector2 *points, const DWORD *colors);
-    int DrawLineThick(int n, const Vector2 &origin, const Vector2 *points, const DWORD *colors,
+    int DrawFillPolygon(int n, const FVector &origin, const Vector2 *points, const EffectColor *colors);
+    int DrawLineStrip(int n, const FVector &origin, const Vector2 *points, const EffectColor *colors);
+    int DrawLineThick(int n, const FVector &origin, const Vector2 *points, const EffectColor *colors,
                       float width, bool closed);
     int DrawCircle(float x, float y, float radius, float angle, int n, DWORD a, DWORD b);
     int DrawCircleLine(float x, float y, float radius, float angle, int n, DWORD a);

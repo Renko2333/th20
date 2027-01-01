@@ -80,9 +80,9 @@ void fanSparkInf::Draw(FVector &pos)
 {
     g_Sprt->DrawFillPolygon(
         PointCount,
-        (Vector2 &)pos,
+        pos,
         points.data(),
-        (DWORD *)&colors[0]);
+        &colors[0]);
 }
 
 int EffectFanSparkInf::Init(EffectParam *param, int index)

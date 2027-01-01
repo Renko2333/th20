@@ -1,6 +1,7 @@
 #include "core/stdafx.h"
 #include "sprtlib.h"
 #include "angle.h"
+#include "color.h"
 #include "main.h"
 #include <cmath>
 #include "../game/mother.h"
@@ -623,7 +624,7 @@ int SprtCtrlInf::DrawLine(float x, float y, float w, float angle, DWORD a, DWORD
     return 0;
 }
 
-int SprtCtrlInf::DrawFillPolygon(int n, const Vector2 &origin, const Vector2 *points, const DWORD *colors)
+int SprtCtrlInf::DrawFillPolygon(int n, const FVector &origin, const Vector2 *points, const EffectColor *colors)
 {
     if (&diffuseStart[n + 1] >= &diffuse[65536])
         return 0;
@@ -636,7 +637,7 @@ int SprtCtrlInf::DrawFillPolygon(int n, const Vector2 &origin, const Vector2 *po
         v->position.y = points->y + origin.y;
         v->position.z = 0;
         v->rhw = 1;
-        v->color = *colors;
+        v->color = colors->value;
         v->position.x += offsetX;
         v->position.y += offsetY;
         ++points;
@@ -652,7 +653,7 @@ int SprtCtrlInf::DrawFillPolygon(int n, const Vector2 &origin, const Vector2 *po
     return 0;
 }
 
-int SprtCtrlInf::DrawLineStrip(int n, const Vector2 &origin, const Vector2 *points, const DWORD *colors)
+int SprtCtrlInf::DrawLineStrip(int n, const FVector &origin, const Vector2 *points, const EffectColor *colors)
 {
     if (&diffuseStart[n + 1] >= &diffuse[65536])
         return 0;
@@ -665,7 +666,7 @@ int SprtCtrlInf::DrawLineStrip(int n, const Vector2 &origin, const Vector2 *poin
         v->position.y = points->y + origin.y;
         v->position.z = 0;
         v->rhw = 1;
-        v->color = *colors;
+        v->color = colors->value;
         v->position.x += offsetX;
         v->position.y += offsetY;
         ++points;
@@ -681,7 +682,7 @@ int SprtCtrlInf::DrawLineStrip(int n, const Vector2 &origin, const Vector2 *poin
     return 0;
 }
 
-int SprtCtrlInf::DrawLineThick(int n, const Vector2 &origin, const Vector2 *points, const DWORD *colors,
+int SprtCtrlInf::DrawLineThick(int n, const FVector &origin, const Vector2 *points, const EffectColor *colors,
                                float width, bool closed)
 {
     if (&diffuseStart[n + 1] >= &diffuse[65536])
@@ -721,7 +722,7 @@ int SprtCtrlInf::DrawLineThick(int n, const Vector2 &origin, const Vector2 *poin
         v->position.y = points[i].y + origin.y + dir.y;
         v->position.z = 0;
         v->rhw = 1;
-        v->color = *colors;
+        v->color = colors->value;
         v->position.x += offsetX;
         v->position.y += offsetY;
         ++v;
@@ -729,7 +730,7 @@ int SprtCtrlInf::DrawLineThick(int n, const Vector2 &origin, const Vector2 *poin
         v->position.y = points[i].y + origin.y - dir.y;
         v->position.z = 0;
         v->rhw = 1;
-        v->color = *colors;
+        v->color = colors->value;
         v->position.x += offsetX;
         v->position.y += offsetY;
         ++v;
@@ -1449,16 +1450,6 @@ int SprtCtrlInf::draw3DCalc(SprtInf *sprt)
         rotateVertex(g_ColorQuad[3].position, ax[3] * w, ay[3] * h, s, c, x, y);
     }
     return 0;
-}
-
-float getLengthSq(const FVector &v)
-{
-    return v.x * v.x + v.y * v.y + v.z * v.z;
-}
-
-float getLength(const FVector &v)
-{
-    return sqrtf(getLengthSq(v));
 }
 
 #define FOG_RGB(out, src, t) \

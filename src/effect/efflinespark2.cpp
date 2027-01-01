@@ -70,14 +70,14 @@ void lineSpark2Inf::Calc(float size)
 
 void lineSpark2Inf::Draw(FVector &pos)
 {
-    g_Sprt->DrawLineThick(60, (Vector2 &)pos, &points.data()[1],
-                          (DWORD *)&colors[1], 16, true);
+    g_Sprt->DrawLineThick(60, pos, &points.data()[1],
+                          &colors[1], 16, true);
 }
 
 void lineSpark2Inf::DrawFan(FVector &pos)
 {
-    g_Sprt->DrawFillPolygon(61, (Vector2 &)pos, points.data(),
-                            (DWORD *)&colors[0]);
+    g_Sprt->DrawFillPolygon(61, pos, points.data(),
+                            &colors[0]);
 }
 
 int EffectLineSpark2Inf::Init(EffectParam *param, int index)

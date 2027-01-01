@@ -1,22 +1,10 @@
 #pragma once
 #include "../core/task.h"
+#include "../core/color.h"
 #include "../core/sprtlib.h"
 
 class PlayerSlotInf;
 void getScreenCoord(FVector point, float *u, float *v);
-
-struct EffectColor {
-    union { DWORD value = 0; ColorChannels rgba; };
-    EffectColor() = default;
-    EffectColor(DWORD c) noexcept : value(c) {}
-    DWORD Get() { return value; }
-    DWORD operator=(DWORD c) { return value = c; }
-    void RGBMix(const EffectColor &other) {
-        rgba.r = BYTE((DWORD(rgba.r) + other.rgba.r) >> 1);
-        rgba.g = BYTE((DWORD(rgba.g) + other.rgba.g) >> 1);
-        rgba.b = BYTE((DWORD(rgba.b) + other.rgba.b) >> 1);
-    }
-};
 
 struct EffectParam {
     FVector position;

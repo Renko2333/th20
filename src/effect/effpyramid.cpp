@@ -197,14 +197,14 @@ int EffectPyramidInf::Draw()
                            0, 8, 0x40, 0xa0000020);
     }
 
-    g_Sprt->DrawFillPolygon(3, (Vector2 &)pos, &drawPoints.data()[0],
-                            (DWORD *)&drawColors.data()[0]);
-    g_Sprt->DrawFillPolygon(3, (Vector2 &)pos, &drawPoints.data()[3],
-                            (DWORD *)&drawColors.data()[3]);
-    g_Sprt->DrawFillPolygon(3, (Vector2 &)pos, &drawPoints.data()[6],
-                            (DWORD *)&drawColors.data()[6]);
-    g_Sprt->DrawFillPolygon(3, (Vector2 &)pos, &drawPoints.data()[9],
-                            (DWORD *)&drawColors.data()[9]);
+    g_Sprt->DrawFillPolygon(3, pos, &drawPoints.data()[0],
+                            &drawColors.data()[0]);
+    g_Sprt->DrawFillPolygon(3, pos, &drawPoints.data()[3],
+                            &drawColors.data()[3]);
+    g_Sprt->DrawFillPolygon(3, pos, &drawPoints.data()[6],
+                            &drawColors.data()[6]);
+    g_Sprt->DrawFillPolygon(3, pos, &drawPoints.data()[9],
+                            &drawColors.data()[9]);
 
     float size = radius * sprt->getSprtScaleW() * sprite->getSprtScaleW() / 3;
     size *= g_Main.getWindowScale() * 0.5f;

@@ -34,9 +34,9 @@ void ShortLineInf::Draw(FVector &pos, int start, int count)
 {
     g_Sprt->DrawLineStrip(
         count,
-        (Vector2 &)pos,
+        pos,
         points.data() + start,
-        (DWORD *)(colors.data() + start));
+        colors.data() + start);
 }
 
 int EffectShortLineEffect3Inf::Init(EffectParam *param, int)

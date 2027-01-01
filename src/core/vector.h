@@ -75,8 +75,6 @@ public:
 
 constexpr FVector zeroVector;
 constexpr Vector2 zeroVector2;
-float getLengthSq(const FVector &v);
-float getLength(const FVector &v);
 
 struct RGBInt {
     int b = 0, g = 0, r = 0;

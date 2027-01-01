@@ -51,7 +51,7 @@ int EffectShortLineEffectInf::Draw()
     g_Sprt->setBlendMode(sprite);
     FVector pos;
     sprite->getScreenVector(pos);
-    g_Sprt->DrawLineStrip(timer.Get(), (Vector2 &)pos, points.data(), (DWORD *)colors.data());
+    g_Sprt->DrawLineStrip(timer.Get(), pos, points.data(), colors.data());
     return 0;
 }
 

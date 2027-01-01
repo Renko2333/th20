@@ -191,6 +191,7 @@
     <ClInclude Include="core\angle.h" />
     <ClInclude Include="core\async.h" />
     <ClInclude Include="core\camera.h" />
+    <ClInclude Include="core\color.h" />
     <ClInclude Include="core\config.h" />
     <ClInclude Include="core\filectrl.h" />
     <ClInclude Include="core\func.h" />
