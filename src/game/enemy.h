@@ -32,7 +32,7 @@ struct EnemySpawnInf {
 struct EnemySpriteInf {
     SprtID sprite;
     FVector offset;
-    int index = -1;
+    int baseSprite = -1;
 };
 
 struct EtamaEmitterInf {
@@ -177,11 +177,17 @@ public:
         ~BossRenderInf();
     };
 
+    enum Facing { Left = -1, Center, Right };
+    enum DirectionScriptOffset {
+        Idle, MoveLeft, MoveRight, StopLeft, StopRight, DirectionScriptCount
+    };
+
     EnemyID id, parent;
     EnemyInf *owner = nullptr;
     std::pmr::vector<EnemySpriteInf> sprites;
     int spriteGroup = 0, mainGroup = 0, mainScript = 0, directionScript = 0;
-    int facing = 0, tag = 0, layer = 0;
+    Facing facing = Center;
+    int tag = 0, layer = 0;
     float spriteAngle = 0, slowdown = 0, value40 = 0;
     unsigned motionIndex = 0;
     int pendingDamage = 0;

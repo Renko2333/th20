@@ -548,7 +548,7 @@ int EnemyInf::Spawn(const EnemySpawnInf &info)
     data.deathSound = (data.id.getID() & 1)+3;
     if (!data.deathScript) {
         data.deathScript = 37;
-        if (data.mainGroup == 2) {
+        if (data.mainGroup == EnemyCtrlInf::FirstScriptGroup) {
             switch (data.mainScript) {
             case 0: case 20: case 59: case 62: case 104: data.deathScript = 37; break;
             case 5: case 25: case 53: case 94: data.deathScript = 33; break;
@@ -559,7 +559,7 @@ int EnemyInf::Spawn(const EnemySpawnInf &info)
             case 40: data.deathScript = 49; break;
             }
         }
-        data.deathGroup = 1;
+        data.deathGroup = EnemyCtrlInf::EffectGroup;
     }
     return 0;
 }
@@ -658,19 +658,19 @@ int EnemyDataInf::RunMove()
     }
     RunMoveSum();
     if (flags.directional) {
-        int direction = 0;
+        Facing direction = Center;
         if (absolute.getVelocity().x < -.03f)
-            direction = -1;
+            direction = Left;
         else if (absolute.getVelocity().x > .03f)
-            direction = 1;
+            direction = Right;
         else
-            direction = 0;
+            direction = Center;
         if (facing != direction) {
-            int frame = 0;
+            DirectionScriptOffset scriptOffset = Idle;
             switch (facing) {
-            case -1: frame = direction == 0 ? 3 : 2; break;
-            case 0: frame = direction == -1 ? 1 : 2; break;
-            case 1: frame = direction == 0 ? 4 : 1; break;
+            case Left: scriptOffset = direction == Center ? StopLeft : MoveRight; break;
+            case Center: scriptOffset = direction == Left ? MoveLeft : MoveRight; break;
+            case Right: scriptOffset = direction == Center ? StopRight : MoveLeft; break;
             }
             auto spr = sprites[0].sprite.getSprt();
             FVector pos(0,0,0);
@@ -679,7 +679,7 @@ int EnemyDataInf::RunMove()
                 pos = spr->getPosition();
                 sprites[0].sprite.setErase();
             }
-            sprites[0].sprite = group->sprtNewWorld(nullptr,directionScript+frame,pos,0,7+layer,nullptr);
+            sprites[0].sprite = group->sprtNewWorld(nullptr, directionScript+scriptOffset, pos, 0, LAYER_ENEMY0+layer, nullptr);
             facing = direction;
         }
     }
@@ -687,11 +687,11 @@ int EnemyDataInf::RunMove()
         spriteSize.x = fabsf(spr->getSprtHeight());
         spriteSize.y = fabsf(spr->getSprtWidth());
     }
-    if (absolute.GetX()+spriteSize.x/2 < -384.f/2 || absolute.GetX()-spriteSize.x/2 > 384.f/2) {
+    if (absolute.GetX()+spriteSize.x/2 < -FIELD_WIDTH/2 || absolute.GetX()-spriteSize.x/2 > FIELD_WIDTH/2) {
         flags.inField = 0;
         if (flags.entered && !flags.script.keepX)
             return -1;
-    } else if (absolute.getPositionY()+spriteSize.y/2 < 0 || absolute.getPositionY()-spriteSize.y/2 > 448) {
+    } else if (absolute.getPositionY()+spriteSize.y/2 < 0 || absolute.getPositionY()-spriteSize.y/2 > FIELD_HEIGHT) {
         flags.inField = 0;
         if (flags.entered && !flags.script.keepY)
             return -1;
@@ -717,8 +717,8 @@ int EnemyDataInf::Simulate()
             auto spr = entry.sprite.getSprt();
             if (spr) {
                 FVector pos = entry.offset+absolute.getPosition();
-                if (entry.index >= 0) {
-                    if (auto base = sprites[entry.index].sprite.getSprt())
+                if (entry.baseSprite >= 0) {
+                    if (auto base = sprites[entry.baseSprite].sprite.getSprt())
                         pos += base->getPosition();
                 }
                 spr->setWorld(pos);

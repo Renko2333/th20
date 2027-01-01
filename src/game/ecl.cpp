@@ -497,7 +497,7 @@ int EnemyDataInf::ExecAnim()
         sprites[i].sprite =
             slot->getEnemy()
                 ->getSprtGroup(spriteGroup)
-                ->startSprt(nullptr, getValueI(1), layer + 7);
+                ->startSprt(nullptr, getValueI(1), layer + LAYER_ENEMY0);
         if (!i)
         {
             mainScript = getValueI(1);
@@ -790,7 +790,7 @@ int EnemyDataInf::Exec()
         }
         break;
     case 322:
-        sprites[getValueI(0)].index = getValueI(1);
+        sprites[getValueI(0)].baseSprite = getValueI(1);
         break;
     case 548:
         g_Front->startLogo();
@@ -862,7 +862,7 @@ int EnemyDataInf::Exec()
         sprites[i].sprite.setErase();
         sprites[i].sprite = slot->getEnemy()
                                 ->getSprtGroup(spriteGroup)
-                                ->startSprt(nullptr, script, layer + 7);
+                                ->startSprt(nullptr, script, layer + LAYER_ENEMY0);
         auto spr = sprites[i].sprite.getSprt();
         if (!i)
         {
@@ -875,7 +875,7 @@ int EnemyDataInf::Exec()
         {
             flags.directional = 1;
             directionScript = script;
-            facing = 0;
+            facing = Center;
             mainScript = script;
             mainGroup = spriteGroup;
         }
@@ -886,8 +886,8 @@ int EnemyDataInf::Exec()
         sprites[0].sprite =
             slot->getEnemy()
                 ->getSprtGroup(spriteGroup)
-                ->startSprt(nullptr, directionScript, layer + 7);
-        facing = 0;
+                ->startSprt(nullptr, directionScript, layer + LAYER_ENEMY0);
+        facing = Center;
         mainScript = directionScript;
         mainGroup = spriteGroup;
         flags.directional = 0;
@@ -900,7 +900,7 @@ int EnemyDataInf::Exec()
         sprites[i].sprite =
             slot->getEnemy()
                 ->getSprtGroup(spriteGroup)
-                ->startSprt(nullptr, directionScript + 5, layer + 7);
+                ->startSprt(nullptr, directionScript + DirectionScriptCount, layer + LAYER_ENEMY0);
         auto spr = sprites[i].sprite.getSprt();
         if (!i)
         {
@@ -921,13 +921,13 @@ int EnemyDataInf::Exec()
             sprites[i].sprite =
                 slot->getEnemy()
                     ->getSprtGroup(spriteGroup)
-                    ->startSprt(nullptr, directionScript + 5 + shift,
-                                     layer + 7);
+                    ->startSprt(nullptr, directionScript + DirectionScriptCount + shift,
+                                layer + LAYER_ENEMY0);
         else
             sprites[i].sprite =
                 slot->getEnemy()
                     ->getSprtGroup(spriteGroup)
-                    ->startSprt(nullptr, directionScript, layer + 7);
+                    ->startSprt(nullptr, directionScript, layer + LAYER_ENEMY0);
         auto spr = sprites[i].sprite.getSprt();
         if (!i)
         {
