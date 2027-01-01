@@ -3,10 +3,13 @@
 
 class EffectChargePointInf : public SprtFuncBaseInf {
 public:
-    std::array<SprtID, 200> particles;
-    std::array<FVector, 200> midpoint;
-    std::array<FVector, 200> tangent;
-    std::array<int, 200> state = {};
+    enum Phase { Start, ToBend, ToCenter };
+    enum { Frames = 50, PerFrame = 4, Count = Frames * PerFrame };
+
+    std::array<SprtID, Count> particles;
+    std::array<FVector, Count> midpoint;
+    std::array<FVector, Count> tangent;
+    std::array<Phase, Count> phase = {};
     FVector bend;
     FVector farPoint;
     FVector center;

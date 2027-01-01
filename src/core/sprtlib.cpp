@@ -1172,8 +1172,8 @@ SprtGroupInf *SprtCtrlInf::postloadAnim(SprtGroupInf *group)
         group->templates[i].Reset();
         group->templates[i].ResetCallbacks();
         group->setAnim(&group->templates[i], i);
-        group->templates[i].time = -1;
-        group->templates[i].time2 = -1;
+        group->templates[i].scriptTime = -1;
+        group->templates[i].age = -1;
         group->templates[i].anim();
     }
 

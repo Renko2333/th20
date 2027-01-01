@@ -12,7 +12,7 @@ int EffectChargePointInf::Init(EffectParam *, int)
 
 int EffectChargePointInf::Finish()
 {
-    for (int i = 0; i < 200; ++i)
+    for (int i = 0; i < Count; ++i)
     {
         auto part = particles[i].getSprt();
         if (!part)
@@ -58,8 +58,8 @@ int EffectChargePointInf::Calc()
     delta.z = 0;
     bend += delta;
 
-    if (timer.Passed() && timer < 50) {
-        int base = timer * 4;
+    if (timer.Passed() && timer < Frames) {
+        int base = timer * PerFrame;
         particles[base] = getEffect(player)->getSprtGroup(EffectInf::MainGroup)->startPlayerSprt("effect", 149, nullptr, 0, player);
         particles[base + 1] = getEffect(player)->getSprtGroup(EffectInf::MainGroup)->startPlayerSprt("effect", 149, nullptr, 0, player);
         particles[base + 2] = getEffect(player)->getSprtGroup(EffectInf::MainGroup)->startPlayerSprt("effect", 149, nullptr, 0, player);
@@ -90,12 +90,12 @@ int EffectChargePointInf::Calc()
         }
     }
 
-    for (int i = 0; i < 200; ++i) {
+    for (int i = 0; i < Count; ++i) {
         part = particles[i].getSprt();
         if (!part)
             continue;
         part->setAnimSpeed(sprite->getAnimSpeed());
-        if (state[i] == 0) {
+        if (phase[i] == Start) {
             begin = farPoint;
             setSpeedXY(delta, g_EffectRandom.GetRandAngle(), g_EffectRandom.GetRandFloat() * 150);
             delta.z = 0;
@@ -116,9 +116,9 @@ int EffectChargePointInf::Calc()
             part->setInterpCurve(sprite->getParams().i0, begin, v0, end, v1);
             midpoint[i] = end;
             tangent[i] = v1;
-            state[i] = 1;
+            phase[i] = ToBend;
         }
-        else if (part->getAge() >= sprite->getParams().i0 + 1 && state[i] == 1) {
+        else if (part->getAge() >= sprite->getParams().i0 + 1 && phase[i] == ToBend) {
             end = sprite->getOrigin();
             setSpeedXY(delta, g_EffectRandom.GetRandAngle(), g_EffectRandom.GetRandFloat() * 20);
             delta.z = 0;
@@ -126,7 +126,7 @@ int EffectChargePointInf::Calc()
             setSpeedXY(v0, g_EffectRandom.GetRandAngle(), g_EffectRandom.GetRandFloat() * 20);
             v0.z = 0;
             part->setInterpCurve(sprite->getParams().i0, midpoint[i], tangent[i], end, v0);
-            state[i] = 2;
+            phase[i] = ToCenter;
         }
         ++count;
     }

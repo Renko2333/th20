@@ -341,6 +341,7 @@ class SprtStateInf
     SprtStateInf() noexcept
     {
     }
+    void duplicateState(const SprtStateInf *src);
     CTimer savedTime;
     int savedPC = 0;
     int layer = 0;
@@ -396,8 +397,8 @@ class SprtInf : public SprtStateInf
   public:
     SprtID id;
     int index = 0;
-    CTimer time;
-    CTimer time2;
+    CTimer scriptTime;
+    CTimer age;
     SprtListInf *list = nullptr;
     LinkInf<SprtInf *> link;
     LinkInf<SprtInf *> drawLink;
@@ -444,8 +445,8 @@ class SprtInf : public SprtStateInf
         flags.visible = 1;
         flags.active = 1;
         flags.animMode = SprtFlag::FollowStop;
-        time.Reset();
-        time2.Reset();
+        scriptTime.Reset();
+        age.Reset();
         vars.scale = 1;
         vars.angle = D3DX_PI;
         vars.limit = 65536;
@@ -488,7 +489,7 @@ class SprtInf : public SprtStateInf
     }
     int getAge()
     {
-        return time2.Get();
+        return age.Get();
     }
     SprtVarInf &getParams()
     {
@@ -846,7 +847,6 @@ class SprtInf : public SprtStateInf
     {
         return dimensions.y * getScaleH();
     }
-    void duplicateState(SprtInf *src);
     void PrepareChild()
     {
     }

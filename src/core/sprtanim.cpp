@@ -136,8 +136,8 @@ void SprtGroupInf::initSpriteScript(SprtInf *sprt, int index)
     sprt->flags.animMode = SprtFlag::InitScript;
     sprt->script = index;
     sprt->pc = 0;
-    sprt->time2 = 0;
-    sprt->time = 0;
+    sprt->age = 0;
+    sprt->scriptTime = 0;
     sprt->flags.visible = 0;
     sprt->calcFunc = nullptr;
     g_Sprt->animate(sprt);
@@ -331,9 +331,9 @@ SprtDataInf *SprtInf::getTileData()
     return getDataGroup()->getTileData(spriteNo);
 }
 
-void SprtInf::duplicateState(SprtInf *src)
+void SprtStateInf::duplicateState(const SprtStateInf *src)
 {
-    std::memcpy(this, src, sizeof(SprtStateInf));
+    std::memcpy(this, src, sizeof(*this));
 }
 
 void SprtGroupInf::setInitialState(SprtInf *sprt, int index)
@@ -341,8 +341,8 @@ void SprtGroupInf::setInitialState(SprtInf *sprt, int index)
     sprt->ResetDelete();
     sprt->ResetCallbacks();
     sprt->duplicateState(&templates[index]);
-    sprt->time2 = 0;
-    sprt->time = 0;
+    sprt->age = 0;
+    sprt->scriptTime = 0;
 }
 
 void SprtGroupInf::initSprite(SprtInf *sprt, int index, SprtInf *parent)
@@ -383,8 +383,8 @@ int SprtGroupInf::setAnim(SprtInf *sprt, int script)
     sprt->flags.animMode = SprtFlag::InitScript;
     sprt->script = script;
     sprt->pc = 0;
-    sprt->time2 = 0;
-    sprt->time = 0;
+    sprt->age = 0;
+    sprt->scriptTime = 0;
     sprt->flags.visible = 0;
     return 0;
 }
@@ -563,7 +563,7 @@ int SprtInf::anim()
         goto done;
     if (flags.scriptPaused)
         goto done;
-    time2++;
+    age++;
 
     SprtInstruction *cmd;
     if (interrupt) {
@@ -573,7 +573,7 @@ int SprtInf::anim()
     if (flags.animMode == SprtFlag::FollowStop && g_Game && g_Game->isStopped())
         goto done;
 
-    while ((cmd = (SprtInstruction *)(getAnimGroup()->getAnimScript(script) + pc))->frame <= time.Get()) {
+    while ((cmd = (SprtInstruction *)(getAnimGroup()->getAnimScript(script) + pc))->frame <= scriptTime.Get()) {
         switch (cmd->code) {
         default:
             break;
@@ -651,7 +651,7 @@ int SprtInf::anim()
                 g_Ascii->getSprtGroup()->selectSprite(this, 288);
             else
                 getAnimGroup()->selectSprite(this, number);
-            spriteFrame = time.Get();
+            spriteFrame = scriptTime.Get();
             break;
         }
         case 300: {
@@ -665,7 +665,7 @@ int SprtInf::anim()
                 g_Ascii->getSprtGroup()->selectSprite(this, 288);
             else
                 getAnimGroup()->selectSprite(this, number);
-            spriteFrame = time.Get();
+            spriteFrame = scriptTime.Get();
             break;
         }
         case 301: {
@@ -679,7 +679,7 @@ int SprtInf::anim()
                 g_Ascii->getSprtGroup()->selectSprite(this, 288);
             else
                 getAnimGroup()->selectSprite(this, number);
-            spriteFrame = time.Get();
+            spriteFrame = scriptTime.Get();
             break;
         }
 
@@ -715,13 +715,13 @@ int SprtInf::anim()
             rgba2.b = BYTE(ARG_I(2));
             break;
         case 200:
-            time = cmd->i[1];
+            scriptTime = cmd->i[1];
             pc = cmd->i[0];
             continue;
         case 201:
             --VAR_I(0);
             if (ARG_I(0) > 0) {
-                time = cmd->i[2];
+                scriptTime = cmd->i[2];
                 pc = cmd->i[1];
                 continue;
             }
@@ -793,7 +793,7 @@ int SprtInf::anim()
             flags.rotationOrder = BYTE(ARG_I(0));
             break;
         case 6:
-            time.addDirect(float(-ARG_I(0)));
+            scriptTime.addDirect(float(-ARG_I(0)));
             break;
         case 4:
             flags.visible = 0;
@@ -801,7 +801,7 @@ int SprtInf::anim()
         case 3:
             if (!interrupt) {
                 flags.waiting = 1;
-                time--;
+                scriptTime--;
                 goto update;
             }
             else {
@@ -823,7 +823,7 @@ handleInterrupt:
                 if (target->code != 5) {
                     if (!fallback) {
                         if (cmd->code == 3) {
-                            time--;
+                            scriptTime--;
                             goto update;
                         }
                         else
@@ -832,17 +832,17 @@ handleInterrupt:
                     target = fallback;
                     cursor = fallbackPC;
                 }
-                savedTime = time;
+                savedTime = scriptTime;
                 savedPC = pc;
                 cursor += target->size;
-                time = target->frame;
+                scriptTime = target->frame;
                 target = (SprtInstruction *)((BYTE *)target + target->size);
                 pc = cursor;
                 flags.visible = 1;
                 continue;
             }
         case 7:
-            time = savedTime;
+            scriptTime = savedTime;
             pc = savedPC;
             continue;
         case 310:
@@ -1318,7 +1318,7 @@ handleInterrupt:
                 goto jump;
             break;
 jump:
-            time = cmd->i[3];
+            scriptTime = cmd->i[3];
             pc = cmd->i[2];
             continue;
         }
@@ -1342,7 +1342,7 @@ update:
     }
     calcInterpolation();
     calcVertices();
-    time++;
+    scriptTime++;
 done:
     g_GameSpeed = speed;
     return 0;
