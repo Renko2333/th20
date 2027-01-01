@@ -910,7 +910,7 @@ resume:
         if (timer == 20) {
             sprite.setHidden();
             startHelp();
-            g_Help->setYOffset(32);
+            g_Help->setXOffset(32);
         }
         if (g_Help && g_Help->isFinished()) {
             DeleteTask(g_Help);
@@ -989,7 +989,7 @@ resume:
                 if (g_GameData.getStage() >= 4 && g_GameData.getStage() <= 6 && state == GameOver &&
                     !g_GameData.isPractice() && !g_Game->isReplay() &&
                     g_Score->getStoneCount(getCharaData(0)->GetMainStone()) < 9) {
-                    g_Score->setItemNotice(getCharaData(0)->GetMainStone()+1);
+                    g_Score->setItemNotice(getCharaData(0)->GetMainStone() + NOTICE_STONE);
                     g_Score->addStone(getCharaData(0)->GetMainStone());
                 }
                 break;

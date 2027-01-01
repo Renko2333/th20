@@ -1,24 +1,23 @@
 #pragma once
+#include "gallery.h"
 #include "sprtgroup.h"
+#include "imagepage.h"
 #include "../core/sprtlib.h"
 #include "../core/task.h"
 #include "select.h"
 
 class NoticeInf : public TaskInf {
 public:
-    int state = 0;
+    enum Mode { Start, Active, Closing, ClosingExtra } state = Start;
     CTimer timer;
     CursorInf select;
     std::array<SprtID,7> sprites;
     SprtID extra;
     int finished = 0;
-    float offset = 0;
-    int number = 0;
+    float offsetX = 0;
+    int number = NOTICE_NONE;
     SprtGroupInf *group = nullptr, *extraGroup = nullptr;
-    void *data = nullptr;
-    int page = 0;
-    char file[128] = {};
-    unsigned size = 0;
+    ImagePageInf page = {};
 
     NoticeInf() noexcept;
     ~NoticeInf() override;

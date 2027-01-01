@@ -1,22 +1,20 @@
 #pragma once
 #include "sprtgroup.h"
+#include "imagepage.h"
 #include "../core/sprtlib.h"
 #include "../core/task.h"
 #include "select.h"
 
 class HelpInf : public TaskInf {
 public:
-    int state = 0;
+    enum Mode { Start, Active, Closing } state = Start;
     CTimer timer;
     CursorInf select;
     SprtID sprites[14];
     int finished = 0;
-    float offset = 0;
+    float offsetX = 0;
     SprtGroupInf *group = nullptr;
-    void *data = nullptr;
-    int stateB8 = 0;
-    char file[128] = {};
-    unsigned size = 0;
+    ImagePageInf page = {};
 
     HelpInf() noexcept;
     ~HelpInf() override;
@@ -33,7 +31,7 @@ public:
     static int drawFunc(void *p);
     static void GroupLoadThread(void *);
     static void FileReadThread(void *);
-    void setYOffset(float y) { offset = y; }
+    void setXOffset(float x) { offsetX = x; }
     int isFinished() { return finished; }
 };
 

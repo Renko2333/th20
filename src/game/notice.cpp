@@ -16,7 +16,7 @@ NoticeInf::NoticeInf() noexcept
 
 void NoticeInf::sprtNew(int i) { sprites[i] = group->sprtNewFront("notice",i); }
 
-static std::pmr::string noticeText[][2] = {
+static std::pmr::string noticeText[NOTICE_COUNT][2] = {
     {"no notice","no notice"},
     {
         "追加の『%s』を入手した",
@@ -122,7 +122,7 @@ int NoticeInf::Init()
     draw = createDrawFuncStop(92,drawFunc,this);
     g_Mother.StartSubThread(LoadThread,nullptr);
     timer = 0;
-    state = 0;
+    state = Start;
     return 0;
 }
 
@@ -167,60 +167,60 @@ error:
 
 int NoticeInf::Calc()
 {
-    FVector pos(offset,0,0);
+    FVector pos(offsetX,0,0);
     switch (state) {
-    case 0:
-        state = 1;
+    case Start:
+        state = Active;
         break;
-    case 1:
-        switch (page) {
-        case 0:
+    case Active:
+        switch (page.state) {
+        case ImagePageInf::Setup:
             select.SetCount(99);
             select = number;
             select.setLoop(1);
             group->getTexData(1)->Clear();
-            page = 1;
+            page.state = ImagePageInf::Menu;
             g_Sound.Play(83,0);
 show:
-            page = 4;
+            page.state = ImagePageInf::Display;
             sprtNew(0);
             sprtNew(4);
             sprtNew(5);
             sprtNew(6);
-            if (select >= 1 && select <= 8)
+            if (select >= NOTICE_STONE && select <= NOTICE_EXTRA - 1)
                 g_Sprt->TextCenter(sprites[5].getSprt(),0xffd080,0,7,0,nullptr,[]() {},
-                                    noticeText[select.Get()][0].c_str(),getUpgradeMenu()->getName(select-1));
-            else if (select >= 9 && select <= 16)
+                                    noticeText[select.Get()][0].c_str(),getUpgradeMenu()->getName(select - NOTICE_STONE));
+            else if (select >= NOTICE_EXTRA && select <= NOTICE_EXTRA_MARISA - 1)
                 g_Sprt->TextCenter(sprites[5].getSprt(),0xffd080,0,7,0,nullptr,[]() {},
-                                    noticeText[select.Get()][0].c_str(),getUpgradeMenu()->getName(select-9));
-            else if (select >= 17 && select <= 24)
+                                    noticeText[select.Get()][0].c_str(),getUpgradeMenu()->getName(select - NOTICE_EXTRA));
+            else if (select >= NOTICE_EXTRA_MARISA && select <= NOTICE_COUNT - 1)
                 g_Sprt->TextCenter(sprites[5].getSprt(),0xffd080,0,7,0,nullptr,[]() {},
-                                    noticeText[select.Get()][0].c_str(),getUpgradeMenu()->getName(select-17));
+                                    noticeText[select.Get()][0].c_str(),getUpgradeMenu()->getName(select - NOTICE_EXTRA_MARISA));
             else
                 g_Sprt->TextCenter(sprites[5].getSprt(),0xffd080,0,7,0,nullptr,[]() {},
                                     noticeText[select.Get()][0].c_str());
             g_Sprt->TextCenter(sprites[6].getSprt(),0xffd080,0,8,0,nullptr,[]() {},
                                 noticeText[select.Get()][1].c_str());
             timer = 0;
-            sprintf_s(file,"notice_%.2d.png",select.Get());
+            sprintf_s(page.file,"notice_%.2d.png",select.Get());
             break;
-        case 2:
+        case ImagePageInf::Reading:
             break;
-        case 3:
-            g_Sprt->loadTexture(group->getTexData(1),data,size,1,0,0);
-            FREE_OBJECT(data);
-            data = nullptr;
+        case ImagePageInf::Loaded:
+            g_Sprt->loadTexture(group->getTexData(1),page.data,page.size,1,0,0);
+            FREE_OBJECT(page.data);
+            page.data = nullptr;
             group->getTexture(1)->PreLoad();
             sprtNew(0);
             sprtNew(4);
-            page = 4;
+            page.state = ImagePageInf::Display;
             timer = 0;
-        case 4:
+        case ImagePageInf::Display:
             if (timer < 20)
                 break;
             if (PAD_PRESS(2,PAD_CONFIRM)) {
-                state = 2;
-                page = 0;
+                state = Closing;
+                page.state = ImagePageInf::Setup;
                 timer = 0;
                 g_Sound.Play(7,0);
                 select++;
@@ -228,20 +228,20 @@ show:
                 sendInterrupt1(0);
             }
             break;
-        case 5:
+        case ImagePageInf::Change:
             if (timer >= 20)
                 goto show;
             break;
-        case 6:
+        case ImagePageInf::StartExtra:
             extra = extraGroup->sprtNew(nullptr,1);
-            page = 7;
+            page.state = ImagePageInf::DisplayExtra;
             timer = 0;
-        case 7:
+        case ImagePageInf::DisplayExtra:
             if (timer < 240)
                 break;
             if (PAD_PRESS(2,PAD_CONFIRM) && select.Get() > 0) {
-                state = 3;
-                page = 0;
+                state = ClosingExtra;
+                page.state = ImagePageInf::Setup;
                 timer = 0;
                 g_Sound.Play(7,0);
                 select++;
@@ -249,11 +249,11 @@ show:
             }
         }
         break;
-    case 2:
+    case Closing:
         if (timer >= 30)
             finished = 1;
         break;
-    case 3:
+    case ClosingExtra:
         if (timer >= 240)
             finished = 1;
     }

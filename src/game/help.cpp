@@ -26,7 +26,7 @@ int HelpInf::Init()
     draw = createDrawFuncStop(92, drawFunc, this);
     g_Mother.StartSubThread(GroupLoadThread, nullptr);
     timer = 0;
-    state = 0;
+    state = Start;
     return 0;
 }
 
@@ -54,9 +54,9 @@ HelpInf::~HelpInf()
 
 void HelpInf::FileReadThread(void *)
 {
-    auto data = fileLoad(g_Help->file, &g_Help->size, 0);
-    g_Help->data = data;
-    g_Help->stateB8 = 3;
+    auto data = fileLoad(g_Help->page.file, &g_Help->page.size, 0);
+    g_Help->page.data = data;
+    g_Help->page.state = ImagePageInf::Loaded;
     g_Mother.subThread.Finish();
 }
 
@@ -103,14 +103,14 @@ error:
 
 int HelpInf::Calc()
 {
-    FVector pos(offset,0,0);
+    FVector pos(offsetX,0,0);
     switch (state) {
-    case 0:
-        state = 1;
+    case Start:
+        state = Active;
         break;
-    case 1:
-        switch (stateB8) {
-        case 0:
+    case Active:
+        switch (page.state) {
+        case ImagePageInf::Setup:
             select.SetCount(9);
             select = 0;
             select.setLoop(1);
@@ -122,8 +122,8 @@ int HelpInf::Calc()
                     sendInterrupt3(i);
             }
             group->getTexData(1)->Clear();
-            stateB8 = 1;
-        case 1:
+            page.state = ImagePageInf::Menu;
+        case ImagePageInf::Menu:
             if (timer < 20)
                 break;
             select.setPrevious();
@@ -143,9 +143,9 @@ int HelpInf::Calc()
             if (PAD_PRESS(2,PAD_CONFIRM)) {
                 g_Sound.Play(7,0);
 load:
-                stateB8 = 2;
+                page.state = ImagePageInf::Reading;
                 timer = 0;
-                sprintf_s(file,"help_%.2d.png",select.Get()+1);
+                sprintf_s(page.file,"help_%.2d.png",select.Get()+1);
                 g_Mother.StartSubThread(FileReadThread,nullptr);
                 for (int i = 0; i < 9; ++i)
                     sendInterrupt1(i);
@@ -155,27 +155,27 @@ load:
                 g_Sound.Play(9,0);
                 for (int i = 0; i < 9; ++i)
                     sendInterrupt1(i);
-                state = 2;
-                stateB8 = 0;
+                state = Closing;
+                page.state = ImagePageInf::Setup;
                 timer = 0;
                 break;
             }
             break;
-        case 2:
+        case ImagePageInf::Reading:
             break;
-        case 3:
-            g_Sprt->loadTexture(group->getTexData(1),data,size,1,0,0);
-            FREE_OBJECT(data);
-            data = nullptr;
+        case ImagePageInf::Loaded:
+            g_Sprt->loadTexture(group->getTexData(1),page.data,page.size,1,0,0);
+            FREE_OBJECT(page.data);
+            page.data = nullptr;
             group->getTexture(1)->PreLoad();
             sprtNew(13,pos);
-            stateB8 = 4;
+            page.state = ImagePageInf::Display;
             timer = 0;
-        case 4:
+        case ImagePageInf::Display:
             if (timer < 20)
                 break;
             if (PAD_PRESS(2,PAD_DOWN) && select.Get() < 8) {
-                stateB8 = 5;
+                page.state = ImagePageInf::Change;
                 timer = 0;
                 g_Sound.Play(7,0);
                 select++;
@@ -183,7 +183,7 @@ load:
                 goto changePage;
             }
             if (PAD_PRESS(2,PAD_UP) && select.Get() > 0) {
-                stateB8 = 5;
+                page.state = ImagePageInf::Change;
                 timer = 0;
                 g_Sound.Play(7,0);
                 select--;
@@ -192,7 +192,7 @@ load:
             }
             if (PAD_PRESS(2,PAD_CONFIRM) || PAD_PRESS(2,PAD_CANCEL)) {
                 g_Sound.Play(9,0);
-                stateB8 = 1;
+                page.state = ImagePageInf::Menu;
                 timer = 0;
                 sendInterrupt1(13);
                 for (int i = 0; i < 9; ++i) {
@@ -205,13 +205,13 @@ load:
                 break;
             }
             break;
-        case 5:
+        case ImagePageInf::Change:
 changePage:
             if (timer >= 20)
                 goto load;
         }
         break;
-    case 2:
+    case Closing:
         if (timer >= 30)
             finished = 1;
     }

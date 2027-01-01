@@ -700,7 +700,7 @@ int TitleInf::SelectHelp()
             startHelp();
             sub = 1;
             timer = 0;
-            g_Help->setYOffset(192);
+            g_Help->setXOffset(192);
             break;
         }
 

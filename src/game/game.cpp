@@ -737,7 +737,7 @@ int GameInf::StageEnd()
                 startTrophy(TROPHY_NO_MISS_LUNATIC);
         }
         if (g_Score->getStoneCount(getCharaData(0)->GetMainStone()) < 9) {
-            g_Score->setItemNotice(getCharaData(0)->GetMainStone()+1);
+            g_Score->setItemNotice(getCharaData(0)->GetMainStone() + NOTICE_STONE);
             g_Score->addStone(getCharaData(0)->GetMainStone());
         }
         if (!g_Game->isReplay()) {
@@ -748,8 +748,12 @@ int GameInf::StageEnd()
                     g_Score->getPlayerTable()->noContinue[g_GameData.getDifficulty()]++;
                 if (g_GameData.getDifficulty() >= 1) {
                     g_Score->getPlayerTable()->cleared = 1;
-                    if (!g_Score->isNotice(9+getCharaData(0)->getCharacter()*8+getCharaData(0)->GetMainStone()))
-                        g_Score->setItemNotice(9+getCharaData(0)->getCharacter()*8+getCharaData(0)->GetMainStone());
+                    if (!g_Score->isNotice(
+                        NOTICE_EXTRA + getCharaData(0)->getCharacter() * MAIN_STONE_COUNT +
+                        getCharaData(0)->GetMainStone()))
+                        g_Score->setItemNotice(
+                            NOTICE_EXTRA + getCharaData(0)->getCharacter() * MAIN_STONE_COUNT +
+                            getCharaData(0)->GetMainStone());
                 }
             }
         }
@@ -762,7 +766,7 @@ int GameInf::StageEnd()
         }
         startTrophy(TROPHY_EXTRA + g_GameData.getCharacter()*MAIN_STONE_COUNT + getCharaData(0)->GetMainStone());
         if (g_Score->getStoneCount(getCharaData(0)->GetMainStone()) < 9) {
-            g_Score->setItemNotice(getCharaData(0)->GetMainStone()+1);
+            g_Score->setItemNotice(getCharaData(0)->GetMainStone() + NOTICE_STONE);
             g_Score->addStone(getCharaData(0)->GetMainStone());
         }
         if (!getGamePlayData()->getTotalMisses()) {

@@ -248,6 +248,7 @@
     <ClInclude Include="game\help.h" />
     <ClInclude Include="game\hit.h" />
     <ClInclude Include="game\hitid.h" />
+    <ClInclude Include="game\imagepage.h" />
     <ClInclude Include="game\item.h" />
     <ClInclude Include="game\itemdata.h" />
     <ClInclude Include="game\keyconfig.h" />
