@@ -81,8 +81,8 @@ int FrontInf::LoadStage()
     }
     timer = 0;
     score = g_GameData.getSumScore();
-    state1c4 = -1;
-    state1cc = -1;
+    countdown.seconds = -1;
+    countdown.previous = -1;
     return 0;
 }
 
@@ -125,8 +125,8 @@ FrontInf::~FrontInf()
     {
         digits[i].setErase();
     }
-    pair[0].setErase();
-    pair[1].setErase();
+    cardTimeDigits[0].setErase();
+    cardTimeDigits[1].setErase();
     g_Sprt->setEraseGroup(SPRT_GROUP_FRONT, false);
     g_Front = nullptr;
 }
@@ -179,10 +179,10 @@ void FrontInf::ReleaseStage()
     }
     items[0].setErase();
     items[1].setErase();
-    idCC.setErase();
-    for (int i = 0; i < 10; ++i)
+    bossName.setErase();
+    for (int i = 0; i < MaxMarks; ++i)
     {
-        counters[i] = 0;
+        marks[i] = 0;
     }
     for (int i = 0; i < 10; ++i)
     {
@@ -216,12 +216,12 @@ void FrontInf::Play()
         {
             bombs[i] = group->sprtNewFront("front", 40 + i, -1, &bombIcons[i]);
         }
-        for (int i = 0; i < 2; ++i)
+        for (int i = 0; i < TimeDigits; ++i)
         {
-            pair[i] = g_Ascii->getSprtGroup()->sprtNew(nullptr, 2 + i, -1,
-                                                       &pairIcons[i]);
-            pairIcons[i]->setHidden();
-            pairIcons[i]->flags.origin = 0;
+            cardTimeDigits[i] = g_Ascii->getSprtGroup()->sprtNew(nullptr, 2 + i, -1,
+                                                       &cardTimeSprites[i]);
+            cardTimeSprites[i]->setHidden();
+            cardTimeSprites[i]->flags.origin = 0;
         }
     }
     setLives(getCharaData(0)->getLife(), getCharaData(0)->getLifePieces(),
@@ -456,102 +456,102 @@ int FrontInf::Calc()
         state138 = 0;
     }
 
-    if (getEnemy(0) && state1c4 >= 0 && getEnemy(0)->getBoss(0) &&
+    if (getEnemy(0) && countdown.seconds >= 0 && getEnemy(0)->getBoss(0) &&
         !getEnemy(0)->hideTimer() && !isMessage() && !g_Game->isState16())
     {
-        pairIcons[0]->setDraw();
-        pairIcons[1]->setDraw();
-        if (!flags.state9)
+        cardTimeSprites[0]->setDraw();
+        cardTimeSprites[1]->setDraw();
+        if (flags.timerState == TimerNormal)
         {
             if ((!getCard(0)->isUnder() &&
                  getPlayer(0)->getPosition().y < 128) ||
                 (getCard(0)->isUnder() &&
                  getPlayer(0)->getPosition().y > FIELD_HEIGHT - 128))
             {
-                flags.state9 = 1;
-                pairIcons[0]->sendInterrupt5();
-                pairIcons[1]->sendInterrupt5();
+                flags.timerState = TimerNear;
+                cardTimeSprites[0]->sendInterrupt5();
+                cardTimeSprites[1]->sendInterrupt5();
             }
         }
-        else if (flags.state9 == 1)
+        else if (flags.timerState == TimerNear)
         {
             if ((!getCard(0)->isUnder() &&
                  getPlayer(0)->getPosition().y < 160) ||
                 (getCard(0)->isUnder() &&
                  getPlayer(0)->getPosition().y > FIELD_HEIGHT - 160))
             {
-                pairIcons[0]->sendInterruptEnd();
-                pairIcons[1]->sendInterruptEnd();
-                flags.state9 = 0;
+                cardTimeSprites[0]->sendInterruptEnd();
+                cardTimeSprites[1]->sendInterruptEnd();
+                flags.timerState = TimerNormal;
             }
         }
         else
         {
             if (getCard(0)->isActive())
             {
-                pairIcons[0]->sendAnimInterrupt2();
-                pairIcons[1]->sendAnimInterrupt2();
+                cardTimeSprites[0]->sendAnimInterrupt2();
+                cardTimeSprites[1]->sendAnimInterrupt2();
             }
             else
             {
-                pairIcons[0]->sendAnimInterrupt3();
-                pairIcons[1]->sendAnimInterrupt3();
+                cardTimeSprites[0]->sendAnimInterrupt3();
+                cardTimeSprites[1]->sendAnimInterrupt3();
             }
-            pairIcons[0]->sendInterruptEndNow();
-            pairIcons[1]->sendInterruptEndNow();
-            flags.state9 = 0;
+            cardTimeSprites[0]->sendInterruptEndNow();
+            cardTimeSprites[1]->sendInterruptEndNow();
+            flags.timerState = TimerNormal;
         }
-        if (state1c4 < state1cc)
+        if (countdown.seconds < countdown.previous)
         {
-            if (state1c4 < 2)
+            if (countdown.seconds < 2)
             {
-                pairIcons[0]->sendInterrupt(9);
-                pairIcons[1]->sendInterrupt(9);
+                cardTimeSprites[0]->sendInterrupt(9);
+                cardTimeSprites[1]->sendInterrupt(9);
                 g_Sound.Play(12, 0);
             }
-            else if (state1c4 < 5)
+            else if (countdown.seconds < 5)
             {
-                pairIcons[0]->sendInterrupt(8);
-                pairIcons[1]->sendInterrupt(8);
+                cardTimeSprites[0]->sendInterrupt(8);
+                cardTimeSprites[1]->sendInterrupt(8);
                 g_Sound.Play(11, 0);
             }
         }
-        else if (state1c4 > state1cc)
+        else if (countdown.seconds > countdown.previous)
         {
-            pairIcons[0]->sendInterrupt(7);
-            pairIcons[1]->sendInterrupt(7);
+            cardTimeSprites[0]->sendInterrupt(7);
+            cardTimeSprites[1]->sendInterrupt(7);
         }
-        if (state1c4 != state1cc)
+        if (countdown.seconds != countdown.previous)
         {
-            pairIcons[0]->changeSprite(state1c4 / 10 + 239);
-            pairIcons[1]->changeSprite(state1c4 % 10 + 239);
+            cardTimeSprites[0]->changeSprite(countdown.seconds / 10 + 239);
+            cardTimeSprites[1]->changeSprite(countdown.seconds % 10 + 239);
         }
-        state1cc = state1c4;
+        countdown.previous = countdown.seconds;
     }
     else
     {
-        pairIcons[0]->setHidden();
-        pairIcons[1]->setHidden();
-        flags.state9 = 2;
+        cardTimeSprites[0]->setHidden();
+        cardTimeSprites[1]->setHidden();
+        flags.timerState = TimerHidden;
     }
 
     if (getEnemy(0) && !getEnemy(0)->hideTimer())
     {
         FVector pos, offset, point;
         SprtInf *sprite;
-        for (int i = 0; i < 2; ++i)
+        for (int i = 0; i < VisibleBars; ++i)
         {
             auto boss = getEnemy(0)->getBoss(i);
             if (!boss)
             {
                 bars[i].fill = 0;
-                bars[i].gauges[0].value = 0;
-                bars[i].gauges[1].value = 0;
-                bars[i].gauges[2].value = 0;
-                bars[i].gauges[3].value = 0;
+                bars[i].gauges[0].fraction = 0;
+                bars[i].gauges[1].fraction = 0;
+                bars[i].gauges[2].fraction = 0;
+                bars[i].gauges[3].fraction = 0;
                 if (bars[i].active)
                 {
-                    for (int j = 0; j < 7; ++j)
+                    for (int j = 0; j < BarSprites; ++j)
                     {
                         bars[i].sprites[j].setErase();
                     }
@@ -559,7 +559,7 @@ int FrontInf::Calc()
                 }
                 if (!i)
                 {
-                    idCC.setErase();
+                    bossName.setErase();
                 }
                 continue;
             }
@@ -568,7 +568,7 @@ int FrontInf::Calc()
             {
                 if (bars[i].active)
                 {
-                    for (int j = 0; j < 7; ++j)
+                    for (int j = 0; j < BarSprites; ++j)
                     {
                         bars[i].sprites[j].setErase();
                     }
@@ -614,17 +614,17 @@ int FrontInf::Calc()
             offset.y = 56.f * 2;
             offset.z = 0;
             point.z = 0;
-            for (int j = 0; j < 4; ++j)
+            for (int j = 0; j < GaugeCount; ++j)
             {
-                sprite = bars[i].sprites[j + 3].getSprt();
-                if (bars[i].gauges[j].value == 0 ||
-                    bars[i].gauges[j].value >= bars[i].fill)
+                sprite = bars[i].sprites[j + FirstGaugeSprite].getSprt();
+                if (bars[i].gauges[j].fraction == 0 ||
+                    bars[i].gauges[j].fraction >= bars[i].fill)
                 {
                     sprite->setHidden();
                     continue;
                 }
                 sprite->setDraw();
-                float fraction = bars[i].gauges[j].value;
+                float fraction = bars[i].gauges[j].fraction;
                 float angle = normalizeAngle(-(PI * 2) / 2 - PI * 2 * fraction);
                 sprite->setRotateZ(angle);
                 rotatePointXY(point, offset, angle);
@@ -636,7 +636,7 @@ int FrontInf::Calc()
                 if (getDistanceSqPos(getEnemy(0)->getBoss(i)->getPosition(),
                                      getPlayer(0)->getPosition()) >= 96.f * 96)
                 {
-                    for (int j = 0; j < 7; ++j)
+                    for (int j = 0; j < BarSprites; ++j)
                     {
                         bars[i].sprites[j].sendInterrupt2();
                     }
@@ -648,7 +648,7 @@ int FrontInf::Calc()
                 if (getDistanceSqPos(getEnemy(0)->getBoss(i)->getPosition(),
                                      getPlayer(0)->getPosition()) < 80.f * 80)
                 {
-                    for (int j = 0; j < 7; ++j)
+                    for (int j = 0; j < BarSprites; ++j)
                     {
                         bars[i].sprites[j].sendInterrupt3();
                     }
@@ -657,21 +657,21 @@ int FrontInf::Calc()
             }
         }
     }
-    for (int i = 0; i < 10; ++i)
+    for (int i = 0; i < MaxMarks; ++i)
     {
-        if (i < state180)
+        if (i < markCount)
         {
-            if (counters[i] == 0)
+            if (marks[i] == 0)
             {
-                counters[i] = group->sprtNew("front", i + 58);
+                marks[i] = group->sprtNew("front", i + 58);
             }
         }
         else
         {
-            if (counters[i] != 0)
+            if (marks[i] != 0)
             {
-                counters[i].sendInterrupt1();
-                counters[i] = 0;
+                marks[i].sendInterrupt1();
+                marks[i] = 0;
             }
         }
     }
@@ -1058,20 +1058,20 @@ int FrontInf::DrawField()
     g_Ascii->setAlpha(255);
     g_Ascii->setStyle(0);
     g_Ascii->setLayer(0);
-    if (getEnemy(0) && state1c4 >= 0 && getEnemy(0)->getBoss(0) &&
+    if (getEnemy(0) && countdown.seconds >= 0 && getEnemy(0)->getBoss(0) &&
         !getEnemy(0)->hideTimer() && !isMessage() && !g_Pause->isPaused() &&
         !g_Game->isState16())
     {
-        FVector at(pairIcons[0]->getPosition().x + 16,
-                   pairIcons[0]->getPosition().y - 7, 0);
-        g_Ascii->setColor(pairIcons[0]->getColor());
+        FVector at(cardTimeSprites[0]->getPosition().x + 16,
+                   cardTimeSprites[0]->getPosition().y - 7, 0);
+        g_Ascii->setColor(cardTimeSprites[0]->getColor());
         g_Ascii->setStyle(4);
         g_Ascii->setLayer(2);
         g_Ascii->Printf(at, ".");
         at.x += 8;
         at.y += 6;
         g_Ascii->setScale(.6f, .6f);
-        g_Ascii->Printf(at, "%.2d", state1c8);
+        g_Ascii->Printf(at, "%.2d", countdown.hundredths);
         g_Ascii->setScale(1, 1);
         g_Ascii->setColor(0xffffffff);
         g_Ascii->setLayer(0);
@@ -1099,7 +1099,7 @@ void FrontInf::setBonusHidden()
 
 void FrontInf::sprtNewName()
 {
-    if (!idCC.hasSprt())
+    if (!bossName.hasSprt())
     {
         int script = 150;
         if (g_GameData.getPhase() >= 41)
@@ -1126,7 +1126,7 @@ void FrontInf::sprtNewName()
         }
         if (script >= 0)
         {
-            idCC = group->sprtNew(nullptr, script);
+            bossName = group->sprtNew(nullptr, script);
         }
     }
 }

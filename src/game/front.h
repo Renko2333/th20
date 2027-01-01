@@ -48,15 +48,17 @@ class FrontInf : public TaskInf {
 public:
     static constexpr size_t MaxIcons = 7;
     std::array<SprtID,MaxIcons> lives, bombs;
-    std::array<SprtID,2> pair;
+    static constexpr int TimeDigits = 2;
+    std::array<SprtID,TimeDigits> cardTimeDigits;
     std::array<SprtInf *,MaxIcons> lifeIcons = {nullptr};
     std::array<SprtInf *,MaxIcons> bombIcons = {nullptr};
-    std::array<SprtInf *,2> pairIcons = {nullptr};
+    std::array<SprtInf *,TimeDigits> cardTimeSprites = {nullptr};
     SprtID id90;
     std::array<SprtID,10> digits;
     std::array<SprtID,3> items;
-    SprtID idC8, idCC;
-    std::array<SprtID,10> counters;
+    SprtID idC8, bossName;
+    static constexpr int MaxMarks = 10;
+    std::array<SprtID,MaxMarks> marks;
     SprtID idF8, idFC, id100, id104, id108, id10c, id110, id114, id118;
     int state11c = 0;
     float value120 = 0, value124 = 0;
@@ -67,11 +69,12 @@ public:
     std::uint64_t highScore = 0, score = 0, previous = 0;
     SprtGroupInf *logo = nullptr;
     float value174 = 0, value178 = 0;
-    int state17c = 0, state180 = 0;
+    int state17c = 0, markCount = 0;
     struct {
         float value = 0;
         int state = 0;
     } gauges[4];
+    enum TimerState : unsigned { TimerNormal, TimerNear, TimerHidden };
     struct {
         unsigned bit0 : 1 = 0;
         unsigned state1 : 2 = 0;
@@ -79,7 +82,7 @@ public:
         unsigned bit4 : 1 = 0;
         unsigned dirty : 3 = 0;
         unsigned bit8 : 1 = 0;
-        unsigned state9 : 2 = 0;
+        TimerState timerState : 2 = TimerNormal;
         unsigned state11 : 2 = 0;
         unsigned bit13 : 1 = 0;
     } flags;
@@ -87,16 +90,21 @@ public:
     int state1b8 = 0;
     MsgInf *message = nullptr;
     MessageTable *messageData = nullptr;
-    int state1c4 = 0, state1c8 = 0;
-    int state1cc = 0;
+    struct {
+        int seconds, hundredths, previous;
+    } countdown = {0,0,0};
+    static constexpr int VisibleBars = 2;
+    static constexpr int GaugeCount = 4;
+    static constexpr int FirstGaugeSprite = 3;
+    static constexpr int BarSprites = FirstGaugeSprite + GaugeCount;
     struct {
         float fill = 0, target = 0;
         int life = 0, state0c = 0;
         struct {
-            float value = 0;
+            float fraction = 0;
             int state = 0;
-        } gauges[4];
-        SprtID sprites[7];
+        } gauges[GaugeCount];
+        SprtID sprites[BarSprites];
         int active = 0, dimmed = 0;
     } bars[3];
     SprtGroupInf *group;
@@ -116,16 +124,16 @@ public:
     int isMessage() { return message != nullptr; }
     int getMessageResult() { return message->getTextResult(); }
     void startMessage(int index);
-    void setMarkCount(int value) { state180 = value; }
+    void setMarkCount(int value) { markCount = value; }
     void eraseNotice();
     void requestFade() { items[0].sendInterrupt1(); }
     void setBonusDraw();
     void setBonusHidden();
-    void sprtHidePair() { pairIcons[0]->setHidden(); pairIcons[1]->setHidden(); }
+    void sprtHidePair() { cardTimeSprites[0]->setHidden(); cardTimeSprites[1]->setHidden(); }
     void setDone() { flags.bit4 = 1; }
-    void setCardTime(int seconds, int fraction) {
-        state1c4 = seconds > 99 ? 99 : seconds;
-        state1c8 = seconds > 99 ? 99 : fraction;
+    void setCardTime(int seconds, int hundredths) {
+        countdown.seconds = seconds > 99 ? 99 : seconds;
+        countdown.hundredths = seconds > 99 ? 99 : hundredths;
     }
     MsgInf *getLastMessage() { return message; }
     SprtGroupInf *getSprtGroupLogo() { return logo; }
@@ -138,18 +146,18 @@ public:
     SprtGroupInf *getSprtGroup() { return group; }
     void sprtNewName();
     void startLogo();
-    void setTargetGauge(int boss, int index, float value, int state) {
-        bars[boss].gauges[index].value = value;
+    void setTargetGauge(int boss, int index, float fraction, int state) {
+        bars[boss].gauges[index].fraction = fraction;
         bars[boss].gauges[index].state = state;
     }
     void FinishBonus();
     void setSpellCard() {
-        pairIcons[0]->sendAnimInterrupt2();
-        pairIcons[1]->sendAnimInterrupt2();
+        cardTimeSprites[0]->sendAnimInterrupt2();
+        cardTimeSprites[1]->sendAnimInterrupt2();
     }
     void setSpellCardEnd() {
-        pairIcons[0]->sendAnimInterrupt3();
-        pairIcons[1]->sendAnimInterrupt3();
+        cardTimeSprites[0]->sendAnimInterrupt3();
+        cardTimeSprites[1]->sendAnimInterrupt3();
     }
     static int calcFunc(void *p);
     static int drawFunc(void *p);
