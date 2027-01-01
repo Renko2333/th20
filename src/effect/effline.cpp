@@ -22,8 +22,8 @@ class EffectLineEffectInf : SprtFuncBaseInf
 
     EffectLineEffectInf(SprtInf *sprite);
 
-    int Init(EffectParam *param, int index);
-    int Init2(EffectParam *param, int index);
+    int Init(const FVector &position, int index);
+    int Init2(const FVector &position, int index);
     int Calc() override;
     int Draw() override;
 };
@@ -33,7 +33,7 @@ EffectLineEffectInf::EffectLineEffectInf(SprtInf *sprite)
 {
 }
 
-int EffectLineEffectInf::Init(EffectParam *param, int index)
+int EffectLineEffectInf::Init(const FVector &position, int index)
 {
     player = index;
 
@@ -58,7 +58,7 @@ int EffectLineEffectInf::Init(EffectParam *param, int index)
         }
     }
 
-    sprite->setWorld(param->position);
+    sprite->setWorld(position);
     sprite->setPriority(LAYER_BACK_ITEM);
     sprite->setBlendAdd();
     sprite->setInterpAlpha(PointCount, 0, 255, 0);
@@ -68,7 +68,7 @@ int EffectLineEffectInf::Init(EffectParam *param, int index)
 int NewLine(SprtInf *sprite, void *arg, int player)
 {
     auto effect = NEW_OBJECT(EffectLineEffectInf, sprite);
-    effect->Init((EffectParam *)arg, player);
+    effect->Init(*(const FVector *)arg, player);
     return 0;
 }
 
@@ -120,7 +120,7 @@ int EffectLineEffectInf::Draw()
     return 0;
 }
 
-int EffectLineEffectInf::Init2(EffectParam *param, int)
+int EffectLineEffectInf::Init2(const FVector &position, int)
 {
     points[0].x = 0;
     points[0].y = 0;
@@ -143,7 +143,7 @@ int EffectLineEffectInf::Init2(EffectParam *param, int)
         }
     }
 
-    sprite->setWorld(param->position);
+    sprite->setWorld(position);
     sprite->setPriority(LAYER_INGAME_ENTITY_EFFECT);
     sprite->setBlend();
     return 0;
@@ -152,5 +152,5 @@ int EffectLineEffectInf::Init2(EffectParam *param, int)
 int NewLine2(SprtInf *sprite, void *arg, int player)
 {
     auto effect = NEW_OBJECT(EffectLineEffectInf, sprite);
-    return effect->Init2((EffectParam *)arg, player);
+    return effect->Init2(*(const FVector *)arg, player);
 }
