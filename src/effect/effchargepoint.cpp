@@ -2,7 +2,7 @@
 #include "effchargepoint.h"
 #include "factory.h"
 #include "../core/random.h"
-#include "../game/playdata.h"
+#include "../game/effect.h"
 
 int EffectChargePointInf::Init(EffectParam *, int)
 {

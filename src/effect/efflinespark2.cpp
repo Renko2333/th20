@@ -12,8 +12,8 @@ struct lineSpark2Inf
     std::array<float, 62> radius = {};
     void Init(DWORD color);
     void Calc(float size);
-    void Draw(FVector &pos);
-    void DrawFan(FVector &pos);
+    void Draw(const FVector &pos);
+    void DrawFan(const FVector &pos);
 };
 
 class EffectLineSpark2Inf : public SprtFuncBaseInf
@@ -68,13 +68,13 @@ void lineSpark2Inf::Calc(float size)
     points[60] = points[1];
 }
 
-void lineSpark2Inf::Draw(FVector &pos)
+void lineSpark2Inf::Draw(const FVector &pos)
 {
     g_Sprt->DrawLineThick(60, pos, &points.data()[1],
                           &colors[1], 16, true);
 }
 
-void lineSpark2Inf::DrawFan(FVector &pos)
+void lineSpark2Inf::DrawFan(const FVector &pos)
 {
     g_Sprt->DrawFillPolygon(61, pos, points.data(),
                             &colors[0]);

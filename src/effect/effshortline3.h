@@ -6,7 +6,7 @@ struct ShortLineInf {
     std::array<Vector2, 30> points;
     std::array<EffectColor, 30> colors;
     void Init(float angle, float step, float radius, EffectColor color);
-    void Draw(FVector &pos, int start, int count);
+    void Draw(const FVector &pos, int start, int count);
 };
 
 class EffectShortLineEffect3Inf : public SprtFuncBaseInf {

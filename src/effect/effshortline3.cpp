@@ -30,7 +30,7 @@ void ShortLineInf::Init(float angle, float step, float radius, EffectColor color
     }
 }
 
-void ShortLineInf::Draw(FVector &pos, int start, int count)
+void ShortLineInf::Draw(const FVector &pos, int start, int count)
 {
     g_Sprt->DrawLineStrip(
         count,

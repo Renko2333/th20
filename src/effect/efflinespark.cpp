@@ -14,7 +14,7 @@ struct lineSparkInf
 
     void Init(DWORD color);
     void Calc(float size);
-    void Draw(FVector &pos);
+    void Draw(const FVector &pos);
 };
 
 class EffectLineSparkInf : public SprtFuncBaseInf
@@ -68,7 +68,7 @@ void lineSparkInf::Calc(float size)
     points[PointCount - 1] = points[0];
 }
 
-void lineSparkInf::Draw(FVector &pos)
+void lineSparkInf::Draw(const FVector &pos)
 {
     g_Sprt->DrawLineStrip(
         PointCount,

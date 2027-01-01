@@ -3,7 +3,7 @@
 #include "factory.h"
 #include "../core/main.h"
 #include "../game/mother.h"
-#include "../game/playdata.h"
+#include "../game/effect.h"
 
 int EffectScreenSwitchInf::Init(EffectParam *, int)
 {

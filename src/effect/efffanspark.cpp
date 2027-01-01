@@ -14,7 +14,7 @@ struct fanSparkInf
 
     void Init(DWORD color);
     void Calc(float size);
-    void Draw(FVector &pos);
+    void Draw(const FVector &pos);
 };
 
 class EffectFanSparkInf : public SprtFuncBaseInf
@@ -76,7 +76,7 @@ void fanSparkInf::Calc(float size)
     points[PointCount - 1] = points[1];
 }
 
-void fanSparkInf::Draw(FVector &pos)
+void fanSparkInf::Draw(const FVector &pos)
 {
     g_Sprt->DrawFillPolygon(
         PointCount,
