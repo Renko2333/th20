@@ -1094,8 +1094,8 @@ struct SprtListInf
     void Calc();
     void CalcFront();
     void End();
-    int DrawList(int layer);
-    int DrawListFront(int layer);
+    int DrawList(SprtLayer layer);
+    int DrawListFront(SprtLayer layer);
     void Draw();
 };
 
@@ -1459,8 +1459,8 @@ class SprtCtrlInf
     {
         return sprt->anim();
     }
-    int Draw(int layer);
-    void setCamera(int layer, int index);
+    int Draw(SprtLayer layer);
+    void setCamera(SprtLayer layer, int index);
     int drawSprt(SprtInf *sprt);
     void setBlendMode(SprtInf *sprt);
     void setTextureMode(TextureStage mode);

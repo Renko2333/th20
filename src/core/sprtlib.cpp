@@ -1908,7 +1908,7 @@ void SprtCtrlInf::copySurface(
     surface->Release();
 }
 
-void SprtCtrlInf::setCamera(int layer, int index)
+void SprtCtrlInf::setCamera(SprtLayer layer, int index)
 {
     if (layer == LAYER_SCREEN_STRIP)
     {
@@ -2555,7 +2555,7 @@ void SprtListInf::CalcFront()
     }
 }
 
-int SprtCtrlInf::Draw(int layer)
+int SprtCtrlInf::Draw(SprtLayer layer)
 {
     std::lock_guard lock(g_Mutex.getMutex(LOCK_SPRITE));
 
@@ -2590,7 +2590,7 @@ void SprtListInf::Draw()
     }
 }
 
-int SprtListInf::DrawList(int layer)
+int SprtListInf::DrawList(SprtLayer layer)
 {
     int count = 0;
     drawing.Init(nullptr);
@@ -2828,7 +2828,7 @@ SIZE SprtCtrlInf::setFontTexture(
     }
 }
 
-int SprtListInf::DrawListFront(int layer)
+int SprtListInf::DrawListFront(SprtLayer layer)
 {
     int count = 0;
     drawing.Init(nullptr);
