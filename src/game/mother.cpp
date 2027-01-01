@@ -421,9 +421,9 @@ int MotherInf::snapshot(const char *name)
     {
         D3DLOCKED_RECT rect;
         surface->LockRect(&rect, nullptr, 0);
-        g_Mother.snapshotPixels = ALLOCATE(BYTE, rect.Pitch * g_Main.outputHeight);
+        g_Mother.snapshotPixels = ALLOCATE(BYTE, rect.Pitch * g_Main.backBufferHeight);
         std::memcpy(g_Mother.snapshotPixels, rect.pBits,
-                    rect.Pitch * g_Main.outputHeight);
+                    rect.Pitch * g_Main.backBufferHeight);
         g_Mother.snapshotPitch = rect.Pitch;
         surface->UnlockRect();
 
@@ -616,8 +616,8 @@ void MotherInf::SyncCloseSubThread()
 
 void MotherInf::initRenderOffset()
 {
-    float x = float(g_Main.outputWidth - g_Main.width) / 2;
-    float y = float(g_Main.outputHeight - g_Main.height) / 2;
+    float x = float(g_Main.backBufferWidth - g_Main.width) / 2;
+    float y = float(g_Main.backBufferHeight - g_Main.height) / 2;
     DebugPrint("RenderOffet %f, %f\n", x, y);
     g_Mother.setRenderOffset(int(x), int(y));
 }

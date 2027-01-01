@@ -52,7 +52,7 @@ static int deviceSizes[][2] = {
     {3840, 2160}
 };
 
-static int displaySizes[DISPLAY_MODE_COUNT] = {0, 1, 2, 0, 1, 2, 3, 4, 5, 5};
+static int displaySizes[DISPLAY_MODE_COUNT] = {SCREEN_640, SCREEN_960, SCREEN_1280, SCREEN_640, SCREEN_960, SCREEN_1280, SCREEN_1920, SCREEN_2560, SCREEN_DESKTOP, SCREEN_DESKTOP};
 
 static int dialogOrder[DISPLAY_MODE_COUNT] = {
     IDC_DOT,
@@ -442,18 +442,18 @@ void MainInf::setWindowSize(int autoScale)
         if (autoScale) {
             if (g_Main.windowWidth >= 2560 && g_Main.windowHeight >= 1920) {
                 g_Main.scale = 2.0f;
-                g_Mother.config.sizeIndex = 4;
+                g_Mother.config.sizeIndex = SCREEN_2560;
             } else if (g_Main.windowWidth >= 1920 && g_Main.windowHeight >= 1440) {
                 g_Main.scale = 2.0f;
-                g_Mother.config.sizeIndex = 3;
+                g_Mother.config.sizeIndex = SCREEN_1920;
             } else if (g_Main.windowWidth >= 1280 && g_Main.windowHeight >= 960) {
                 g_Main.scale = 2.0f;
-                g_Mother.config.sizeIndex = 2;
+                g_Mother.config.sizeIndex = SCREEN_1280;
             } else if (g_Main.windowWidth >= 960 && g_Main.windowHeight >= 720) {
                 g_Main.scale = 1.5f;
-                g_Mother.config.sizeIndex = 1;
+                g_Mother.config.sizeIndex = SCREEN_960;
             } else {
-                g_Mother.config.sizeIndex = 0;
+                g_Mother.config.sizeIndex = SCREEN_640;
                 g_Main.scale = 1.0f;
             }
         }
@@ -462,12 +462,12 @@ void MainInf::setWindowSize(int autoScale)
         if (g_Main.getWindowMode() == BORDERLESS_MAX) {
             if (float(g_Main.windowWidth) / g_Main.windowHeight >= float(g_Main.width) / g_Main.height) {
                 float aspect = float(g_Main.windowWidth) / g_Main.windowHeight;
-                g_Main.outputWidth = int(g_Main.height * aspect);
-                g_Main.outputHeight = g_Main.height;
+                g_Main.backBufferWidth = int(g_Main.height * aspect);
+                g_Main.backBufferHeight = g_Main.height;
             } else {
                 float aspect = float(g_Main.windowHeight) / g_Main.windowWidth;
-                g_Main.outputWidth = g_Main.width;
-                g_Main.outputHeight = int(g_Main.width * aspect);
+                g_Main.backBufferWidth = g_Main.width;
+                g_Main.backBufferHeight = int(g_Main.width * aspect);
             }
         } else {
             if (float(g_Main.windowWidth) / g_Main.windowHeight >= float(g_Main.width) / g_Main.height) {
@@ -476,8 +476,8 @@ void MainInf::setWindowSize(int autoScale)
                 while (h + g_Main.height / 2 < g_Main.windowHeight)
                     h += g_Main.height / 2;
                 float ratio = float(g_Main.windowHeight) / h;
-                g_Main.outputHeight = int(g_Main.height * ratio);
-                g_Main.outputWidth = int(g_Main.outputHeight * aspect);
+                g_Main.backBufferHeight = int(g_Main.height * ratio);
+                g_Main.backBufferWidth = int(g_Main.backBufferHeight * aspect);
             } else {
                 float aspect = float(g_Main.windowHeight) / g_Main.windowWidth;
                 int w = g_Main.width;
@@ -485,8 +485,8 @@ void MainInf::setWindowSize(int autoScale)
                     w += g_Main.width / 2;
                 float ratio = float(g_Main.windowWidth) / w;
                 // This branch uses height and the preceding output height in the original.
-                g_Main.outputWidth = int(g_Main.height * ratio);
-                g_Main.outputHeight = int(g_Main.outputHeight * aspect);
+                g_Main.backBufferWidth = int(g_Main.height * ratio);
+                g_Main.backBufferHeight = int(g_Main.backBufferHeight * aspect);
             }
         }
     } else if (g_Main.getWindowMode() == WINDOW_2560) {
@@ -983,9 +983,9 @@ LRESULT CALLBACK procWindow(HWND window, UINT message, WPARAM wParam, LPARAM lPa
             case FULL_640: g_Main.setWindowMode(WINDOW_640); break;
             case FULL_960: g_Main.setWindowMode(WINDOW_960); break;
             case FULL_1280:
-                if (g_Mother.config.sizeIndex == 4)
+                if (g_Mother.config.sizeIndex == SCREEN_2560)
                     g_Main.setWindowMode(WINDOW_2560);
-                else if (g_Mother.config.sizeIndex == 3)
+                else if (g_Mother.config.sizeIndex == SCREEN_1920)
                     g_Main.setWindowMode(WINDOW_1920);
                 else
                     g_Main.setWindowMode(WINDOW_1280);
@@ -993,12 +993,12 @@ LRESULT CALLBACK procWindow(HWND window, UINT message, WPARAM wParam, LPARAM lPa
             case BORDERLESS_DOT:
             case BORDERLESS_MAX:
                 switch (g_Mother.config.sizeIndex) {
-                case 0: g_Main.setWindowMode(WINDOW_640); break;
-                case 1: g_Main.setWindowMode(WINDOW_960); break;
-                case 2: g_Main.setWindowMode(WINDOW_1280); break;
-                case 3: g_Main.setWindowMode(WINDOW_1920); break;
-                case 4: g_Main.setWindowMode(WINDOW_2560); break;
-                case 5: g_Main.setWindowMode(WINDOW_1280); break;
+                case SCREEN_640: g_Main.setWindowMode(WINDOW_640); break;
+                case SCREEN_960: g_Main.setWindowMode(WINDOW_960); break;
+                case SCREEN_1280: g_Main.setWindowMode(WINDOW_1280); break;
+                case SCREEN_1920: g_Main.setWindowMode(WINDOW_1920); break;
+                case SCREEN_2560: g_Main.setWindowMode(WINDOW_2560); break;
+                case SCREEN_DESKTOP: g_Main.setWindowMode(WINDOW_1280); break;
                 }
                 break;
             }
@@ -1064,16 +1064,16 @@ int d3dResetDevice(int reset)
 again:
     for (i = 0; i < _countof(deviceSizes); ++i) {
         if (i == 0 && (g_Main.getWindowMode() == BORDERLESS_DOT || g_Main.getWindowMode() == BORDERLESS_MAX)) {
-            params.BackBufferWidth = g_Main.outputWidth;
-            params.BackBufferHeight = g_Main.outputHeight;
+            params.BackBufferWidth = g_Main.backBufferWidth;
+            params.BackBufferHeight = g_Main.backBufferHeight;
             goto create;
         }
         if (deviceSizes[i][0] < g_Main.width || deviceSizes[i][1] < g_Main.height)
             continue;
         params.BackBufferWidth = deviceSizes[i][0];
         params.BackBufferHeight = deviceSizes[i][1];
-        g_Main.outputWidth = params.BackBufferWidth;
-        g_Main.outputHeight = params.BackBufferHeight;
+        g_Main.backBufferWidth = params.BackBufferWidth;
+        g_Main.backBufferHeight = params.BackBufferHeight;
 create:
         if (!reset) {
             if (createDevice(&params)) {
@@ -1289,23 +1289,23 @@ void ShowDisplayDialog(HINSTANCE)
         mode.dmPelsWidth = 0;
         EnumDisplaySettings(nullptr, ENUM_CURRENT_SETTINGS, &mode);
         if (mode.dmPelsWidth < 2560 || mode.dmPelsHeight < 1920) {
-            disabled[5] = 1;
+            disabled[IDC_WINDOW2560 - IDC_DOT] = 1;
             EnableWindow(GetDlgItem(g_Main.getDialog(), IDC_WINDOW2560), FALSE);
         }
         if (mode.dmPelsWidth < 1920 && mode.dmPelsHeight < 1440) {
-            disabled[6] = 1;
+            disabled[IDC_WINDOW1920 - IDC_DOT] = 1;
             EnableWindow(GetDlgItem(g_Main.getDialog(), IDC_WINDOW1920), FALSE);
         }
         if (mode.dmPelsWidth < 1280 && mode.dmPelsHeight < 960) {
-            disabled[7] = 1;
+            disabled[IDC_WINDOW1280 - IDC_DOT] = 1;
             EnableWindow(GetDlgItem(g_Main.getDialog(), IDC_WINDOW1280), FALSE);
-            disabled[2] = 1;
+            disabled[IDC_FULL1280 - IDC_DOT] = 1;
             EnableWindow(GetDlgItem(g_Main.getDialog(), IDC_FULL1280), FALSE);
         }
         if (mode.dmPelsWidth < 960 && mode.dmPelsHeight < 720) {
-            disabled[8] = 1;
+            disabled[IDC_WINDOW960 - IDC_DOT] = 1;
             EnableWindow(GetDlgItem(g_Main.getDialog(), IDC_WINDOW960), FALSE);
-            disabled[3] = 1;
+            disabled[IDC_FULL960 - IDC_DOT] = 1;
             EnableWindow(GetDlgItem(g_Main.getDialog(), IDC_FULL960), FALSE);
         }
         for (int i = 0; i < DISPLAY_MODE_COUNT; i++) {

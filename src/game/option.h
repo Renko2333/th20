@@ -1,7 +1,8 @@
 #pragma once
-#include "../core/sprtlib.h"
-#include "../core/task.h"
 #include "select.h"
+#include "../core/task.h"
+#include "../core/timer.h"
+#include "../core/vector.h"
 
 class OptionTaskInf : public TaskInf {
 public:
@@ -9,9 +10,11 @@ public:
     CursorInf select;
     CTimer timer;
     FVector position;
-    CTimer timer2, timer3;
+    CTimer shake, flash;
     int inGame = 0;
-    int sub = 0;
+    enum Item { Screen, MusicVolume, EffectVolume, KeyConfig, Defaults, Quit, ItemCount };
+    enum Phase { Prepare, Delay, Select, OpenKeyConfig, ChangeDisplay, Closing };
+    Phase phase = Prepare;
 
     OptionTaskInf() noexcept;
     ~OptionTaskInf() override;
@@ -23,7 +26,7 @@ public:
     static int calcFunc(void *p);
     static int drawFunc(void *p);
     void SetInGame(int n) { inGame = n; }
-    void setSub(int n) { sub = n; timer = 0; }
+    void setPhase(Phase n) { phase = n; timer = 0; }
 };
 
 extern OptionTaskInf *g_Option;

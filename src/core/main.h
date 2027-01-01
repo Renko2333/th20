@@ -6,6 +6,13 @@
 #define FRAME_RATE 60.0
 #define FRAME_INTERVAL (1.0 / FRAME_RATE)
 
+#define SCREEN_640 0
+#define SCREEN_960 1
+#define SCREEN_1280 2
+#define SCREEN_1920 3
+#define SCREEN_2560 4
+#define SCREEN_DESKTOP 5
+
 #define SCREEN_WIDTH 640.0f
 #define SCREEN_HEIGHT 480.0f
 #define FIELD_WIDTH 384.0f
@@ -95,10 +102,10 @@ public:
     int height = 0;
     int windowWidth = 0;
     int windowHeight = 0;
-    int desktopWidth = 0;
-    int desktopHeight = 0;
-    int outputWidth = 0;
-    int outputHeight = 0;
+    DWORD desktopWidth = 0;
+    DWORD desktopHeight = 0;
+    int backBufferWidth = 0;
+    int backBufferHeight = 0;
     float scale = 0;
     double frameTime = 0;
     double previousFrame = 0;
