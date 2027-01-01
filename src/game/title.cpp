@@ -94,7 +94,7 @@ void TitleInf::Play()
     g_Main.waitIndex = FRAME_WAIT_MENU;
 }
 
-DWORD WINAPI TitleInf::LoadThread(TitleInf *)
+DWORD WINAPI TitleInf::LoadThread(void *)
 {
     if (g_Title->Init())
     {

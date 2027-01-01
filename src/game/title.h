@@ -93,7 +93,7 @@ public:
     void Play() override;
     virtual int size() { return sizeof(TitleInf); }
     int Init();
-    static DWORD WINAPI LoadThread(TitleInf *title);
+    static DWORD WINAPI LoadThread(void *);
     int Calc();
     int Draw();
     static int calcFunc(void *p);
