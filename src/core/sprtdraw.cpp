@@ -1421,7 +1421,7 @@ int SprtCtrlInf::draw3DCalc(SprtInf *sprt)
     D3DXMATRIX world;
     D3DXVECTOR3 center, unit, diff;
     D3DXVECTOR3 origin(0, 0, 0);
-    *(FMatrix *)&world = identityMatrix;
+    static_cast<D3DMATRIX &>(world) = identityMatrix;
     world.m[3][0] = sprt->position.x + sprt->world.x + sprt->offset.x;
     world.m[3][1] = sprt->position.y + sprt->world.y + sprt->offset.y;
     world.m[3][2] = sprt->position.z + sprt->world.z + sprt->offset.z;
@@ -1588,7 +1588,7 @@ int SprtCtrlInf::draw3DWorld(SprtInf *sprt)
         g_Mother.setZWriteOn();
 
     if (!sprt->flags.fixedTransform) {
-        sprt->transform = sprt->matrix;
+        sprt->transform = sprt->baseMatrix;
         sprt->transform.m[0][0] *= sprt->scale.x * sprt->scale2.x;
         sprt->transform.m[1][1] *= sprt->scale.y * sprt->scale2.y;
         sprt->flags.scaleDirty = 0;
@@ -1663,7 +1663,7 @@ int SprtCtrlInf::draw3DWorld(SprtInf *sprt)
     if (lastTile != entry || sprt->uShift != 0.0f || sprt->vShift != 0.0f ||
         sprt->uvScale.x != 1.0f || sprt->uvScale.y != 1.0f) {
         lastTile = entry;
-        uv = *sprt->matrix2;
+        uv = *sprt->uvMatrix;
         uv.m[2][0] = sprt->uv[0].x + sprt->uShift;
         uv.m[2][1] = sprt->uv[0].y + sprt->vShift;
         uv.m[0][0] *= sprt->uvScale.x;
@@ -1696,7 +1696,7 @@ int SprtCtrlInf::draw3DTransformCalc(SprtInf *sprt)
 {
     D3DXMATRIX world, rotation;
     if (!sprt->flags.fixedTransform) {
-        sprt->transform = sprt->matrix;
+        sprt->transform = sprt->baseMatrix;
         sprt->transform.m[0][0] *= sprt->scale.x * sprt->scale2.x;
         sprt->transform.m[1][1] *= sprt->scale.y * sprt->scale2.y;
         sprt->flags.scaleDirty = 0;
@@ -1715,7 +1715,7 @@ int SprtCtrlInf::draw3DTransformCalc(SprtInf *sprt)
         }
         sprt->flags.rotationDirty = 0;
     }
-    world = *(D3DXMATRIX *)&sprt->transform;
+    static_cast<D3DMATRIX &>(world) = sprt->transform;
     world.m[3][0] += sprt->world.x + sprt->position.x + sprt->offset.x;
     if (sprt->flags.origin && !sprt->owner) {
         world.m[3][0] += float(g_Main.width) / 2;
@@ -1762,7 +1762,7 @@ int SprtCtrlInf::draw3DTransformCalc(SprtInf *sprt)
         break;
     }
     corners[0].z = corners[1].z = corners[2].z = corners[3].z = 0;
-    matrix = *(FMatrix *)&world;
+    worldMatrix = world;
     return 0;
 }
 
@@ -1855,8 +1855,8 @@ int SprtCtrlInf::drawMesh(SprtInf *sprt, sprtVERTEX2C *data, int count)
     else
         g_Mother.setZWriteOff();
 
-    sprt->matrix = identityMatrix;
-    sprt->transform = sprt->matrix;
+    sprt->baseMatrix = identityMatrix;
+    sprt->transform = sprt->baseMatrix;
     sprt->transform.m[0][0] *= sprt->scale.x * sprt->scale2.x;
     sprt->transform.m[1][1] *= sprt->scale.y * sprt->scale2.y;
     sprt->flags.scaleDirty = 0;
@@ -1873,7 +1873,7 @@ int SprtCtrlInf::drawMesh(SprtInf *sprt, sprtVERTEX2C *data, int count)
         D3DXMatrixMultiply(sprt->transform, sprt->transform, &rotation);
     }
     sprt->flags.rotationDirty = 0;
-    world = *(D3DXMATRIX *)&sprt->transform;
+    static_cast<D3DMATRIX &>(world) = sprt->transform;
     world.m[3][0] = sprt->position.x + sprt->world.x + sprt->offset.x;
     if (!sprt->flags.origin && !sprt->owner) {
         world.m[3][0] += g_Main.getOffsetX();
@@ -1891,7 +1891,7 @@ int SprtCtrlInf::drawMesh(SprtInf *sprt, sprtVERTEX2C *data, int count)
     if (lastTile != entry || sprt->uShift != 0.0f || sprt->vShift != 0.0f ||
         sprt->uvScale.x != 1.0f || sprt->uvScale.y != 1.0f) {
         lastTile = entry;
-        D3DMATRIX uv = *(D3DMATRIX *)&sprt->matrix2;
+        D3DMATRIX uv = sprt->uvMatrix;
         uv.m[2][0] = sprt->uv[0].x + sprt->uShift;
         uv.m[2][1] = sprt->uv[0].y + sprt->vShift;
         uv.m[0][0] *= sprt->uvScale.x;
@@ -1918,7 +1918,7 @@ int SprtCtrlInf::draw3DTransformFog(SprtInf *sprt)
     DrawColor source;
     source.color = sprt->flags.gradient ? sprt->rgba2.value : sprt->rgba.value;
     for (int i = 0; i < 4; ++i) {
-        D3DXVec3Transform((D3DXVECTOR4 *)&vertices[i], (D3DXVECTOR3 *)&quad[i].position, (D3DXMATRIX *)&matrix);
+        D3DXVec3Transform((D3DXVECTOR4 *)&vertices[i], (D3DXVECTOR3 *)&quad[i].position, (D3DXMATRIX *)&worldMatrix);
         rel.x = vertices[i].x - g_Mother.currentCamera->eye.x;
         rel.y = vertices[i].y - g_Mother.currentCamera->eye.y;
         rel.z = vertices[i].z - g_Mother.currentCamera->eye.z;

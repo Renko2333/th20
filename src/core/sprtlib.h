@@ -377,8 +377,8 @@ class SprtStateInf
     float uSpeed = 0;
     float vSpeed = 0;
     int sourceLeft = 0, sourceTop = 0, sourceRight = 0, sourceBottom = 0;
-    FMatrix matrix;
-    FMatrix matrix2;
+    FMatrix baseMatrix;
+    FMatrix uvMatrix;
     int interrupt = 0;
     int spriteFrame = 0;
     short originalScript = 0;
@@ -439,7 +439,7 @@ class SprtInf : public SprtStateInf
         uvScale.x = 1;
         uvScale.y = 1;
         rgba.value = 0xffffffff;
-        matrix = identityMatrix;
+        baseMatrix = identityMatrix;
         flags = SprtFlag();
         flags.visible = 1;
         flags.active = 1;
@@ -1196,7 +1196,7 @@ class SprtCtrlInf
     int state600072c = 0;
     static constexpr int GroupCount = 42;
     std::array<SprtGroupInf *, GroupCount> groups = {};
-    FMatrix matrix;
+    FMatrix worldMatrix;
     SprtInf temp;
     // The constructor leaves the word between temp and state6000e00 uninitialized.
     int state6000dfc;

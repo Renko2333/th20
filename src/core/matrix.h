@@ -1,14 +1,19 @@
 #pragma once
-#include <cstring>
 #include <d3dx9.h>
 
-class FMatrix {
+class FMatrix : public D3DMATRIX {
 public:
-    float m[4][4];
+    using D3DMATRIX::operator=;
 
-    FMatrix() { std::memset(this, 0, sizeof(*this)); }
+    FMatrix() : D3DMATRIX{.m = {}} {}
     operator D3DXMATRIX *() { return (D3DXMATRIX *)this; }
-    constexpr FMatrix(float x, float y, float z, float w)
-        : m{{x,0,0,0}, {0,y,0,0}, {0,0,z,0}, {0,0,0,w}} {}
 };
-constexpr FMatrix identityMatrix(1, 1, 1, 1);
+
+constexpr D3DMATRIX identityMatrix = {
+    .m = {
+        {1, 0, 0, 0},
+        {0, 1, 0, 0},
+        {0, 0, 1, 0},
+        {0, 0, 0, 1}
+    }
+};

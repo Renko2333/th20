@@ -990,15 +990,15 @@ void SprtInf::setRect(int left, int top, int width, int height)
     size.y = height / entry->textureHeight;
     dimensions.x = float(width);
     dimensions.y = float(height);
-    matrix = identityMatrix;
-    matrix2 = identityMatrix;
-    matrix.m[0][0] = dimensions.x / 256;
-    matrix.m[1][1] = dimensions.y / 256;
-    matrix2.m[0][0] =
+    baseMatrix = identityMatrix;
+    uvMatrix = identityMatrix;
+    baseMatrix.m[0][0] = dimensions.x / 256;
+    baseMatrix.m[1][1] = dimensions.y / 256;
+    uvMatrix.m[0][0] =
         dimensions.x / entry->textureWidth * entry->scaleX;
-    matrix2.m[1][1] =
+    uvMatrix.m[1][1] =
         dimensions.y / entry->textureHeight * entry->scaleY;
-    transform = matrix;
+    transform = baseMatrix;
     sourceLeft = left;
     sourceTop = top;
     sourceRight = left + width;
