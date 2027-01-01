@@ -77,4 +77,7 @@ public:
 
 inline GameInf *g_Game;
 extern int g_ExtraGalleryMode;
+extern int continueLimit[6];
+extern int minRank[6];
+extern int maxRank[6];
 const char *getDataPath(const char *filename);

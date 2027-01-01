@@ -4,6 +4,7 @@
 #include "../core/screen.h"
 #include "../core/sound.h"
 #include "front.h"
+#include "effect.h"
 #include "enemy.h"
 #include "mother.h"
 #include "score.h"
@@ -12,12 +13,14 @@
 #include "ascii.h"
 #include "background.h"
 #include "hit.h"
+#include "bullet.h"
 #include "laser.h"
 #include "item.h"
 #include "card.h"
 #include "bomb.h"
 #include "smallscore.h"
 #include "stoneenemy.h"
+#include "player.h"
 #include "weaponstone.h"
 #include "stonemenu.h"
 #include "scenes.h"
@@ -27,9 +30,6 @@
 
 char g_ReplayPath[256];
 static char gamePath[MAX_PATH];
-extern int continueLimit[];
-extern int minRank[];
-extern int maxRank[];
 
 static int isContinuing()
 {
