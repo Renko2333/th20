@@ -33,11 +33,11 @@ int StoneBaseInf::getShotIndex()
 {
     switch (slot)
     {
-    case 0:
+    case STONE_MAIN:
         return index * 20 + getCharaData(0)->getMainPower();
-    case 1:
+    case STONE_NORMAL:
         return index * 20 + getCharaData(0)->getMainPower() + 5;
-    case 2:
+    case STONE_FOCUSED:
         return index * 20 + getCharaData(0)->getMainPower() + 10;
     default:
         return 0;
@@ -133,7 +133,7 @@ void WeaponStoneInf::setMain(int character, int type)
     DELETE_OBJECT(main);
     getCharaData(0)->SetMainStone(type);
     main = g_StoneTable[character][type]();
-    main->SetSlot(0);
+    main->SetSlot(STONE_MAIN);
     main->SetIndex(type);
 }
 
@@ -143,12 +143,12 @@ void WeaponStoneInf::setNarrow(int character, int type)
     getCharaData(0)->setNarrowEnabled(false);
     if (type == STONE_COMMON)
     {
-        type = getCharaData(0)->getWeapon(0);
+        type = getCharaData(0)->getWeapon(STONE_MAIN);
         getCharaData(0)->setNarrowEnabled(true);
     }
     getCharaData(0)->SetFocusedStone(type);
     focused = g_StoneTable[character][type]();
-    focused->SetSlot(2);
+    focused->SetSlot(STONE_FOCUSED);
     focused->SetIndex(type);
 }
 
@@ -158,12 +158,12 @@ void WeaponStoneInf::setSpecial(int character, int type)
     getCharaData(0)->setSpecialEnabled(false);
     if (type == STONE_COMMON)
     {
-        type = getCharaData(0)->getWeapon(0);
+        type = getCharaData(0)->getWeapon(STONE_MAIN);
         getCharaData(0)->setSpecialEnabled(true);
     }
     getCharaData(0)->SetAttackStone(type);
     attack = g_StoneTable[character][type]();
-    attack->SetSlot(3);
+    attack->SetSlot(STONE_ATTACK);
     attack->SetIndex(type);
 }
 
@@ -173,12 +173,12 @@ void WeaponStoneInf::setWide(int character, int type)
     getCharaData(0)->setWideEnabled(false);
     if (type == STONE_COMMON)
     {
-        type = getCharaData(0)->getWeapon(0);
+        type = getCharaData(0)->getWeapon(STONE_MAIN);
         getCharaData(0)->setWideEnabled(true);
     }
     getCharaData(0)->SetNormalStone(type);
     normal = g_StoneTable[character][type]();
-    normal->SetSlot(1);
+    normal->SetSlot(STONE_NORMAL);
     normal->SetIndex(type);
 }
 

@@ -154,7 +154,7 @@ int StoneYellowMarisaInf::Stop()
 void StoneYellowMarisaInf::OptionUpdate(int power)
 {
     for (int i = 0; i < power; ++i) {
-        FVector pos = getPlayer(0)->getPrimaryOption(i)->GetTarget();
+        FVector pos = getPlayer(0)->getPrimaryOption(i)->getPosition();
         if (yellowMSprites[i] == 0) {
             EffectParam param;
             param.position = getPlayer(0)->getPosition();

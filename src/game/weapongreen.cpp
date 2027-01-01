@@ -61,7 +61,7 @@ StoneBaseInf *startStoneGreenReimu()
 
 void StoneGreenReimuInf::NarrowInit(PlayerOptionInf *option, int)
 {
-    option->calcFocused = &PlayerOptionInf::calcFollowDelta;
+    option->calcFocused = &PlayerOptionInf::calcFixed;
 }
 
 void StoneGreenReimuInf::Start()

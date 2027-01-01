@@ -61,7 +61,7 @@ StoneBaseInf *startStoneGreenMarisa()
 
 void StoneGreenMarisaInf::NarrowInit(PlayerOptionInf *option, int)
 {
-    option->calcFocused = &PlayerOptionInf::calcFollowDelta;
+    option->calcFocused = &PlayerOptionInf::calcFixed;
 }
 
 void StoneGreenMarisaInf::Start()
@@ -111,7 +111,7 @@ int StoneGreenMarisaInf::Stop()
     return 0;
 }
 
-void PlayerOptionInf::calcFollowDelta()
+void PlayerOptionInf::calcFixed()
 {
-    point = slot->getPlayer()->delta + trail[1];
+    targetPoint = slot->getPlayer()->focusPoint + offsets[1];
 }

@@ -128,7 +128,7 @@ int StoneYellowMarisa2Inf::OnStoneAttack()
     } else {
         getCharaData(0)->setStrikeGauge(getCharaData(0)->getStrikeGaugeLimit()*timer.Get()/getStoneTime());
         for (int i = 0; i < getCharaData(0)->getMainPower(); ++i) {
-            FVector pos = getPlayer(0)->getPrimaryOption(i)->GetTarget();
+            FVector pos = getPlayer(0)->getPrimaryOption(i)->getPosition();
             if (yellowM2Sprites[i] == 0) {
                 EffectParam param;
                 param.position = getPlayer(0)->getPosition();
@@ -181,7 +181,7 @@ void StoneYellowMarisa2Inf::CalcSub()
         for (int i = 0; i < getCharaData(0)->getMainPower(); ++i) {
             int period = getCharaData(0)->isAttackEnabled() ? 22 : 16;
             if (timer3.Get()%period == i*4) {
-                FVector pos = getPlayer(0)->getPrimaryOption(i)->GetTarget();
+                FVector pos = getPlayer(0)->getPrimaryOption(i)->getPosition();
                 auto fire = [this](FVector &point) {
                     getPlayer(0)->getShots()->ShootPosition(index*20+15,0,0,point);
                     attacking = true;
@@ -197,7 +197,7 @@ void StoneYellowMarisa2Inf::CalcSub()
 void StoneYellowMarisa2Inf::OptionUpdate(int power)
 {
     for (int i = 0; i < power; ++i) {
-        FVector pos = getPlayer(0)->getPrimaryOption(i)->GetTarget();
+        FVector pos = getPlayer(0)->getPrimaryOption(i)->getPosition();
         if (yellowM2Sprites[i] == 0) {
             EffectParam param;
             param.position = getPlayer(0)->getPosition();
@@ -222,19 +222,19 @@ void PlayerOptionInf::calcWaveM()
         angle = g_GameRandom.GetRandAngle();
     Radian axis;
     if (!getPlayer(0)->getFocus())
-        axis = trail[0].getVector();
+        axis = offsets[0].getVector();
     else
-        axis = trail[1].getVector();
+        axis = offsets[1].getVector();
     FVector v;
     v.y = std::sin(angle)*25;
     v.x = std::sin(angle*2.f)*8;
     v *= axis;
-    point.x = slot->getPlayer()->getPoint().x + int(v.x * PlayerPoint::Scale);
-    point.y = slot->getPlayer()->getPoint().y + int(v.y * PlayerPoint::Scale);
+    targetPoint.x = slot->getPlayer()->getPoint().x + int(v.x * PlayerPoint::Scale);
+    targetPoint.y = slot->getPlayer()->getPoint().y + int(v.y * PlayerPoint::Scale);
     if (!getPlayer(0)->getFocus())
-        point += trail[0];
+        targetPoint += offsets[0];
     else
-        point += trail[1];
+        targetPoint += offsets[1];
     angle += PI*2/1000 + g_GameRandom.GetRandFloat()*(PI*2)/1000;
     timer++;
 }

@@ -133,12 +133,12 @@ int PlayerInf::Init(int index)
     moveRate = 1;
     for (auto &option : options)
     {
-        option.next.y = -400 * PlayerPoint::Scale;
+        option.point.y = -400 * PlayerPoint::Scale;
         option.setSlot(player);
     }
     for (auto &option : subOptions)
     {
-        option.next.y = -400 * PlayerPoint::Scale;
+        option.point.y = -400 * PlayerPoint::Scale;
         option.setSlot(player);
     }
     setBombStop();
@@ -233,14 +233,14 @@ void PlayerInf::OptionCalc(int level)
             option->flags.focused = getPlayer(0)->getFocus();
             option->sprite.setErase();
             option->index = i;
-            option->trail[0].convert(
+            option->offsets[0].convert(
                 *slot->getWeaponStone()->getWidePoint(count, i));
-            option->trail[1].convert(
+            option->offsets[1].convert(
                 *slot->getWeaponStone()->getNarrowPoint(count, i));
-            option->next = options[i].point =
+            option->point = options[i].targetPoint =
                 slot->getPlayer()->getPoint() +
-                (slot->getPlayer()->getFocus() ? options[i].trail[1]
-                                               : options[i].trail[0]);
+                (slot->getPlayer()->getFocus() ? options[i].offsets[1]
+                                               : options[i].offsets[0]);
             option->sprite = slot->getPlayer()->getSprtGroup()->sprtNew(
                 nullptr,
                 data->optionScript[getWeaponStone(0)->getOptionType()],
@@ -477,11 +477,11 @@ void PlayerInf::Reset()
 {
     state = Playing;
     timer = 0;
-    timer2 = 0;
+    timeSinceReset = 0;
     flags.bit0 = 0;
     flags.state3 = 0;
-    spriteA.setErase();
-    spriteA = 0;
+    focusSprite.setErase();
+    focusSprite = 0;
     spriteB.setErase();
     spriteB = 0;
     shots.Clear();
@@ -543,14 +543,14 @@ void PlayerInf::setPosition(float x, float y)
 
 void PlayerInf::processMove(int x, int y)
 {
-    pos20c4.x = x*g_GameSpeed.Get();
-    pos20c4.y = y*g_GameSpeed.Get();
+    inputVelocity.x = x*g_GameSpeed.Get();
+    inputVelocity.y = y*g_GameSpeed.Get();
     if (direction)
-        pos20d0 = pos20c4;
-    point20dc.x = int(pos20c4.x);
-    point20dc.y = int(pos20c4.y);
-    getPoint().x += point20dc.x;
-    getPoint().y += point20dc.y;
+        lastInputVelocity = inputVelocity;
+    moveStep.x = int(inputVelocity.x);
+    moveStep.y = int(inputVelocity.y);
+    getPoint().x += moveStep.x;
+    getPoint().y += moveStep.y;
     if (!isWarping()) {
         if (getPoint().x < -184 * PlayerPoint::Scale)
             getPoint().x = -184 * PlayerPoint::Scale;
@@ -589,34 +589,34 @@ int PlayerInf::Move()
     int x = 0, y = 0;
     int pad = g_Input->getInputIndex(player);
     if (isWarping()) {
-        if (timer6 == 0)
+        if (warpTime == 0)
             clearPlayer();
-        timer6++;
+        warpTime++;
         if (isWarping() == 1) {
-            if (timer6 == 1)
+            if (warpTime == 1)
                 g_Sound.Play(81,0);
             x = -256;
             y = 0;
-            if (timer6 == 8) {
+            if (warpTime == 8) {
                 x = 384 * PlayerPoint::Scale;
                 OptionReset(1);
                 OptionResetSub(1);
             }
         } else {
-            if (timer6 == 1)
+            if (warpTime == 1)
                 g_Sound.Play(80,0);
             x = 256;
             y = 0;
-            if (timer6 == 8) {
+            if (warpTime == 8) {
                 x = -384 * PlayerPoint::Scale;
                 OptionReset(1);
                 OptionResetSub(1);
             }
         }
-        if (timer6 == 8) {
+        if (warpTime == 8) {
             // The crossing check also occurs outside the two direction branches.
         }
-        if (timer6 >= 16) {
+        if (warpTime >= 16) {
             onReturn();
             setWarp(0);
         } else
@@ -624,27 +624,27 @@ int PlayerInf::Move()
     }
 
     if (PAD_HELD(pad,PAD_UP|PAD_LEFT) == (PAD_UP|PAD_LEFT))
-        direction = 5;
+        direction = UpLeft;
     else if (PAD_HELD(pad,PAD_DOWN|PAD_LEFT) == (PAD_DOWN|PAD_LEFT))
-        direction = 7;
+        direction = DownLeft;
     else if (PAD_HELD(pad,PAD_UP|PAD_RIGHT) == (PAD_UP|PAD_RIGHT))
-        direction = 6;
+        direction = UpRight;
     else if (PAD_HELD(pad,PAD_DOWN|PAD_RIGHT) == (PAD_DOWN|PAD_RIGHT))
-        direction = 8;
+        direction = DownRight;
     else if (PAD_HELD(pad,PAD_DOWN))
-        direction = 2;
+        direction = Down;
     else if (PAD_HELD(pad,PAD_UP))
-        direction = 1;
+        direction = Up;
     else if (PAD_HELD(pad,PAD_LEFT))
-        direction = 3;
+        direction = Left;
     else if (PAD_HELD(pad,PAD_RIGHT))
-        direction = 4;
+        direction = Right;
     else
-        direction = 0;
+        direction = Still;
 
-    if (slot->getEnemy() && slot->getEnemy()->getEnemyCount() && timer2 >= 4) {
+    if (slot->getEnemy() && slot->getEnemy()->getEnemyCount() && timeSinceReset >= 4) {
         if (focused != (PAD_HELD(pad,PAD_SLOW) ? 1 : 0))
-            delta = point;
+            focusPoint = point;
         focused = PAD_HELD(pad,PAD_SLOW) ? true : false;
     } else {
         focused = false;
@@ -653,26 +653,26 @@ int PlayerInf::Move()
     x = directions[direction][0];
     y = directions[direction][1];
     if (getFocus()) {
-        if (spriteA == 0)
-            spriteA = slot->getEffect()->getSprtGroup(EffectInf::MainGroup)->sprtNew("effect",19);
-        if (auto spr = spriteA.getSprt()) {
+        if (focusSprite == 0)
+            focusSprite = slot->getEffect()->getSprtGroup(EffectInf::MainGroup)->sprtNew("effect",19);
+        if (auto spr = focusSprite.getSprt()) {
             if (isBoosted())
                 spr->setScale2((spriteScale-1)*2+1,(spriteScale-1)*2+1);
             else
                 spr->setScale2(1,1);
         }
-        x *= direction >= 5 ? slowDiagonalSpeed : slowSpeed;
-        y *= direction >= 5 ? slowDiagonalSpeed : slowSpeed;
+        x *= direction >= UpLeft ? slowDiagonalSpeed : slowSpeed;
+        y *= direction >= UpLeft ? slowDiagonalSpeed : slowSpeed;
     } else {
-        if (spriteA.isAlive()) {
-            g_Sprt->sendInterrupt(spriteA,1);
-            spriteA = 0;
+        if (focusSprite.isAlive()) {
+            g_Sprt->sendInterrupt(focusSprite,1);
+            focusSprite = 0;
         }
-        x *= direction >= 5 ? diagonalSpeed : moveSpeed;
-        y *= direction >= 5 ? diagonalSpeed : moveSpeed;
+        x *= direction >= UpLeft ? diagonalSpeed : moveSpeed;
+        y *= direction >= UpLeft ? diagonalSpeed : moveSpeed;
     }
-    x += int(pos20f0.x * PlayerPoint::Scale);
-    y += int(pos20f0.y * PlayerPoint::Scale);
+    x += int(moveOffset.x * PlayerPoint::Scale);
+    y += int(moveOffset.y * PlayerPoint::Scale);
     x = int(x*moveRate);
     y = int(y*moveRate);
 move:
@@ -687,8 +687,8 @@ move:
     lastX = x;
     lastY = y;
     processMove(x,y);
-    if (spriteA.isAlive())
-        spriteA.setPosition(getPosition());
+    if (focusSprite.isAlive())
+        focusSprite.setPosition(getPosition());
     if (y || x) {
         for (int i = 0; i < int(history.size())-1; ++i)
             history[history.size()-1-i] = history[history.size()-2-i];
@@ -726,17 +726,17 @@ int PlayerInf::MoveOption(PlayerOptionInf *option)
     if (!flags.withdrawing) {
         if (!option->flags.bit1) {
             if (!getFocus()) {
-                option->point = getPoint()+option->trail[0];
+                option->targetPoint = getPoint()+option->offsets[0];
                 if (option->calcNormal)
                     (option->*option->calcNormal)();
             } else {
-                option->point = getPoint()+option->trail[1];
+                option->targetPoint = getPoint()+option->offsets[1];
                 if (option->calcFocused)
                     (option->*option->calcFocused)();
             }
         }
     } else {
-        option->point = getPoint();
+        option->targetPoint = getPoint();
         if (withdrawTime >= 30) {
             option->state = 0;
             option->sprite.sendInterrupt1();
@@ -747,20 +747,20 @@ int PlayerInf::MoveOption(PlayerOptionInf *option)
     if (!option->snapFrames) {
         PlayerPoint step;
         if (optionRate >= 30) {
-            step = (option->point-option->next)*optionRate/100;
+            step = (option->targetPoint-option->point)*optionRate/100;
             if (step != 0)
-                option->next += step;
+                option->point += step;
             else
-                option->next = option->point;
+                option->point = option->targetPoint;
         }
     } else {
         --option->snapFrames;
-        option->next = option->point;
+        option->point = option->targetPoint;
     }
-    option->next.convert(pos);
+    option->point.convert(pos);
     option->sprite.setOrigin(pos);
     option->secondary.setOrigin(pos);
-    option->target = pos;
+    option->position = pos;
     return 0;
 }
 
@@ -912,8 +912,8 @@ int PlayerInf::Calc()
             slot->getHit()->newCircle(getPosition(),120,0,1,10).setBomb();
         } else {
             float radius = timer.Get()*512.f/30+64;
-            slot->getLaser()->BreakCircle(velocity,radius,0,1);
-            slot->getLaser()->BreakCircle(velocity,radius/4,0,0);
+            slot->getLaser()->BreakCircle(deathPosition,radius,0,1);
+            slot->getLaser()->BreakCircle(deathPosition,radius/4,0,0);
         }
         if (timer >= 60) {
             onReturn();
@@ -980,7 +980,7 @@ dead:
             else
                 bombs += getCharaData(0)->getBombCount();
             getCharaData(0)->setBombCount(bombs);
-            velocity = getPosition();
+            deathPosition = getPosition();
             setPosition(0,480);
             barrierTime = 280;
             timer = 0;
@@ -1044,7 +1044,7 @@ dead:
     } else
         sprite.setScale(1,1);
     timer++;
-    timer2++;
+    timeSinceReset++;
     shots.Calc();
     action.Calc();
     return FUNC_NEXT;

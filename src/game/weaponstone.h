@@ -9,7 +9,7 @@ class StoneBaseInf {
 public:
     int index = 0;
     int state08 = 0;
-    int slot = 0;
+    StoneSlot slot = STONE_MAIN;
     int level = 1;
     CTimer timer, timer2;
     bool active = false, attacking = false;
@@ -17,7 +17,7 @@ public:
     StoneBaseInf() {}
     ~StoneBaseInf() {}
     CTimer &GetTimer() { return timer; }
-    void SetSlot(int value) { slot = value; }
+    void SetSlot(StoneSlot value) { slot = value; }
     void SetIndex(int value) { index = value; }
     void setStoneAttack(bool value) { attacking = value; }
     virtual void Init() {

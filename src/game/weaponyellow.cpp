@@ -163,7 +163,7 @@ int StoneYellowReimuInf::Stop()
 void StoneYellowReimuInf::OptionUpdate(int power)
 {
     for (int i = 0; i < power; ++i) {
-        FVector pos = getPlayer(0)->getPrimaryOption(i)->GetTarget();
+        FVector pos = getPlayer(0)->getPrimaryOption(i)->getPosition();
         if (yellowRSprites[i] == 0) {
             EffectParam param;
             param.position = getPlayer(0)->getPosition();

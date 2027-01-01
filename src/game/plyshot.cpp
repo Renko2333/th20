@@ -634,7 +634,7 @@ int ShotInf::InitOption(int)
 {
     auto def = slot->getPlayer()->getShotType(definitionID);
     FVector p;
-    option->getNext().convert(p);
+    option->getPoint().convert(p);
     move.SetPosition(p);
     move.setRotation(owner->getTargetAngle()+def->angle+def->f0*owner->getSpread());
     return 0;
@@ -979,7 +979,7 @@ int ShotInf::CalcBeam()
     auto def = slot->getPlayer()->getShotType(definitionID);
     FVector pos, delta;
     if (option)
-        option->getNext().convert(pos);
+        option->getPoint().convert(pos);
     else
         pos = slot->getPlayer()->getPosition();
     move.SetPosition(pos);
@@ -1058,7 +1058,7 @@ int ShotInf::CalcWideBeam()
     auto def = slot->getPlayer()->getShotType(definitionID);
     FVector pos, delta;
     if (option)
-        option->getNext().convert(pos);
+        option->getPoint().convert(pos);
     else
         pos = slot->getPlayer()->getPosition();
     move.SetPosition(pos);

@@ -13,10 +13,10 @@ class PlayerShotCtrlInf;
 class PlayerOptionInf {
 public:
     int state = 0;
-    FVector position, target;
+    FVector position04, position;
     FVector positions[7];
-    PlayerPoint point, next;
-    PlayerPoint trail[7];
+    PlayerPoint targetPoint, point;
+    PlayerPoint offsets[7];
     PlayerPoint delta, shift;
     FVector offset;
     Radian angle;
@@ -33,19 +33,20 @@ public:
     float value110 = 0;
     SprtID effect;
     int state118 = 0;
-    void (PlayerOptionInf::*calcFocused)() = nullptr;
-    void (PlayerOptionInf::*calcNormal)() = nullptr;
+    using CalcFunc = void (PlayerOptionInf::*)();
+    CalcFunc calcFocused = nullptr;
+    CalcFunc calcNormal = nullptr;
     DECLARE_PLAYER_SLOT()
 
     void setRotation(float a) { angle = a; }
     void calcOrbitR();
     void calcOrbitM();
-    void calcFollowDelta();
+    void calcFixed();
     void Stay() {}
     void calcWaveR();
     void calcWaveM();
-    FVector &GetTarget() { return target; }
-    PlayerPoint &getNext() { return next; }
+    FVector &getPosition() { return position; }
+    PlayerPoint &getPoint() { return point; }
     int getFireIndex() { return index; }
 };
 
@@ -237,7 +238,7 @@ public:
         unsigned state3 : 1;
         unsigned boosted : 1;
         unsigned bit5 : 1;
-        unsigned bits6 : 2;
+        unsigned warp : 2;
         unsigned mode : 2;
         unsigned clearOnDeath : 1;
     } flags = {};
@@ -246,26 +247,29 @@ public:
     int state20 = 0;
     SprtGroupInf *shotGroup = nullptr;
     SprtInf sprite;
-    SprtID spriteA, spriteB;
+    SprtID focusSprite, spriteB;
     FVector position;
-    PlayerPoint point, previous, delta;
-    FVector velocity;
-    CTimer timer, timer2, timer3;
-    int lastX = 0, lastY = 0, direction = 0, optionCount = 0;
+    PlayerPoint point, previous, focusPoint;
+    FVector deathPosition;
+    CTimer timer, timeSinceReset, timer3;
+    enum Direction { Still, Up, Down, Left, Right, UpLeft, UpRight, DownLeft, DownRight };
+    int lastX = 0, lastY = 0;
+    Direction direction = Still;
+    int optionCount = 0;
     static constexpr size_t MaxOptions = 10;
     std::array<PlayerOptionInf,MaxOptions> options;
     static constexpr size_t MaxSubOptions = 12;
     std::array<PlayerOptionInf,MaxSubOptions> subOptions;
     bool focused = false;
-    CTimer barrierTime, timer5, timer6;
+    CTimer barrierTime, timer5, warpTime;
     PlayerCollectInf collect;
     PlayerAreaInf range;
     int moveSpeed = 0, slowSpeed = 0, diagonalSpeed = 0, slowDiagonalSpeed = 0;
-    FVector pos20c4, pos20d0;
-    PlayerPoint point20dc;
+    FVector inputVelocity, lastInputVelocity;
+    PlayerPoint moveStep;
     int optionRate = 0, withdrawTime = 0;
     float moveRate = 0;
-    FVector pos20f0;
+    FVector moveOffset;
     static constexpr size_t HistorySize = 33;
     std::array<PlayerPoint,HistorySize> history;
     int deathDelay = 0;
@@ -307,7 +311,7 @@ public:
     void onReturn();
     void Dead();
     void DeadEnd() { timer = 60; SetState(Playing); }
-    int setWarp(int n) { timer6 = 0; return flags.bits6 = n; }
+    int setWarp(int n) { warpTime = 0; return flags.warp = n; }
     void OptionResetSub(int frames) {
         for (auto &option : subOptions)
             option.snapFrames = frames;
@@ -321,7 +325,7 @@ public:
     ShotDefinitionInf *getShotType(int id) { return data->patterns[id>>8]+(id&255); }
     PlayerOptionInf *getAssist(int i) { return i >= 100 ? &subOptions[i-100] : &options[i]; }
     PlayerOptionInf *getPrimaryOption(int i) { return &options[i]; }
-    PlayerPoint &getOptionPos(int i) { return getAssist(i)->next; }
+    PlayerPoint &getOptionPos(int i) { return getAssist(i)->point; }
     float getOptionRotation(int i) { return getAssist(i)->angle; }
     int LoadShots(PlayerShotDataInf **out, const char *name);
     int getOptionCount() { return optionCount; }
@@ -355,7 +359,7 @@ public:
     void setBombStart() { flags.bombing = 1; }
     void setBombStop() { flags.bombing = 0; }
     void setBombSpeed(float value) { moveRate = value; }
-    FVector &getPositionInput() { return pos20c4; }
+    FVector &getPositionInput() { return inputVelocity; }
     PlayerShotCtrlInf *getShots();
     PlayerActionInf *getAttackState() { return &action; }
     float getAim(const FVector &origin);
@@ -365,9 +369,9 @@ public:
     int isBoosted() { return flags.boosted; }
     void setRateUp(int n) { flags.bit5 = n; }
     int isDamageUp() { return flags.bit5; }
-    int isWarping() { return flags.bits6; }
+    int isWarping() { return flags.warp; }
     float getMoveSpeedBomb() { return moveRate; }
-    void setVectorOffset(const FVector &v) { pos20f0 = v; }
+    void setVectorOffset(const FVector &v) { moveOffset = v; }
     int isTriggerEnabled() { return !flags.bombing ? 1 : 0; }
     int getAttackEnabled() { return timer.Passed(); }
     void setAttackRate(float n) { attackRate = n; }

@@ -146,10 +146,10 @@ public:
     int getStone(int slot) {
         switch (slot) {
         default:
-        case 0: return GetMainStone();
-        case 1: return GetNormalStone();
-        case 2: return GetFocusedStone();
-        case 3: return GetAttackStone();
+        case STONE_MAIN: return GetMainStone();
+        case STONE_NORMAL: return GetNormalStone();
+        case STONE_FOCUSED: return GetFocusedStone();
+        case STONE_ATTACK: return GetAttackStone();
         }
     }
     void SetMainStone(int value) { mainStone = value; }
@@ -159,10 +159,10 @@ public:
     void setStone(int slot, int value) {
         switch (slot) {
         default:
-        case 0: SetMainStone(value); break;
-        case 1: SetNormalStone(value); break;
-        case 2: SetFocusedStone(value); break;
-        case 3: SetAttackStone(value); break;
+        case STONE_MAIN: SetMainStone(value); break;
+        case STONE_NORMAL: SetNormalStone(value); break;
+        case STONE_FOCUSED: SetFocusedStone(value); break;
+        case STONE_ATTACK: SetAttackStone(value); break;
         }
     }
     int GetMainType() { return mainType; }
@@ -176,29 +176,29 @@ public:
     int getWeapon(int slot) {
         switch (slot) {
         default:
-        case 0: return GetMainType();
-        case 1: return GetNormalType();
-        case 2: return GetFocusedType();
-        case 3: return GetAttackType();
+        case STONE_MAIN: return GetMainType();
+        case STONE_NORMAL: return GetNormalType();
+        case STONE_FOCUSED: return GetFocusedType();
+        case STONE_ATTACK: return GetAttackType();
         }
     }
     void setStoneType(int slot, int value) {
         switch (slot) {
         default:
-        case 0: SetMainType(value); break;
-        case 1: SetNormalType(value); break;
-        case 2: SetFocusedType(value); break;
-        case 3: SetAttackType(value); break;
+        case STONE_MAIN: SetMainType(value); break;
+        case STONE_NORMAL: SetNormalType(value); break;
+        case STONE_FOCUSED: SetFocusedType(value); break;
+        case STONE_ATTACK: SetAttackType(value); break;
         }
     }
     void setMainEnabled(bool value) { mainEnabled = value; }
     void setStoneEnabled(int slot, bool value) {
         switch (slot) {
         default:
-        case 0: setMainEnabled(value); break;
-        case 1: setWideEnabled(value); break;
-        case 2: setNarrowEnabled(value); break;
-        case 3: setSpecialEnabled(value); break;
+        case STONE_MAIN: setMainEnabled(value); break;
+        case STONE_NORMAL: setWideEnabled(value); break;
+        case STONE_FOCUSED: setNarrowEnabled(value); break;
+        case STONE_ATTACK: setSpecialEnabled(value); break;
         }
     }
     void setNarrowEnabled(bool value) { focusedEnabled = value; }
@@ -207,10 +207,10 @@ public:
     bool isEnabled(int slot) {
         switch (slot) {
         default:
-        case 0: return hasBaseStone();
-        case 1: return isNormalEnabled();
-        case 2: return hasFocusStone();
-        case 3: return isAttackEnabled();
+        case STONE_MAIN: return hasBaseStone();
+        case STONE_NORMAL: return isNormalEnabled();
+        case STONE_FOCUSED: return hasFocusStone();
+        case STONE_ATTACK: return isAttackEnabled();
         }
     }
     int getMainPower() { return getPower() / getPowerBase(); }
