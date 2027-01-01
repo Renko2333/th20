@@ -17,7 +17,6 @@ extern BulletTypeInf g_BulletTypes[50];
 inline int getEtamaAnim(int type) { return g_BulletTypes[type].script; }
 inline float getEtamaRadius(int type) { return g_BulletTypes[type].radius; }
 BulletTypeInf *getEtamaData(int type);
-int BulletSpriteValue(SprtInf *spr, int index);
 
 union EtamaFuncFlags {
     std::uint64_t value;

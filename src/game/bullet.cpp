@@ -602,7 +602,7 @@ BulletTypeInf g_BulletTypes[50] = {
 #undef FIXED_BULLET
 #undef LARGE_BULLET
 
-int BulletSpriteValue(SprtInf *spr, int index)
+static int BulletSpriteValue(SprtInf *spr, int index)
 {
     auto bullet = (EtamaInf *)spr->userData;
     if (g_BulletTypes[bullet->getBaseType()].values[0][0] >= 0)

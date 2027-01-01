@@ -676,8 +676,6 @@ class LaserBeamInf : public LaserDataInf
     }
 };
 
-int BulletValue(SprtInf *spr, int index);
-
 class LaserInf : public TaskInf
 {
   public:

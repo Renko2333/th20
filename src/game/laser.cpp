@@ -115,7 +115,7 @@ int LaserInf::Init(int index)
     return 0;
 }
 
-int BulletValue(SprtInf *spr, int index)
+static int BulletValue(SprtInf *spr, int index)
 {
     auto laser = (LaserDataInf *)spr->userData;
     if (g_BulletTypes[laser->bulletType].values[0][0] >= 0)
@@ -491,7 +491,7 @@ int LaserLineInf::Init(void *data)
     }
     body.Reset();
     body.setArgFunc(BulletValue);
-    body.userData = this;
+    body.userData = static_cast<LaserDataInf *>(this);
     slot->getLaser()->group->initSpriteScript(&body, getEtamaAnim(bulletType));
     body.sendInterrupt(2);
     body.anim();
@@ -1691,7 +1691,7 @@ int LaserInfiniteInf::Init(void *data)
 
     body.Reset();
     body.setArgFunc(BulletValue);
-    body.userData = this;
+    body.userData = static_cast<LaserDataInf *>(this);
     slot->getLaser()->group->initSpriteScript(&body, getEtamaAnim(bulletType));
     body.sendInterrupt(2);
     body.anim();
@@ -2540,7 +2540,7 @@ void CurveEquationInf::getPrevious(FVector *pos,
     }
 }
 
-int BulletValueCurve(SprtInf *spr, int index)
+static int BulletValueCurve(SprtInf *spr, int index)
 {
     auto laser = (LaserDataInf *)spr->userData;
     index = laser->variant + 524;
@@ -2561,7 +2561,7 @@ int LaserCurveInf::Init(void *data)
     {
     default:
         body.setArgFunc(BulletValueCurve);
-        body.userData = this;
+        body.userData = static_cast<LaserDataInf *>(this);
         slot->getLaser()->group->initSpriteScript(&body, bulletType + 145);
         hitWidthScale = 1.1f;
         break;
