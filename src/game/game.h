@@ -9,7 +9,7 @@ public:
     CTimer time;
     CTimer stageTime;
     int state30 = 0;
-    int state34 = 0;
+    int phaseStep = 0;
     ConfigInf config;
     struct {
         unsigned bit0 : 1;
@@ -61,7 +61,7 @@ public:
     bool isSuspended() { return state.suspended; }
     void setActiveEnding() { state.ending = 1; endingFrames = 0; }
     void resetClear() { state.clear = 0; }
-    void setStep(int n) { g_GameData.play.setStep(n); state34 = n; }
+    void setStep(int n) { g_GameData.play.setStep(n); phaseStep = n; }
     int getCount() { return time.Get(); }
     ReplayMode isReplay() { return playMode; }
     int isPaused() { return state.bit0 | state.loading; }

@@ -180,7 +180,7 @@ public:
     int facing = 0, tag = 0, layer = 0;
     float spriteAngle = 0, slowdown = 0, value40 = 0;
     unsigned motionIndex = 0;
-    int state48 = 0;
+    int pendingDamage = 0;
     float bombDamageRate = 0;
     int difficulty = 0, bombScript = 0, savedDirectionScript = 0;
     Vector2 size, hitSize;
@@ -200,9 +200,10 @@ public:
     EnemyItemInf drops;
     int deathSound = 0, deathScript = 0, deathGroup = 0;
     int flashWait = 0, state260 = 0, hitSound = 0;
-    int state268 = 0, hitTime = 0, bossIndex = 0;
+    int damageFrames = 0, killFrames = 0, bossIndex = 0;
     float noBulletRangeSq = 0;
-    int points = 10, deathSub = -1, state280 = 0, state284 = 0;
+    int points = 10, deathSub = -1;
+    struct { int step, weight; } phase = {0, 0};
     CTimer damageDelay, contactDelay, hitTimer;
     std::pmr::vector<ScriptInterruptInf> interrupts;
     EnemyFlags flags = {};
@@ -317,7 +318,7 @@ struct EnemyCtrlState {
     struct { unsigned hideTimer : 1; } state = {};
     int limit = 0;
     CTimer timer;
-    int state9c = 0, stateA0 = 0;
+    struct { int bomb, normal; } damage = {0, 0};
 };
 
 extern unsigned g_LastEnemyID;

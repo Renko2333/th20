@@ -192,8 +192,8 @@ public:
 };
 
 struct PlayerActionInf {
-    CTimer time, start, duration;
-    int hits = 0, displayed = 0, state38 = 0, state3c = 0;
+    CTimer time, displayTime, duration;
+    int lastHits = 0, displayed = 0, hits = 0, maxHits = 0;
     FVector position;
     SprtID sprite;
     bool dimmed = false;
@@ -203,9 +203,9 @@ struct PlayerActionInf {
     ~PlayerActionInf() { sprite.setErase(); }
     int isActive() { return time > 0; }
     void PerformHit(int frames);
-    int GetHits() { return state38; }
+    int GetHits() { return hits; }
     void addTime(int frames, int limit) {
-        if (state38 > 0) {
+        if (hits > 0) {
             if (time+frames < limit)
                 time += frames;
             else

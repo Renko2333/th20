@@ -1556,10 +1556,10 @@ int EnemyDataInf::Exec()
     case 500:
         size.x = getValueF(0);
         size.y = getValueF(1);
-        if (!state284)
+        if (!phase.weight)
         {
-            state284 = 1;
-            slot->getData()->addPhaseTotal(state284);
+            phase.weight = 1;
+            slot->getData()->addPhaseTotal(phase.weight);
         }
         break;
     case 501:
@@ -1567,23 +1567,23 @@ int EnemyDataInf::Exec()
         hitSize.y = getValueF(1);
         break;
     case 563:
-        if (!state284)
+        if (!phase.weight)
         {
-            state284 = getValueI(0);
-            if (state284 > 0)
-                slot->getData()->addPhaseTotal(state284);
+            phase.weight = getValueI(0);
+            if (phase.weight > 0)
+                slot->getData()->addPhaseTotal(phase.weight);
         }
-        else if (state284 == 1)
+        else if (phase.weight == 1)
         {
-            state284 = getValueI(0);
-            slot->getData()->addPhaseTotal(state284 - 1);
+            phase.weight = getValueI(0);
+            slot->getData()->addPhaseTotal(phase.weight - 1);
         }
         break;
     case 564:
-        if (state284 && state280 == g_GameData.getPhase())
+        if (phase.weight && phase.step == g_GameData.getPhase())
         {
-            slot->getData()->addPhaseCount(state284);
-            state284 = 0;
+            slot->getData()->addPhaseCount(phase.weight);
+            phase.weight = 0;
         }
         break;
     case 557:
@@ -2343,8 +2343,8 @@ int EnemyDataInf::Exec()
     case 524: {
         int section = getValueI(0);
         g_Game->setStep(section);
-        state280 = section;
-        state284 = 0;
+        phase.step = section;
+        phase.weight = 0;
         break;
     }
     case 534:

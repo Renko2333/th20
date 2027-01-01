@@ -767,10 +767,10 @@ int PlayerInf::MoveOption(PlayerOptionInf *option)
 void PlayerActionInf::Init(int index)
 {
     time = 0;
-    state38 = 0;
     hits = 0;
+    lastHits = 0;
     duration = 0;
-    start = 0;
+    displayTime = 0;
     setSlot(index);
     sprite = getUpgradeMenu()->getSprtGroup()->sprtNew("stone",14,-1,nullptr);
     sprite.setScale(0,0);
@@ -782,17 +782,17 @@ void PlayerActionInf::PerformHit(int frames)
     time += frames;
     if (time > 30)
         time = 30;
-    ++state38;
-    hits = state38;
-    if (state3c < hits)
-        state3c = hits;
+    ++hits;
+    lastHits = hits;
+    if (maxHits < lastHits)
+        maxHits = lastHits;
 }
 
 void PlayerActionInf::Calc()
 {
-    if (start > 0) {
-        start--;
-        if (start <= 0)
+    if (displayTime > 0) {
+        displayTime--;
+        if (displayTime <= 0)
             displayed = 0;
     }
     FVector pos1(0,0,0), pos2(0,0,0);
@@ -809,7 +809,7 @@ void PlayerActionInf::Calc()
     time--;
     if (time <= 0) {
         sprite.setScale(0,0);
-        state38 = 0;
+        hits = 0;
         time = 0;
     } else
         sprite.setScale(time.GetFloat()/30,1);
@@ -817,15 +817,15 @@ void PlayerActionInf::Calc()
 
 void PlayerActionInf::Draw()
 {
-    if (hits >= 1 && displayed < hits && isActive()) {
-        displayed = hits;
-        start = 120;
+    if (lastHits >= 1 && displayed < lastHits && isActive()) {
+        displayed = lastHits;
+        displayTime = 120;
     }
     if (displayed) {
         FVector pos(56,72,0);
         g_Ascii->setColor(0xffffff00);
         if (!isActive()) {
-            if (start % 6 < 3)
+            if (displayTime % 6 < 3)
                 g_Ascii->setColor(0xffffff00);
             else
                 g_Ascii->setColor(0x80808080);

@@ -184,7 +184,7 @@ void EnemyCtrlInf::Break()
             enemy->data.drops.Init();
             enemy->data.offset.x = 0;
             enemy->data.offset.y = 192;
-            enemy->data.state284 = 0;
+            enemy->data.phase.weight = 0;
             enemy->Die();
             for (auto &entry : enemy->data.sprites)
             {
@@ -353,8 +353,8 @@ int EnemyDataInf::Init()
 {
     motions.clear();
     motions.resize(1);
-    state268 = 20;
-    hitTime = 3;
+    damageFrames = 20;
+    killFrames = 3;
     hitSound = -1;
     deathScript = 0;
     deathScript = 0;
@@ -378,7 +378,7 @@ int EnemyDataInf::Init()
     interrupts.clear();
     sprites.resize(1);
     bombDamageRate = 1;
-    state284 = 0;
+    phase.weight = 0;
     return 0;
 }
 
@@ -484,7 +484,7 @@ int EnemyInf::Die()
     slot->getEnemy()->setLastAngle(angle);
     data.drops.Drop(getPosition(),isUnderBomb());
     if (isGivingReward()) {
-        getPlayer(0)->getAttackState()->PerformHit(data.hitTime);
+        getPlayer(0)->getAttackState()->PerformHit(data.killFrames);
         int rate[] = {100,150,200,250,300,400,500,600,700,800};
         int multiplier = rate[getPlayer(0)->getAttackState()->GetHits() >= 10 ? 9 : getPlayer(0)->getAttackState()->GetHits()];
         int value = data.points*multiplier/100;
@@ -539,7 +539,7 @@ int EnemyInf::Spawn(const EnemySpawnInf &info)
     data.parent = info.parent;
     if (info.life >= 1000)
         data.flags.highLife = 1;
-    data.state280 = g_GameData.getPhase();
+    data.phase.step = g_GameData.getPhase();
     Simulate();
     if (data.flags.boss) {
         ItemType item = data.drops.getItem();
@@ -857,9 +857,9 @@ char *EnemyInf::calcLifeInterrupt()
             data.life.setHitValue(data.life.getHP()-entry.life);
             data.life.SetBase(entry.life);
             if (data.life.getHP() <= entry.life) {
-                if (data.state284 && data.state280 == g_GameData.getPhase()) {
-                    slot->getData()->addPhaseCount(data.state284);
-                    data.state284 = 0;
+                if (data.phase.weight && data.phase.step == g_GameData.getPhase()) {
+                    slot->getData()->addPhaseCount(data.phase.weight);
+                    data.phase.weight = 0;
                 }
                 data.life = entry.life;
                 entry.life = -1;
@@ -891,9 +891,9 @@ char *EnemyInf::calcTimeInterrupt()
                     slot->getEnemy()->setField40(0);
                 } else if (slot->getCard()->isLocked() && slot->getCard()->isActive()) {
                     data.flags.timedOut = 0;
-                    slot->getData()->addPhaseCount(data.state284);
+                    slot->getData()->addPhaseCount(data.phase.weight);
                 }
-                data.state284 = 0;
+                data.phase.weight = 0;
                 return entry.timeSub;
             }
             break;
@@ -974,9 +974,9 @@ int EnemyDataInf::HitCheck()
         }
         if (onDamage)
             damage += (this->*onDamage)(damage);
-        if (state48 > 0) {
-            damage += state48;
-            state48 = 0;
+        if (pendingDamage > 0) {
+            damage += pendingDamage;
+            pendingDamage = 0;
         }
         if (slot->getPlayer()->GetState() == 2 || !slot->getPlayer()->GetState())
             damage /= 5;
@@ -986,9 +986,9 @@ int EnemyDataInf::HitCheck()
             if (bomb) {
                 int n = damage >= getHP()->getHP() ?
                     getHP()->getHP()+(damage-getHP()->getHP())/4 : damage;
-                slot->getEnemy()->stage.state9c += n;
+                slot->getEnemy()->stage.damage.bomb += n;
             } else
-                slot->getEnemy()->stage.stateA0 += damage;
+                slot->getEnemy()->stage.damage.normal += damage;
         }
         if (slot->getBombInf()->isActive() && bombDamageRate < 1) {
             if (damage && bombDamageRate <= 0)
@@ -996,7 +996,7 @@ int EnemyDataInf::HitCheck()
             damage = int(damage*bombDamageRate);
         }
         if (damage) {
-            getPlayer(0)->getAttackState()->addTime(state268,5);
+            getPlayer(0)->getAttackState()->addTime(damageFrames,5);
             if (slot->getCard()->isReduced())
                 damage /= 30;
             if (!flags.script.invulnerable && damageDelay <= 0)
@@ -1105,7 +1105,7 @@ void EnemyCtrlInf::Break(int tag)
                 enemy->data.drops.Init();
                 enemy->data.offset.x = 0;
                 enemy->data.offset.y = 192;
-                enemy->data.state284 = 0;
+                enemy->data.phase.weight = 0;
                 enemy->Die();
                 for (auto &entry : enemy->data.sprites)
                     entry.sprite.setErase();
@@ -1154,7 +1154,7 @@ void EnemyCtrlInf::BreakNoScript()
             enemy->data.drops.Init();
             enemy->data.offset.x = 0;
             enemy->data.offset.y = 192;
-            enemy->data.state284 = 0;
+            enemy->data.phase.weight = 0;
             enemy->data.deathSub = -1;
             enemy->Die();
             for (auto &entry : enemy->data.sprites)
@@ -1177,7 +1177,7 @@ void EnemyCtrlInf::BreakNormal()
                 enemy->data.drops.Init();
                 enemy->data.offset.x = 0;
                 enemy->data.offset.y = 192;
-                enemy->data.state284 = 0;
+                enemy->data.phase.weight = 0;
                 enemy->Die();
                 for (auto &entry : enemy->data.sprites)
                     entry.sprite.setErase();
@@ -1215,8 +1215,8 @@ int EnemyCtrlInf::Calc()
 {
     g_Sprt->setFieldIndex(player);
     int visited = 0;
-    stage.state9c = 0;
-    stage.stateA0 = 0;
+    stage.damage.bomb = 0;
+    stage.damage.normal = 0;
     if (stateCC > 0) {
         if (timer > 0) {
             timer--;
