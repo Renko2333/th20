@@ -1,50 +1,6 @@
 #pragma once
-
-struct PadKeyInf {
-    short shot = 0;
-    short bomb = 0;
-    short slow = 0;
-    short pause = 0;
-    short up = 0;
-    short down = 0;
-    short left = 0;
-    short right = 0;
-};
-
-struct PadKeyConfigInf {
-    PadKeyInf pad;
-    PadKeyInf xinput;
-    PadKeyInf keyboard;
-
-    PadKeyConfigInf() noexcept {
-        pad.shot = 0;
-        pad.bomb = 1;
-        pad.slow = 2;
-        pad.pause = 3;
-        pad.up = -1;
-        pad.down = -1;
-        pad.left = -1;
-        pad.right = -1;
-
-        xinput.shot = 0;
-        xinput.bomb = 1;
-        xinput.slow = 5;
-        xinput.pause = 10;
-        xinput.up = -1;
-        xinput.down = -1;
-        xinput.left = -1;
-        xinput.right = -1;
-
-        keyboard.shot = 'Z';
-        keyboard.bomb = 'X';
-        keyboard.slow = 0x10;
-        keyboard.pause = 0x1b;
-        keyboard.up = 0x26;
-        keyboard.down = 0x28;
-        keyboard.left = 0x25;
-        keyboard.right = 0x27;
-    }
-};
+#include "mapping.h"
+#include <climits>
 
 struct ConfigFlag {
     unsigned force16BitTextures : 1;
@@ -107,8 +63,8 @@ struct ConfigInf {
     unsigned char sizeIndex = 0;
     unsigned char option83[1] = {};
     ConfigFlag flags;
-    int windowX = (-2147483647 - 1);
-    int windowY = (-2147483647 - 1);
+    int windowX = INT_MIN;
+    int windowY = INT_MIN;
     int option90 = 1;
     unsigned char option94 = 0;
     unsigned char option95 = 0;

@@ -1,6 +1,6 @@
 #pragma once
 #include <dinput.h>
-#include "config.h"
+#include "mapping.h"
 #include "task.h"
 #include "pad.h"
 

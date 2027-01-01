@@ -418,11 +418,11 @@ unsigned GetJoyPad()
             unsigned buttons = state.Gamepad.wButtons;
             if (state.Gamepad.bLeftTrigger >= XINPUT_GAMEPAD_TRIGGER_THRESHOLD)
             {
-                buttons |= 0x10000;
+                buttons |= PAD_XINPUT_LEFT_TRIGGER;
             }
             if (state.Gamepad.bRightTrigger >= XINPUT_GAMEPAD_TRIGGER_THRESHOLD)
             {
-                buttons |= 0x20000;
+                buttons |= PAD_XINPUT_RIGHT_TRIGGER;
             }
             if (state.Gamepad.sThumbLY >= XINPUT_GAMEPAD_LEFT_THUMB_DEADZONE)
             {
@@ -976,11 +976,11 @@ unsigned PadSourceInf::read()
             unsigned buttons = xstate.Gamepad.wButtons;
             if (xstate.Gamepad.bLeftTrigger >= XINPUT_GAMEPAD_TRIGGER_THRESHOLD)
             {
-                buttons |= 0x10000;
+                buttons |= PAD_XINPUT_LEFT_TRIGGER;
             }
             if (xstate.Gamepad.bRightTrigger >= XINPUT_GAMEPAD_TRIGGER_THRESHOLD)
             {
-                buttons |= 0x20000;
+                buttons |= PAD_XINPUT_RIGHT_TRIGGER;
             }
             if (xstate.Gamepad.sThumbLY >= XINPUT_GAMEPAD_LEFT_THUMB_DEADZONE)
             {
