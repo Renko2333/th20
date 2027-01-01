@@ -143,7 +143,7 @@ int StoneYellowReimuInf::OnStoneAttack()
 
 int StoneYellowReimuInf::End()
 {
-    if (getWeaponStone(0)->getStoneState() == 2) {
+    if (getWeaponStone(0)->getStoneState() == WeaponStoneInf::Hit) {
         getBullet(0)->BreakArea(getPlayer(0)->getPosition(),32,0,99999,0);
         getLaser(0)->BreakCircle(getPlayer(0)->getPosition(),32,0,1);
         timer -= 200.f;

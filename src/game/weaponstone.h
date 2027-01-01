@@ -1,6 +1,6 @@
 #pragma once
 #include "player.h"
-#include "stone.h"
+#include "weapondata.h"
 #include "itemdata.h"
 
 // The slot numbers on unidentified virtual functions refer to the base class.
@@ -85,27 +85,6 @@ struct StoneGaugeInf {
 };
 
 int getStoneTime();
-StoneBaseInf *startStoneRedReimu();
-StoneBaseInf *startStoneRedReimu2();
-StoneBaseInf *startStoneRedMarisa();
-StoneBaseInf *startStoneRedMarisa2();
-StoneBaseInf *startStoneBlueReimu();
-StoneBaseInf *startStoneBlueReimu2();
-StoneBaseInf *startStoneBlueMarisa();
-StoneBaseInf *startStoneBlueMarisa2();
-
-StoneBaseInf *startStoneGreenReimu();
-StoneBaseInf *startStoneGreenReimu2();
-StoneBaseInf *startStoneGreenMarisa2();
-StoneBaseInf *startStoneGreenMarisa();
-
-StoneBaseInf *startStoneYellowReimu();
-StoneBaseInf *startStoneYellowReimu2();
-StoneBaseInf *startStoneYellowMarisa2();
-StoneBaseInf *startStoneYellowMarisa();
-
-using StoneFactory = StoneBaseInf *(*)();
-extern StoneFactory g_StoneTable[CHARACTER_COUNT][STONE_TYPE_COUNT];
 
 class WeaponStoneInf : public TaskInf {
 public:
@@ -119,10 +98,11 @@ public:
     StoneGaugeInf gauge;
     RenderMeshInf *mesh = nullptr;
     CTimer meshTime;
-    int state54 = 0;
+    enum AttackState { Idle, Attacking, Hit };
+    AttackState attackState = Idle;
     FVector position;
-    CTimer timer3;
-    float value74 = 0;
+    CTimer cancelTime;
+    float cancelRadius = 0;
     bool disabled = false;
     DECLARE_PLAYER_SLOT()
 
@@ -145,9 +125,9 @@ public:
     bool isStoneDisabled() { return disabled; }
     void setActive() { disabled = false; }
     void setDisabled() { disabled = true; }
-    bool isStoneActive() { return state54 == 1; }
-    int getStoneState() { return state54; }
-    void setState(int n) { state54 = n; }
+    bool isStoneActive() { return attackState == Attacking; }
+    AttackState getStoneState() { return attackState; }
+    void setState(AttackState n) { attackState = n; }
     StoneBaseInf *getStoneAttack() { return attack; }
     void addGauge(const FVector &pos, int n, ItemType type) { gauge.addGauge(pos,n,type); }
     Vector2 *getNarrowPoint(int level, int n) { return focused->getNarrowPoint(level,n); }

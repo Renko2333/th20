@@ -173,7 +173,7 @@ public:
     void SetFocusedType(int value) { focusedType = value; }
     void SetNormalType(int value) { normalType = value; }
     void SetAttackType(int value) { attackType = value; }
-    int getWeapon(int slot) {
+    int getWeapon(StoneSlot slot) {
         switch (slot) {
         default:
         case STONE_MAIN: return GetMainType();
@@ -192,7 +192,7 @@ public:
         }
     }
     void setMainEnabled(bool value) { mainEnabled = value; }
-    void setStoneEnabled(int slot, bool value) {
+    void setStoneEnabled(StoneSlot slot, bool value) {
         switch (slot) {
         default:
         case STONE_MAIN: setMainEnabled(value); break;
@@ -204,7 +204,7 @@ public:
     void setNarrowEnabled(bool value) { focusedEnabled = value; }
     void setWideEnabled(bool value) { normalEnabled = value; }
     void setSpecialEnabled(bool value) { attackEnabled = value; }
-    bool isEnabled(int slot) {
+    bool isEnabled(StoneSlot slot) {
         switch (slot) {
         default:
         case STONE_MAIN: return hasBaseStone();

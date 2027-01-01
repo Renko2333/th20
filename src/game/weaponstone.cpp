@@ -74,7 +74,7 @@ int WeaponStoneInf::Init(int index)
     createWeapons(MARISA);
     createWeapons(REIMU);
     timer = 0;
-    timer3 = 0;
+    cancelTime = 0;
     return 0;
 }
 
@@ -300,8 +300,8 @@ int WeaponStoneInf::Reset()
     timer = 0;
     meshTime = 0;
     mesh = nullptr;
-    timer3 = 0;
-    state54 = 0;
+    cancelTime = 0;
+    attackState = Idle;
     gauge.Reset();
     setActive();
 
@@ -336,7 +336,7 @@ void WeaponStoneInf::addPower(int n)
     {
         return;
     }
-    if (state54)
+    if (attackState)
     {
         return;
     }
@@ -350,7 +350,7 @@ void WeaponStoneInf::addPower(int n)
     if (getCharaData(0)->getStrikeGauge() >=
         getCharaData(0)->getStrikeGaugeLimit())
     {
-        if (!state54)
+        if (!attackState)
         {
             getCharaData(0)->setStrikeGauge(
                 getCharaData(0)->getStrikeGaugeLimit());
@@ -386,38 +386,38 @@ void WeaponStoneInf::startStoneAttack()
         -1,
         nullptr);
     main->Start();
-    state54 = 1;
+    attackState = Attacking;
 }
 
 int WeaponStoneInf::Calc()
 {
-    if (g_Game && g_Game->hasClearFlag() && state54)
+    if (g_Game && g_Game->hasClearFlag() && attackState)
     {
         sprite.sendInterrupt(1);
         sprite = 0;
-        state54 = 0;
+        attackState = Idle;
         main->End();
     }
     if (g_Game && g_Game->isActive() && g_Front && !g_Front->isMessage())
     {
-        bool cancel = getCharaData(0)->GetMainStone() != 5 &&
-                              getCharaData(0)->GetMainStone() != 7
+        bool cancel = getCharaData(0)->GetMainStone() != STONE_YELLOW2 &&
+                              getCharaData(0)->GetMainStone() != STONE_GREEN2
                           ? true
                           : false;
-        if (state54 == 2)
+        if (attackState == Hit)
         {
             if (!main->End())
             {
-                value74 = 128;
+                cancelRadius = 128;
                 if (cancel)
                 {
-                    timer3 = 60;
+                    cancelTime = 60;
                 }
                 goto finish;
             }
-            state54 = 1;
+            attackState = Attacking;
         }
-        if (state54 == 1)
+        if (attackState == Attacking)
         {
             if (!sprite.hasSprt())
             {
@@ -433,34 +433,34 @@ int WeaponStoneInf::Calc()
             if (main->OnStoneAttack())
             {
                 main->End();
-                if (getCharaData(0)->GetMainStone() == 6)
+                if (getCharaData(0)->GetMainStone() == STONE_GREEN)
                 {
                     cancel = false;
                 }
                 if (cancel)
                 {
-                    timer3 = 4;
+                    cancelTime = 4;
                 }
-                value74 = 24;
+                cancelRadius = 24;
             finish:
                 sprite.sendInterrupt(1);
                 sprite = 0;
-                state54 = 0;
+                attackState = Idle;
                 startEffectEnd();
                 getCharaData(0)->setStrikeGauge(0);
             }
         }
-        if (timer3 > 0 && cancel)
+        if (cancelTime > 0 && cancel)
         {
             getBullet(0)->BreakArea(
                 getPlayer(0)->getPosition(),
-                value74,
+                cancelRadius,
                 0,
                 99999,
                 0);
             getLaser(0)
-                ->BreakCircle(getPlayer(0)->getPosition(), value74, 0, 1);
-            timer3--;
+                ->BreakCircle(getPlayer(0)->getPosition(), cancelRadius, 0, 1);
+            cancelTime--;
         }
         main->CalcMain();
         focused->UpdateFocused();
@@ -634,7 +634,7 @@ void WeaponStoneInf::calcEffect()
 int WeaponStoneInf::End()
 {
     g_Sprt->setEraseGroup(SPRT_GROUP_AURA, false);
-    state54 = 0;
+    attackState = Idle;
     sprite.setErase();
     sprite = 0;
 

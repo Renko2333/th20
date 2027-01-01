@@ -1,5 +1,5 @@
 #include "core/stdafx.h"
-#include "weaponstone.h"
+#include "weapondata.h"
 
 StoneFactory g_StoneTable[CHARACTER_COUNT][STONE_TYPE_COUNT] =
 {

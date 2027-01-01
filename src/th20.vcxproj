@@ -275,6 +275,7 @@
     <ClInclude Include="game\stonemenu.h" />
     <ClInclude Include="game\title.h" />
     <ClInclude Include="game\trophy.h" />
+    <ClInclude Include="game\weapondata.h" />
     <ClInclude Include="game\weaponstone.h" />
     <ClInclude Include="pack\File.h" />
     <ClInclude Include="pack\IFile.h" />

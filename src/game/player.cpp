@@ -333,8 +333,8 @@ void PlayerInf::DeathHit()
 {
     getEnemy(0)->markBomb();
     slot->getCard()->ResetBonus();
-    if (getWeaponStone(0)->getStoneState() == 1) {
-        getWeaponStone(0)->setState(2);
+    if (getWeaponStone(0)->getStoneState() == WeaponStoneInf::Attacking) {
+        getWeaponStone(0)->setState(WeaponStoneInf::Hit);
         g_Sound.Play(45,0);
         setBarrierTime(4);
     } else {

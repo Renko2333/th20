@@ -93,7 +93,7 @@ void StoneYellowReimu2Inf::InitMain()
 
 void StoneYellowReimu2Inf::InitNarrow()
 {
-    if (getCharaData(0)->GetMainStone() != 5 || !getWeaponStone(0)->isStoneActive()) {
+    if (getCharaData(0)->GetMainStone() != STONE_YELLOW2 || !getWeaponStone(0)->isStoneActive()) {
         for (auto &id : yellowR2Sprites) {
             id.setErase();
             id = 0;
@@ -105,7 +105,7 @@ void StoneYellowReimu2Inf::InitNarrow()
 
 void StoneYellowReimu2Inf::InitWide()
 {
-    if (getCharaData(0)->GetMainStone() != 5 || !getWeaponStone(0)->isStoneActive()) {
+    if (getCharaData(0)->GetMainStone() != STONE_YELLOW2 || !getWeaponStone(0)->isStoneActive()) {
         for (auto &id : yellowR2Sprites) {
             id.setErase();
             id = 0;
