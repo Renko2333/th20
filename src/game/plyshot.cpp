@@ -322,7 +322,7 @@ int ShotInf::New(int id, int t, const FVector &pos, PlayerOptionInf *opt, int in
         move.getPosition().y += def->y;
     }
     group = slot->getPlayer()->GetShotGroup();
-    sprite = group->sprtNew(nullptr,def->sprite,-1,nullptr);
+    sprite = group->sprtNew(nullptr,def->sprite);
     auto spr = sprite.getSprt();
     switch (spr->flags.autoRotate) {
     case 1:
@@ -1126,7 +1126,7 @@ static void ShotHitValue(int) {}
 int ShotInf::HitSpark(const FVector &, const Vector2 *, float, float)
 {
     auto id = slot->getEffect()->getSprtGroup(EffectInf::MainGroup)->sprtNew("effect",148,move.getPosition(),
-        move.GetAngle()+g_GameRandom.GetRandSigned(PI/180*20)+PI,-1,nullptr);
+        move.GetAngle()+g_GameRandom.GetRandSigned(PI/180*20)+PI);
     auto spr = id.getSprt();
     spr->setRGBA_R(BYTE(g_GameRandom.Rand(128))+127);
     spr->setRGBA_G(BYTE(g_GameRandom.Rand(64))+64);
@@ -1150,14 +1150,14 @@ int ShotInf::HitSound(const FVector &pos, const Vector2 *, float, float)
 int ShotInf::HitGlint(const FVector &, const Vector2 *, float, float)
 {
     auto id = slot->getEffect()->getSprtGroup(EffectInf::MainGroup)->sprtNew("effect",148,move.getPosition(),
-        move.GetAngle()+g_EffectRandom.GetRandSigned(PI/180*20),-1,nullptr);
+        move.GetAngle()+g_EffectRandom.GetRandSigned(PI/180*20));
     return Hit();
 }
 
 int ShotInf::HitLargeGlint(const FVector &, const Vector2 *, float, float)
 {
     auto id = slot->getEffect()->getSprtGroup(EffectInf::MainGroup)->sprtNew("effect",148,move.getPosition(),
-        move.GetAngle()+g_EffectRandom.GetRandSigned(PI/180*20),-1,nullptr);
+        move.GetAngle()+g_EffectRandom.GetRandSigned(PI/180*20));
     auto spr = id.getSprt();
     spr->setInterpScale(20,0,{1,1},{3,3});
     spr->setRGBA_R(BYTE(g_EffectRandom.Rand(128))+127);
@@ -1276,7 +1276,7 @@ int ShotInf::HitBeam(const FVector &pos, const Vector2 *extent, float rotation, 
         p.z = 0;
         v.z = 0;
         SprtID id;
-        id = group->sprtNew(nullptr,def->hitSprite,p,0,-1,nullptr);
+        id = group->sprtNew(nullptr,def->hitSprite,p);
         slot->getEffect()->addSprite(id);
         id.setRotateZ(move.GetAngle());
         id.getSprt()->setInterpPosition(20,4,zeroVector,v);

@@ -58,7 +58,7 @@ void StoneBlueReimu2Inf::Start()
     sprite.setErase();
     y = 448;
     FVector pos(0,y,0);
-    sprite = getPlayer(0)->getSprtGroup()->sprtNew("pl00",25,pos,0,-1,nullptr);
+    sprite = getPlayer(0)->getSprtGroup()->sprtNew("pl00",25,pos);
 }
 
 int StoneBlueReimu2Inf::OnStoneAttack()

@@ -449,7 +449,7 @@ int StoneMenuInf::Calc()
                 FVector pos = cursor.getOffset();
                 if (slot == Main)
                     pos.y += 20;
-                label = group->sprtNew("stone",26,pos,0,-1,nullptr);
+                label = group->sprtNew("stone",26,pos);
                 choice.SetCount(slot == Main ? MAIN_STONE_COUNT : STONE_TYPE_COUNT);
                 choice.setLoop(1);
                 selected = g_Score->getUserStone(slot-1,getCharaData(0)->getCharacter());

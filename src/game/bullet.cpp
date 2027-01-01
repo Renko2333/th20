@@ -815,7 +815,7 @@ PlayerHitResult EtamaInf::calcPlayerHit(int grazeOnly)
             if (effect.hasSprt())
                 effect.sendInterrupt(1);
             if (clearScript >= 0) {
-                auto spr = slot->getBullet()->getSprtGroup()->sprtNew(nullptr,clearScript,position,0,-1,nullptr).getSprt();
+                auto spr = slot->getBullet()->getSprtGroup()->sprtNew(nullptr,clearScript,position).getSprt();
                 if (flags.clearMode == 1)
                     spr->sendInterrupt3();
                 FVector offset = velocity*g_GameSpeed.Get()*10;
@@ -1360,7 +1360,7 @@ int EtamaInf::Break(int drop)
     if (!flags.hidden) {
         if (clearScript >= 0) {
             slot->getBullet()->setBulletEffect(this->index,
-                slot->getBullet()->getSprtGroup()->sprtNew("bullet",clearScript,position,0,-1,nullptr));
+                slot->getBullet()->getSprtGroup()->sprtNew("bullet",clearScript,position));
             if (flags.clearMode == 1)
                 slot->getBullet()->getEffect(this->index).sendInterrupt3();
             if (flags.clearMode == 2) {
@@ -1651,7 +1651,7 @@ int BulletInf::MakeOne(EtamaFireInf *shot, std::shared_ptr<EtamaArgInf> pattern,
     bullet->flags.circle = 1;
     bullet->sprite->flags.origin = 1;
     if (g_BulletTypes[shot->type].effect)
-        bullet->effect = slot->getBullet()->group->sprtNew(nullptr,g_BulletTypes[shot->type].effect,bullet->position,0,-1,nullptr);
+        bullet->effect = slot->getBullet()->group->sprtNew(nullptr,g_BulletTypes[shot->type].effect,bullet->position);
     bullet->info = &g_BulletTypes[shot->type];
     bullet->color = 0xffd08080;
     switch (g_BulletTypes[shot->type].clearType) {
@@ -1916,7 +1916,7 @@ void EtamaInf::Exec()
                 sprite->flags.origin = 1;
                 effect.setErase();
                 if (g_BulletTypes[op->i0].effect)
-                    effect = slot->getBullet()->group->sprtNew(nullptr,g_BulletTypes[op->i0].effect,position,0,-1,nullptr);
+                    effect = slot->getBullet()->group->sprtNew(nullptr,g_BulletTypes[op->i0].effect,position);
                 switch (g_BulletTypes[type].clearType) {
                 case 0: clearScript = variant*2+6; break;
                 case 1: clearScript = variant < 8 ? clearScripts[variant] : 0; break;

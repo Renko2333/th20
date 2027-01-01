@@ -987,8 +987,8 @@ class SprtGroupInf
     SprtID sprtNew(const char *name, int script, int layer = -1, SprtInf **out = nullptr);
     SprtID sprtNew(const char *name, int script, const FVector *pos, float angle, int layer,
                    int options, SprtInf **out);
-    SprtID sprtNew(const char *expected, int script, const FVector &pos, float angle, int layer,
-                   SprtInf **out)
+    SprtID sprtNew(const char *expected, int script, const FVector &pos,
+                   float angle = 0, int layer = -1, SprtInf **out = nullptr)
     {
         return sprtNew(expected, script, &pos, angle, layer, 0, out);
     }

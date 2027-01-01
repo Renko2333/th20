@@ -86,13 +86,13 @@ void endItem(int index)
 int ItemDataInf::NewEffect()
 {
     if (type == ITEM_LIFE_PIECE || type == ITEM_BOMB_PIECE || type == ITEM_BOMB_PIECE_ALT || type == ITEM_LIFE || type == ITEM_BOMB) {
-        slot->getEffect()->getSprtGroup(EffectInf::MainGroup)->sprtNew("effect",94,position,0,-1,nullptr);
+        slot->getEffect()->getSprtGroup(EffectInf::MainGroup)->sprtNew("effect",94,position);
         if (type == ITEM_LIFE_PIECE || type == ITEM_LIFE)
             g_Sound.Play(74,0);
         else
             g_Sound.Play(48,0);
     } else if (type == ITEM_POWER || type == ITEM_POINT) {
-        slot->getEffect()->getSprtGroup(EffectInf::MainGroup)->sprtNew("effect",94,position,0,-1,nullptr);
+        slot->getEffect()->getSprtGroup(EffectInf::MainGroup)->sprtNew("effect",94,position);
         if (sound >= 0) {
             g_Sound.Play(sound,0);
         }

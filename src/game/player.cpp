@@ -340,7 +340,7 @@ void PlayerInf::DeathHit()
     } else {
         if (!flags.state3)
             g_Sound.Play(2,0);
-        slot->getEffect()->getSprtGroup(EffectInf::MainGroup)->sprtNew("effect",22,getPosition(),0,-1,nullptr);
+        slot->getEffect()->getSprtGroup(EffectInf::MainGroup)->sprtNew("effect",22,getPosition());
         slot->getCard()->ResetBonus();
         timer = 0;
         SetState(HitPending);
@@ -772,7 +772,7 @@ void PlayerActionInf::Init(int index)
     duration = 0;
     displayTime = 0;
     setSlot(index);
-    sprite = getUpgradeMenu()->getSprtGroup()->sprtNew("stone",14,-1,nullptr);
+    sprite = getUpgradeMenu()->getSprtGroup()->sprtNew("stone",14);
     sprite.setScale(0,0);
     dimmed = false;
 }

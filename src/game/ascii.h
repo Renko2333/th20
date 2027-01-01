@@ -110,7 +110,7 @@ public:
     void ShowLoading(float x, float y) {
         FVector pos(x * 2, y * 2, 0);
         if (loading2 == 0)
-            loading2 = getSprtGroup()->sprtNew(nullptr, 17, pos, 0, -1, nullptr);
+            loading2 = getSprtGroup()->sprtNew(nullptr, 17, pos);
     }
     void setColor(DWORD value) { color = value; }
     void setColor2(DWORD value) { color2 = value; }

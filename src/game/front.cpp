@@ -1615,8 +1615,7 @@ void MsgInf::sprtNewMessage(float x, float y, float width, int style)
 {
     eraseBubble();
     FVector pos(x, y, 0);
-    bubble = g_Front->getSprtGroup()->sprtNew("front", 270 + style, pos, 0, -1,
-                                            nullptr);
+    bubble = g_Front->getSprtGroup()->sprtNew("front", 270 + style, pos);
     int i = 0;
     SprtInf *part;
     do

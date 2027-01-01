@@ -156,7 +156,7 @@ int StoneYellowMarisa2Inf::OnStoneAttack()
 int StoneYellowMarisa2Inf::End()
 {
     timer4 = 60;
-    yellowM2Aura = getPlayer(0)->getSprtGroup()->sprtNew("pl01",27,getPlayer(0)->getPosition(),0,-1,nullptr);
+    yellowM2Aura = getPlayer(0)->getSprtGroup()->sprtNew("pl01",27,getPlayer(0)->getPosition());
     return StoneBaseInf::End();
 }
 

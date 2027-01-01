@@ -214,7 +214,7 @@ void StoneEnemyInf::Start(EnemyID id, int index)
     enemy = id;
     timer = 0;
     color = StoneColor(index);
-    effect = getEnemy(0)->getSprtGroup(EnemyCtrlInf::FirstScriptGroup)->sprtNew("enemy",index+319,FVector(0,0,0),0,-1,nullptr);
+    effect = getEnemy(0)->getSprtGroup(EnemyCtrlInf::FirstScriptGroup)->sprtNew("enemy",index+319,FVector(0,0,0));
     EffectParam param;
     param.position = enemy.getPosition();
     param.angle = 0;

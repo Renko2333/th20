@@ -156,7 +156,7 @@ int StoneYellowReimu2Inf::OnStoneAttack()
 int StoneYellowReimu2Inf::End()
 {
     timer4 = 60;
-    yellowR2Aura = getPlayer(0)->getSprtGroup()->sprtNew("pl00",31,getPlayer(0)->getPosition(),0,-1,nullptr);
+    yellowR2Aura = getPlayer(0)->getSprtGroup()->sprtNew("pl00",31,getPlayer(0)->getPosition());
     return StoneBaseInf::End();
 }
 
