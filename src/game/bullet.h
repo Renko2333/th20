@@ -60,9 +60,14 @@ enum EtamaActionSlot {
 
 struct EtamaFuncInf {
     CTimer time;
-    float value10 = 0, value14 = 0;
-    FVector pos, speed;
-    int state30 = 0, state34 = 0, state38 = 0, state3c = 0;
+    float speed = 0, angle = 0;
+    FVector pos, velocity;
+    union {
+        struct { int interval, limit, count, mode; } change = {0, 0, 0, 0};
+        struct { int duration, mode; } motion;
+        struct { int count, limit, sides, bounceSides; } border;
+        int checkReturn;
+    };
 };
 
 struct EtamaFlags {
