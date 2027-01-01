@@ -18,7 +18,6 @@ inline float getRelativeAngle(const FVector &a, const FVector &b)
 }
 float getPolarAngle(const FVector &v);
 void setPolar(FVector *v, float angle, float x, float y);
-int getLineEquation(float *slope, float *intercept, float x1, float y1, float x2, float y2);
 bool isHitLineLine(float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4);
 int findLineCircle(float *nearHit, float *farHit, const FVector &origin, float angle,
               const FVector &center, float radius);
@@ -52,7 +51,6 @@ bool isHitRectPolygon(float x, float y, float width, float height, float angle,
                  float cx, float cy, float radius, float rotation, int count);
 bool isHitRectStar(float x, float y, float width, float height, float angle,
                  float cx, float cy, float radius, float inner, float rotation, int count);
-bool isHitRectVertices(float x, float y, float width, float height, float angle, const Vector2 *points);
 bool isHitRectRect(float x, float y, float width, float height, float angle,
               float x2, float y2, float w2, float h2, float angle2);
 

@@ -322,7 +322,7 @@ void setPolar(FVector *v, float angle, float x, float y)
     v->y = std::sin(angle) * y;
 }
 
-int getLineEquation(float *slope, float *intercept, float x1, float y1, float x2, float y2)
+static int getLineEquation(float *slope, float *intercept, float x1, float y1, float x2, float y2)
 {
     if (getAbs(x2-x1) < 0.01f) {
         *slope = 0;
@@ -692,9 +692,11 @@ bool isHitRectStar(float x, float y, float width, float height, float angle,
     return false;
 }
 
-bool isHitRectVertices(float x, float y, float width, float height, float angle, const Vector2 *points)
+using RectPoints = Vector2[4];
+
+static bool isHitRectVertices(float x, float y, float width, float height, float angle, const RectPoints &points)
 {
-    Vector2 p[4];
+    RectPoints p;
     p[0].x = points[0].x - x;
     p[0].y = points[0].y - y;
     p[1].x = points[1].x - x;
@@ -721,7 +723,7 @@ static constexpr int rectEdges[][2] = {{0,1}, {1,2}, {2,3}, {3,0}};
 bool isHitRectRect(float x, float y, float width, float height, float angle,
               float x2, float y2, float w2, float h2, float angle2)
 {
-    Vector2 a[4], b[4];
+    RectPoints a, b;
     if (getDistance(x,x2,y,y2) >= getDistance(width/2,height/2) + getDistance(w2/2,h2/2))
         return false;
     a[0].x = -width/2;
@@ -769,7 +771,7 @@ bool isHitRectRect(float x, float y, float width, float height, float angle,
 int findLineRect(FVector *first, FVector *last, const FVector &origin, float angle,
              float x, float y, float width, float height, float rotation)
 {
-    Vector2 p[4];
+    RectPoints p;
     Vector2 line[3];
     p[0].x = -width/2;
     p[0].y = -height/2;
