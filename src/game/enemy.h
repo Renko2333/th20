@@ -1,6 +1,6 @@
 #pragma once
 #include "playdata.h"
-#include "../script/sptcmd.h"
+#include "../script/sptlib.h"
 #include "enemyid.h"
 #include "itemdata.h"
 #include "etama.h"

@@ -1,5 +1,5 @@
 #include "core/stdafx.h"
-#include "sptcmd.h"
+#include "sptlib.h"
 #include "../core/main.h"
 #include <algorithm>
 #include <cstdint>

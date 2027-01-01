@@ -1,5 +1,5 @@
 #include "core/stdafx.h"
-#include "sptcmd.h"
+#include "sptlib.h"
 #include "../core/main.h"
 #include "../core/memory.h"
 #include "../core/random.h"
@@ -235,7 +235,7 @@ float SptBaseInf::getValueFPop(int index, float value)
 
 int SptBaseInf::runSub(SptBaseInf *target, int first, int name)
 {
-    auto cmd = getOp();
+    const auto *cmd = getOp();
     int offset = cmd->i[0]+first*4+4;
     int saved = 0;
     int oldTop = target->stack.GetTop();

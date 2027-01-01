@@ -582,7 +582,7 @@ int EnemyDataInf::ExecEnemy()
 {
     if (slot->getEnemy()->getEnemyCount() >= slot->getEnemy()->GetLimit())
         return 0;
-    auto cmd = owner->getOp();
+    const auto *cmd = owner->getOp();
     int first = (cmd->i[0] + 4) / 4;
     EnemySpawnInf info;
     info.position.x = getValueF(1, cmd->f[first]);
@@ -606,7 +606,7 @@ int EnemyDataInf::ExecEnemy()
     info.item = ItemType(getValueI(5, cmd->i[first + 4]));
     info.params = params;
     info.parent = owner->getID();
-    slot->getEnemy()->Spawn((char *)&cmd->i[1], info,
+    slot->getEnemy()->Spawn((const char *)&cmd->i[1], info,
                             flags.linkChildren ? owner : nullptr);
     return 0;
 }
@@ -1986,7 +1986,7 @@ int EnemyDataInf::Exec()
         auto [emitter, arg] = getEtamaEdit(index);
         if (arg->steps.size() < step + 1)
             arg->steps.resize(step + 1);
-        arg->steps[step].script = (char *)&cmd->i[3];
+        arg->steps[step].script = (const char *)&cmd->i[3];
         break;
     }
     case 700: {
@@ -2012,7 +2012,7 @@ int EnemyDataInf::Exec()
         time = 0;
         break;
     case 514: {
-        auto sub = (char *)&cmd->i[4];
+        auto sub = (const char *)&cmd->i[4];
         if (g_GameData.isSpellPractice() && flags.boss)
         {
             if (!bossIndex)
@@ -2044,12 +2044,12 @@ int EnemyDataInf::Exec()
         break;
     }
     case 521: {
-        auto sub = (char *)&cmd->i[2];
+        auto sub = (const char *)&cmd->i[2];
         owner->setInterruptTime(getValueI(0), sub);
         break;
     }
     case 550:
-        deathSub = owner->GetResource()->findSub((char *)&cmd->i[1]);
+        deathSub = owner->GetResource()->findSub((const char *)&cmd->i[1]);
         break;
     case 613:
         slot->getBullet()->BreakAll(0);
@@ -2441,7 +2441,7 @@ int EnemyDataInf::Exec()
     }
     case 800: {
         auto enemy = slot->getEnemy()->getEnemy(getValueI(0));
-        auto sub = (char *)&cmd->i[2];
+        auto sub = (const char *)&cmd->i[2];
         if (enemy)
         {
             enemy->KillThreads();

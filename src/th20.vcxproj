@@ -286,6 +286,7 @@
     <ClInclude Include="resource.h" />
     <ClInclude Include="script\sptcmd.h" />
     <ClInclude Include="script\sptfile.h" />
+    <ClInclude Include="script\sptlib.h" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="th20.rc" />
