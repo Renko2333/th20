@@ -94,12 +94,12 @@ void MotherInf::cameraApply(CameraInf *cam)
 
 void MotherInf::cameraCalc(CameraInf *cam, D3DVIEWPORT9 *vp)
 {
-    FVector eye(float(vp->X) + float(vp->Width) / 2, float(vp->Y) + float(vp->Height) / 2,
-                float(vp->Height / 2) / tanf(cam->fov / 2));
-    FVector target(float(cam->viewport.X) + float(cam->viewport.Width) / 2,
-                   float(cam->viewport.Y) + float(cam->viewport.Height) / 2, 0);
-    FVector up(0, -1, 0);
-    D3DXMatrixLookAtLH(&cam->view, (D3DXVECTOR3 *)&eye, (D3DXVECTOR3 *)&target, (D3DXVECTOR3 *)&up);
+    D3DXVECTOR3 eye(float(vp->X) + float(vp->Width) / 2, float(vp->Y) + float(vp->Height) / 2,
+                    float(vp->Height / 2) / tanf(cam->fov / 2));
+    D3DXVECTOR3 target(float(cam->viewport.X) + float(cam->viewport.Width) / 2,
+                       float(cam->viewport.Y) + float(cam->viewport.Height) / 2, 0);
+    D3DXVECTOR3 up(0, -1, 0);
+    D3DXMatrixLookAtLH(&cam->view, &eye, &target, &up);
     D3DXMatrixPerspectiveFovLH(&cam->projection, cam->fov, float(vp->Width) / float(vp->Height), 1, 10000);
 }
 
