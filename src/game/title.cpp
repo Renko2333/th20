@@ -134,7 +134,7 @@ int TitleInf::drawFunc(void *p)
     return static_cast<TitleInf *>(p)->Draw();
 }
 
-void TitleInf::setState(int next)
+void TitleInf::setState(State next)
 {
     previous = state;
     state = next;
@@ -186,7 +186,7 @@ void TitleInf::sendInterruptNow(int i, int event)
 
 int TitleInf::SelectCard(int n)
 {
-    for (int i = 0; i < 5; ++i)
+    for (int i = 0; i < SpellSlotCount; ++i)
     {
         if (i == n)
         {
@@ -262,7 +262,7 @@ int TitleInf::Calc()
         return FUNC_NEXT;
     }
 
-    if (state == 1)
+    if (state == MainMenu)
     {
         g_GameData.incrementDemoCount();
 
@@ -321,7 +321,7 @@ int TitleInf::Calc()
 
     switch (state)
     {
-        case 0:
+        case Initialize:
         {
             g_CancelScreen = 0;
             g_ExtraGalleryMode = -1;
@@ -345,7 +345,7 @@ int TitleInf::Calc()
                 select.SetCount(TITLE_COUNT);
                 select = TITLE_START;
                 select.push();
-                setState(15);
+                setState(Ranking);
                 g_TitleMode = TITLE_MODE_MAIN;
                 draw->setFuncActive();
                 goto ranking;
@@ -375,7 +375,7 @@ int TitleInf::Calc()
 
             if (g_TitleMode == TITLE_MODE_FIRST)
             {
-                setState(1);
+                setState(MainMenu);
                 g_TitleMode = TITLE_MODE_MAIN;
             }
             else if (g_TitleMode == TITLE_MODE_MAIN)
@@ -385,7 +385,7 @@ int TitleInf::Calc()
                     select = TITLE_EXTRA;
                 }
 
-                setState(1);
+                setState(MainMenu);
                 goto mainMenu;
             }
             else if (g_TitleMode == TITLE_MODE_REPLAY)
@@ -394,7 +394,7 @@ int TitleInf::Calc()
                 select.SetCount(TITLE_COUNT);
                 select = TITLE_REPLAY;
                 select.push();
-                setState(12);
+                setState(ReplayList);
                 g_TitleMode = TITLE_MODE_MAIN;
                 draw->setFuncActive();
                 goto replayMenu;
@@ -406,7 +406,7 @@ int TitleInf::Calc()
                 select = TITLE_PLAYER_DATA;
                 select.push();
                 select.SetCount(10);
-                select = 2;
+                select = Trophies;
                 select.push();
                 g_GameData.setCharacter(galleryPlayer);
                 g_GameData.setWeaponType(galleryStone);
@@ -417,7 +417,7 @@ int TitleInf::Calc()
                 screenNew(SCREEN_HOLD, 30, 0, 0, 0);
                 sprtNew(0);
                 sendInterrupt3(0);
-                setState(23);
+                setState(TrophyList);
                 g_TitleMode = TITLE_MODE_MAIN;
                 draw->setFuncActive();
                 goto gallery;
@@ -427,7 +427,7 @@ int TitleInf::Calc()
                 screenNew(SCREEN_HOLD, 30, 0, 0, 0);
                 sprtNew(0);
                 sendInterrupt3(0);
-                setState(6);
+                setState(ChoosePlayer);
                 draw->setFuncActive();
                 goto character;
             }
@@ -436,13 +436,13 @@ int TitleInf::Calc()
                 screenNew(SCREEN_HOLD, 30, 0, 0, 0);
                 sprtNew(0);
                 sendInterrupt3(0);
-                setState(5);
+                setState(ChooseRank);
                 draw->setFuncActive();
                 goto difficulty;
             }
         }
 
-        case 1:
+        case MainMenu:
         {
         mainMenu:
             draw->setFuncActive();
@@ -450,127 +450,127 @@ int TitleInf::Calc()
             break;
         }
 
-        case 3:
+        case Options:
         {
             SelectOption();
             break;
         }
 
-        case 2:
+        case LeaveTitle:
         {
             g_Mother.setScreenMode(SCENE_EXIT);
             g_Mother.MusicStop();
             break;
         }
 
-        case 9:
+        case StopMusic9:
         {
             g_Mother.MusicStop();
             break;
         }
 
-        case 5:
+        case ChooseRank:
         {
         difficulty:
             SelectRank();
             break;
         }
 
-        case 6:
+        case ChoosePlayer:
         {
         character:
             SelectPlayer();
             break;
         }
 
-        case 7:
+        case ChooseWeapon:
         {
             SelectWeapon();
             break;
         }
 
-        case 8:
+        case StageList:
         {
             SelectStageList();
             break;
         }
 
-        case 14:
+        case MusicRoom:
         {
             SelectMusic();
             break;
         }
 
-        case 18:
+        case StageGroup:
         {
             SelectStageGroup();
             break;
         }
 
-        case 19:
+        case SpellGroup:
         {
             SelectSpellStage();
             break;
         }
 
-        case 20:
+        case SpellCard:
         {
             SelectSpellCard();
             break;
         }
 
-        case 12:
+        case ReplayList:
         {
         replayMenu:
             SelectReplay();
             break;
         }
 
-        case 13:
+        case StopMusic13:
         {
             g_Mother.MusicStop();
             break;
         }
 
-        case 10:
+        case RecordMenu:
         {
             SelectResultPlayer();
             break;
         }
 
-        case 11:
+        case Records:
         {
             SelectResult();
             break;
         }
 
-        case 17:
+        case Help:
         {
             SelectHelp();
             break;
         }
 
-        case 15:
+        case Ranking:
         {
         ranking:
             SelectRanking();
             break;
         }
 
-        case 16:
+        case SaveReplay:
         {
             SelectSave();
             break;
         }
 
-        case 23:
+        case TrophyList:
         {
         gallery:
             SelectTrophy();
             break;
         }
 
-        case 24:
+        case Finished:
         {
             Finish();
         }
@@ -578,14 +578,14 @@ int TitleInf::Calc()
 
     timer++;
 
-    if (timer2 > 0)
+    if (shakeTime > 0)
     {
-        timer2--;
+        shakeTime--;
     }
 
-    if (timer3 > 0)
+    if (flashTime > 0)
     {
-        timer3--;
+        flashTime--;
     }
 
     return FUNC_NEXT;
@@ -600,56 +600,56 @@ int TitleInf::Draw()
 
     switch (state)
     {
-        case 1:
+        case MainMenu:
         {
             SelectTitleDraw();
             break;
         }
 
-        case 12:
+        case ReplayList:
         {
             SelectReplayDraw();
             break;
         }
 
-        case 11:
+        case Records:
         {
             SelectResultDraw();
             break;
         }
 
-        case 15:
+        case Ranking:
         {
             SelectRankingDraw();
             break;
         }
 
-        case 16:
+        case SaveReplay:
         {
             SelectSaveDraw();
             break;
         }
 
-        case 8:
+        case StageList:
         {
             SelectStageListDraw();
             break;
         }
 
-        case 14:
+        case MusicRoom:
         {
             SelectMusicDraw();
             break;
         }
 
-        case 19:
-        case 20:
+        case SpellGroup:
+        case SpellCard:
         {
             SelectSpellStageDraw();
             break;
         }
 
-        case 23:
+        case TrophyList:
         {
             SelectTrophyDraw();
         }
@@ -676,7 +676,7 @@ int TitleInf::SelectOption()
         {
             if (!g_Option)
             {
-                setState(1);
+                setState(MainMenu);
                 selectItem(0);
             }
         }
@@ -711,7 +711,7 @@ int TitleInf::SelectHelp()
                 logo.sendInterrupt1();
                 logo = 0;
                 sendInterrupt1(45);
-                setState(1);
+                setState(MainMenu);
                 DeleteTask(g_Help);
             }
         }
@@ -749,7 +749,7 @@ int TitleInf::SelectTitleDraw()
             for (int i = 0; i < TITLE_COUNT; ++i)
             {
                 saved = pos;
-                ApplyMenuColor(pos, i, select, timer3.Get(), timer2.Get());
+                ApplyMenuColor(pos, i, select, flashTime.Get(), shakeTime.Get());
                 g_Ascii->Printf(pos, mainMenuNames[i]);
                 pos = saved;
                 pos.y += 23;
@@ -891,7 +891,7 @@ int TitleInf::SelectTitle()
                     selectItem(31);
                 }
 
-                if (previous != 3)
+                if (previous != Options)
                 {
                     selectItem(0);
                 }
@@ -953,7 +953,7 @@ int TitleInf::SelectTitle()
             if (select.Passed())
             {
                 g_Sound.Play(10, 0);
-                timer2 = 8;
+                shakeTime = 8;
             }
 
             if (PAD_PRESS(0, PAD_CANCEL))
@@ -971,7 +971,7 @@ int TitleInf::SelectTitle()
 
             if (PAD_PRESS(0, PAD_CONFIRM))
             {
-                timer3 = 30;
+                flashTime = 30;
 
                 switch (select.Get())
                 {
@@ -1054,7 +1054,7 @@ int TitleInf::SelectTitle()
                     {
                         g_GameData.setMode(GameDataInf::Normal);
                         sendInterrupt3(0);
-                        setState(5);
+                        setState(ChooseRank);
                         select.push();
                         select = lastDifficulty;
                         g_GameData.setRank(lastDifficulty);
@@ -1065,7 +1065,7 @@ int TitleInf::SelectTitle()
                     {
                         g_GameData.setMode(GameDataInf::Normal);
                         sendInterrupt3(0);
-                        setState(5);
+                        setState(ChooseRank);
                         select.push();
                         g_GameData.setRank(4);
                         select = 0;
@@ -1079,7 +1079,7 @@ int TitleInf::SelectTitle()
                         select.push();
                         select = lastDifficulty;
                         g_GameData.setRank(lastDifficulty);
-                        setState(5);
+                        setState(ChooseRank);
                         break;
                     }
 
@@ -1087,7 +1087,7 @@ int TitleInf::SelectTitle()
                     {
                         g_GameData.setMode(GameDataInf::SpellPractice);
                         sendInterrupt3(0);
-                        setState(6);
+                        setState(ChoosePlayer);
                         select.push();
                         select = selection.character;
                         g_GameData.setCharacter(selection.character);
@@ -1097,7 +1097,7 @@ int TitleInf::SelectTitle()
                     case TITLE_REPLAY:
                     {
                         sendInterrupt3(0);
-                        setState(12);
+                        setState(ReplayList);
                         select.push();
                         break;
                     }
@@ -1105,7 +1105,7 @@ int TitleInf::SelectTitle()
                     case TITLE_PLAYER_DATA:
                     {
                         sendInterrupt3(0);
-                        setState(10);
+                        setState(RecordMenu);
                         select.push();
                         select = 0;
                         break;
@@ -1114,7 +1114,7 @@ int TitleInf::SelectTitle()
                     case TITLE_MUSIC:
                     {
                         sendInterrupt3(0);
-                        setState(14);
+                        setState(MusicRoom);
                         select.push();
                         break;
                     }
@@ -1122,7 +1122,7 @@ int TitleInf::SelectTitle()
                     case TITLE_OPTION:
                     {
                         sendInterrupt3(0);
-                        setState(3);
+                        setState(Options);
                         select.push();
                         break;
                     }
@@ -1130,14 +1130,14 @@ int TitleInf::SelectTitle()
                     case TITLE_MANUAL:
                     {
                         sendInterrupt3(0);
-                        setState(17);
+                        setState(Help);
                         select.push();
                         break;
                     }
 
                     case TITLE_QUIT:
                     {
-                        setState(2);
+                        setState(LeaveTitle);
                     }
                 }
             }
@@ -1160,7 +1160,7 @@ int TitleInf::SelectResultPlayer()
                 logo = g_Ascii->getSprtGroup()->sprtNew(nullptr, 19);
             }
 
-            select.SetCount(3);
+            select.SetCount(RecordViewCount);
             select.setLoop(1);
             sendInterrupt1(menu);
             sprtNew(menu);
@@ -1238,15 +1238,15 @@ int TitleInf::SelectResultPlayer()
 
                 switch (select.Get())
                 {
-                    case 2:
+                    case Trophies:
                     {
-                        setState(23);
+                        setState(TrophyList);
                         break;
                     }
 
                     default:
                     {
-                        setState(11);
+                        setState(Records);
                     }
                 }
 
@@ -1261,10 +1261,10 @@ int TitleInf::SelectResultPlayer()
             if (timer >= 6)
             {
                 sendInterrupt1(46);
-                setState(1);
+                setState(MainMenu);
                 logo.sendInterrupt1();
                 logo = 0;
-                setState(1);
+                setState(MainMenu);
                 select.pop();
             }
         }
@@ -1452,7 +1452,7 @@ int TitleInf::SelectStageList()
             if (timer >= 40)
             {
                 select.push();
-                setState(2);
+                setState(LeaveTitle);
                 g_GameData.setStage(select.Get() + 1);
                 g_ExtraGalleryMode = -1;
                 g_Mother.setScene(SCENE_GAME);
@@ -1468,7 +1468,7 @@ int TitleInf::SelectStageList()
             if (timer >= 6)
             {
                 sendInterrupt1(43);
-                setState(7);
+                setState(ChooseWeapon);
                 select.pop();
             }
         }
@@ -1610,7 +1610,7 @@ int TitleInf::SelectRank()
             {
                 sendInterrupt1(34);
             character:
-                setState(6);
+                setState(ChoosePlayer);
 
                 if (g_GameData.getDifficulty() < 4)
                 {
@@ -1638,24 +1638,24 @@ int TitleInf::SelectRank()
                 {
                     lastDifficulty = select.Get();
                     g_GameData.setRank(lastDifficulty);
-                    setState(1);
+                    setState(MainMenu);
                     logo.sendInterrupt1();
                     logo = 0;
-                    setState(1);
+                    setState(MainMenu);
                 }
                 else if (g_GameData.getDifficulty() < 4)
                 {
-                    setState(1);
+                    setState(MainMenu);
                     g_GameData.setRank(select.Get());
                     lastDifficulty = select.Get();
                 }
                 else
                 {
                     g_GameData.setRank(lastDifficulty);
-                    setState(1);
+                    setState(MainMenu);
                     logo.sendInterrupt1();
                     logo = 0;
-                    setState(1);
+                    setState(MainMenu);
                 }
 
                 select.pop();
@@ -1810,7 +1810,7 @@ int TitleInf::SelectPlayer()
             {
             stones:
                 g_Score->Save();
-                setState(7);
+                setState(ChooseWeapon);
                 g_GameData.setCharacter(select.Get());
                 selection.character = g_GameData.getCharacter();
                 select.push();
@@ -1848,7 +1848,7 @@ int TitleInf::SelectPlayer()
                 {
                     sendInterrupt1(menu);
                     sendInterrupt1(35);
-                    setState(5);
+                    setState(ChooseRank);
                     g_GameData.setCharacter(select.Get());
                     select.pop();
                     selection.character = g_GameData.getCharacter();
@@ -1857,7 +1857,7 @@ int TitleInf::SelectPlayer()
                 {
                     sendInterrupt1(menu);
                     sendInterrupt1(35);
-                    setState(1);
+                    setState(MainMenu);
                     g_GameData.setCharacter(select.Get());
                     select.pop();
                     selection.character = g_GameData.getCharacter();
@@ -2013,11 +2013,11 @@ int TitleInf::SelectWeapon()
 
                     if (!g_GameData.isSpellPractice())
                     {
-                        setState(8);
+                        setState(StageList);
                     }
                     else
                     {
-                        setState(18);
+                        setState(StageGroup);
                     }
                 }
             }
@@ -2028,7 +2028,7 @@ int TitleInf::SelectWeapon()
                 selection.stone = g_GameData.getWeaponType();
                 select.push();
                 g_GameData.setStageCard(-1);
-                setState(2);
+                setState(LeaveTitle);
 
                 if (g_GameData.getDifficulty() < 4)
                 {
@@ -2060,7 +2060,7 @@ int TitleInf::SelectWeapon()
                 getChild(menu, getCharaData(0)->getCharacter() + 6)
                     .sendInterrupt7(g_GameData.getWeaponType() / 2 + 30);
                 sendInterrupt1(36);
-                setState(6);
+                setState(ChoosePlayer);
                 select.pop();
                 g_Score->Save();
             }
@@ -2148,9 +2148,9 @@ int TitleInf::SelectReplay()
         {
             select.SetCount(REPLAY_PAGE_SIZE);
             select = lastReplay % REPLAY_PAGE_SIZE;
-            select4.SetCount(REPLAY_PAGE_COUNT);
-            select4 = lastReplay / REPLAY_PAGE_SIZE;
-            select4.setLoop(1);
+            page.SetCount(REPLAY_PAGE_COUNT);
+            page = lastReplay / REPLAY_PAGE_SIZE;
+            page.setLoop(1);
             lastReplay = 0;
 
             if (logo == 0)
@@ -2186,7 +2186,7 @@ int TitleInf::SelectReplay()
         case 2:
         {
             select.setPrevious();
-            select4.setPrevious();
+            page.setPrevious();
 
             if (PAD_REPEAT(0, PAD_UP))
             {
@@ -2200,15 +2200,15 @@ int TitleInf::SelectReplay()
 
             if (PAD_REPEAT(0, PAD_LEFT))
             {
-                select4--;
+                page--;
             }
 
             if (PAD_REPEAT(0, PAD_RIGHT))
             {
-                select4++;
+                page++;
             }
 
-            if (select4.Passed())
+            if (page.Passed())
             {
                 g_Sound.Play(10, 0);
             }
@@ -2228,10 +2228,10 @@ int TitleInf::SelectReplay()
 
             if (PAD_PRESS(0, PAD_CONFIRM))
             {
-                if (replays[select.Get() + select4.Get() * REPLAY_PAGE_SIZE])
+                if (replays[select.Get() + page.Get() * REPLAY_PAGE_SIZE])
                 {
                     setMenu(4);
-                    replaySlot = select.Get() + select4.Get() * REPLAY_PAGE_SIZE;
+                    replaySlot = select.Get() + page.Get() * REPLAY_PAGE_SIZE;
                     select.push();
                     g_Sound.Play(7, 0);
                     select.SetCount(7);
@@ -2325,7 +2325,7 @@ int TitleInf::SelectReplay()
 
             if (timer >= 32 && flags.replaysReady)
             {
-                setState(2);
+                setState(LeaveTitle);
                 g_GameData.setStage(replayStage + 1);
                 g_Mother.setScene(SCENE_REPLAY);
                 strcpy_s(g_ReplayPath, 256, replays[replaySlot]->getFilename());
@@ -2368,7 +2368,7 @@ int TitleInf::SelectReplay()
                 sendInterrupt1(38);
                 logo.sendInterrupt1();
                 logo = 0;
-                setState(1);
+                setState(MainMenu);
                 select.pop();
             }
         }
@@ -2393,7 +2393,7 @@ int TitleInf::SelectReplayDraw()
             FVector pos(32, 80, 0);
             g_Ascii->setShadow(1);
 
-            for (int i = select4.Get()*REPLAY_PAGE_SIZE; i < select4.Get()*REPLAY_PAGE_SIZE+REPLAY_PAGE_SIZE; ++i)
+            for (int i = page.Get()*REPLAY_PAGE_SIZE; i < page.Get()*REPLAY_PAGE_SIZE+REPLAY_PAGE_SIZE; ++i)
             {
                 if (select == i % REPLAY_PAGE_SIZE)
                 {
@@ -2410,7 +2410,7 @@ int TitleInf::SelectReplayDraw()
                     std::tm date = {};
                     localtime_s(&date, &header->date);
 
-                    if (select4.Get() == 0)
+                    if (page.Get() == 0)
                     {
                         if (!header->flags.spellPractice)
                         {
@@ -2471,7 +2471,7 @@ int TitleInf::SelectReplayDraw()
                 {
                     g_Ascii->Printf(
                         pos,
-                        replayFormats[select4.Get() == 0 ? 1 : 3],
+                        replayFormats[page.Get() == 0 ? 1 : 3],
                         i + 1);
                 }
 
@@ -2499,7 +2499,7 @@ int TitleInf::SelectReplayDraw()
                 std::tm date = {};
                 localtime_s(&date, &header->date);
 
-                if (select4.Get() == 0)
+                if (page.Get() == 0)
                 {
                     if (!header->flags.spellPractice)
                     {
@@ -2645,23 +2645,23 @@ int TitleInf::SelectResult()
         {
             getUpgradeMenu()->Show(2);
             getUpgradeMenu()->setMenuMarker(0);
-            recordMode = select.Get();
+            recordMode = RecordView(select.Get());
 
-            if (recordMode == 1)
+            if (recordMode == SpellHistory)
             {
-                select4.SetCount((getCardCount(select3.Get()) + 9) / 10);
-                select4 = 0;
-                select4.setLoop(1);
+                page.SetCount((getCardCount(recordDifficulty.Get()) + (CardsPerPage - 1)) / CardsPerPage);
+                page = 0;
+                page.setLoop(1);
             }
 
             select.SetCount(CHARACTER_COUNT * MAIN_STONE_COUNT);
             select = 0;
-            select3.SetCount(5);
-            select3 = 1;
-            select3.setLoop(1);
+            recordDifficulty.SetCount(5);
+            recordDifficulty = 1;
+            recordDifficulty.setLoop(1);
             setMenu(1);
             sprtNew(72);
-            sprtNew(select3.Get() + 64);
+            sprtNew(recordDifficulty.Get() + 64);
             sprtNew(73);
             sprtNew(74);
             sprtNew(75);
@@ -2685,34 +2685,34 @@ int TitleInf::SelectResult()
         case 2:
         {
             select.setPrevious();
-            select3.setPrevious();
-            select4.setPrevious();
+            recordDifficulty.setPrevious();
+            page.setPrevious();
 
             if (PAD_REPEAT(0, PAD_UP))
             {
-                select3--;
+                recordDifficulty--;
                 selectItem(75);
             }
 
             if (PAD_REPEAT(0, PAD_DOWN))
             {
-                select3++;
+                recordDifficulty++;
                 selectItem(76);
             }
 
-            if (select3.Passed())
+            if (recordDifficulty.Passed())
             {
                 g_Sound.Play(10, 0);
-                sendInterrupt1(select3.GetPrevious() + 64);
-                sprtNew(select3.Get() + 64);
+                sendInterrupt1(recordDifficulty.GetPrevious() + 64);
+                sprtNew(recordDifficulty.Get() + 64);
 
-                if (recordMode == 1)
+                if (recordMode == SpellHistory)
                 {
-                    select4 = 0;
+                    page = 0;
                     UpdateRecords();
                 }
 
-                select4.SetCount((getCardCount(select3.Get()) + 9) / 10);
+                page.SetCount((getCardCount(recordDifficulty.Get()) + (CardsPerPage - 1)) / CardsPerPage);
             }
 
             if (PAD_REPEAT(0, PAD_LEFT))
@@ -2734,20 +2734,20 @@ int TitleInf::SelectResult()
                 sendInterruptNow(72, select / 2 + 37);
                 timer = 0;
 
-                if (recordMode == 1)
+                if (recordMode == SpellHistory)
                 {
                     UpdateRecords();
                 }
             }
 
-            if (recordMode == 1 && PAD_PRESS(0, PAD_CONFIRM))
+            if (recordMode == SpellHistory && PAD_PRESS(0, PAD_CONFIRM))
             {
-                select4++;
+                page++;
                 UpdateRecords();
                 g_Sound.Play(7, 0);
             }
 
-            if (select3.Get() == 3 && select.Get() == 7)
+            if (recordDifficulty.Get() == 3 && select.Get() == 7)
             {
                 static BYTE pressed[256], previousKeys[256], keys[256];
                 static unsigned step;
@@ -2853,7 +2853,7 @@ int TitleInf::SelectResult()
             {
                 setMenu(3);
                 g_Sound.Play(9, 0);
-                sendInterrupt1(select3.Get() + 64);
+                sendInterrupt1(recordDifficulty.Get() + 64);
                 sendInterrupt1(73);
                 sendInterrupt1(74);
                 sendInterrupt1(75);
@@ -2881,7 +2881,7 @@ int TitleInf::SelectResult()
             {
                 getUpgradeMenu()->End();
                 sendInterrupt1(39);
-                setState(10);
+                setState(RecordMenu);
                 select.pop();
             }
         }
@@ -2911,14 +2911,14 @@ int TitleInf::SelectResultDraw()
             }
 
             FVector pos(48, 176, 0);
-            int difficulty = select3.Get();
+            int difficulty = recordDifficulty.Get();
             auto table = g_Score->getCharaTable(select / MAIN_STONE_COUNT, select % MAIN_STONE_COUNT);
 
-            if (recordMode == 0)
+            if (recordMode == HighScores)
             {
                 g_Ascii->setShadow(1);
 
-                if (select4.Get() == 0)
+                if (page.Get() == 0)
                 {
                     std::tm date;
 
@@ -2969,9 +2969,9 @@ int TitleInf::SelectResultDraw()
                 int id = 0;
                 int j = 0;
 
-                while (j < select4.Get() * 10)
+                while (j < page.Get() * CardsPerPage)
                 {
-                    if (g_CardDifficulty[id] == select3.Get())
+                    if (g_CardDifficulty[id] == recordDifficulty.Get())
                     {
                         ++j;
                     }
@@ -2995,12 +2995,12 @@ int TitleInf::SelectResultDraw()
                 g_Ascii->setAnchor(0, 1);
                 pos.x = 256;
 
-                for (int i = 0; i < 10; ++i)
+                for (int i = 0; i < CardsPerPage; ++i)
                 {
                     int b = 255 - i * 16;
                     g_Ascii->setColor2(0xffffff00 | b);
 
-                    while (id < CARD_COUNT && g_CardDifficulty[id] != select3.Get())
+                    while (id < CARD_COUNT && g_CardDifficulty[id] != recordDifficulty.Get())
                     {
                         ++id;
                     }
@@ -3328,7 +3328,7 @@ int TitleInf::SelectRanking()
 
                 if (!g_GameData.getContinues())
                 {
-                    setState(16);
+                    setState(SaveReplay);
                 }
                 else
                 {
@@ -3336,7 +3336,7 @@ int TitleInf::SelectRanking()
                     logo.sendInterrupt1();
                     logo = 0;
                     select.pop();
-                    setState(1);
+                    setState(MainMenu);
                     g_Mother.MusicLoad(0, "th20_01");
                     g_Mother.MusicPlay(0, 0);
                 }
@@ -3719,7 +3719,7 @@ int TitleInf::SelectSave()
                 sendInterrupt1(42);
                 logo.sendInterrupt1();
                 logo = 0;
-                setState(1);
+                setState(MainMenu);
                 select.pop();
                 DeleteTask(g_Replay);
                 g_Mother.MusicLoad(0, "th20_01");
@@ -4076,7 +4076,7 @@ int TitleInf::SelectMusic()
                 sendInterrupt1(40);
                 logo.sendInterrupt1();
                 logo = 0;
-                setState(1);
+                setState(MainMenu);
                 g_Mother.MusicLoad(0, "th20_01");
                 g_Mother.MusicPlay(0, 0);
                 select.pop();
@@ -4195,14 +4195,14 @@ inline int TitleInf::isUnlocked(int stage, int groupIndex)
 int TitleInf::SelectCardInfo(
     int stage,
     int groupIndex,
-    int *numbers,
+    SpellSlots &numbers,
     int selected)
 {
     int id = 0;
 
-    for (int i = 0; i < 5; ++i)
+    for (int i = 0; i < SpellSlotCount; ++i)
     {
-        numbers[i] = -2;
+        numbers[i] = EmptySlot;
     }
 
     if (timer < 2)
@@ -4302,7 +4302,7 @@ int TitleInf::SelectCardInfo(
         }
         else
         {
-            numbers[slot] = -1;
+            numbers[slot] = HiddenCard;
             g_Ascii->setColor(0xff404040);
             g_Ascii->setFont(4);
             g_Ascii->JPrintf(pos, " No.%3d  ？？？？？？？？？？？", id + 1);
@@ -4421,7 +4421,7 @@ int TitleInf::SelectStageGroup()
             {
             stage:
                 sendInterrupt1(44);
-                setState(19);
+                setState(SpellGroup);
                 cardStage = select.Get();
                 select.push();
                 select = 0;
@@ -4437,7 +4437,7 @@ int TitleInf::SelectStageGroup()
                 sendInterrupt1(44);
                 sendInterrupt1(menu);
                 sendInterruptNow(12, 48);
-                setState(7);
+                setState(ChooseWeapon);
                 select.pop();
             }
         }
@@ -4551,7 +4551,7 @@ int TitleInf::SelectSpellStage()
             if (timer >= 14)
             {
             card:
-                setState(20);
+                setState(SpellCard);
                 cardGroup = select.Get();
                 select.push();
                 sendInterrupt1(37);
@@ -4565,7 +4565,7 @@ int TitleInf::SelectSpellStage()
         {
             if (timer >= 6)
             {
-                for (int i = 0; i < 5; ++i)
+                for (int i = 0; i < SpellSlotCount; ++i)
                 {
                     labels[i].sendInterrupt1();
                 }
@@ -4578,7 +4578,7 @@ int TitleInf::SelectSpellStage()
                 sendInterrupt1(37);
                 sendInterrupt1(menu);
                 sendInterrupt1(85);
-                setState(18);
+                setState(StageGroup);
                 select.pop();
                 return FUNC_NEXT;
             }
@@ -4595,7 +4595,7 @@ int TitleInf::SelectSpellCard()
     {
         case 0:
         {
-            select.SetCount(5);
+            select.SetCount(SpellSlotCount);
             select = 0;
 
             if (lastCardSlot >= 0)
@@ -4688,7 +4688,7 @@ int TitleInf::SelectSpellCard()
             if (timer >= 40)
             {
                 select.push();
-                setState(2);
+                setState(LeaveTitle);
                 g_GameData.setStage(cardStage + 1);
                 g_GameData.setStageCard(cards[select.Get()]);
                 g_GameData.setRank(g_CardDifficulty[cards[select.Get()]]);
@@ -4707,7 +4707,7 @@ int TitleInf::SelectSpellCard()
             if (timer >= 6)
             {
                 sendInterrupt1(86);
-                setState(19);
+                setState(SpellGroup);
                 select.resetDisabled();
                 select.pop();
                 return FUNC_NEXT;
@@ -4717,7 +4717,7 @@ int TitleInf::SelectSpellCard()
 
     SelectCardInfo(cardStage, cardGroup, cards, select.Get());
 
-    for (int i = 0; i < 5; ++i)
+    for (int i = 0; i < SpellSlotCount; ++i)
     {
         if (cards[i] < 0)
         {
@@ -4734,7 +4734,7 @@ int TitleInf::SelectSpellStageDraw()
     {
         case 3:
         {
-            if (state == 20)
+            if (state == SpellCard)
             {
                 break;
             }
@@ -4753,7 +4753,7 @@ int TitleInf::SelectSpellStageDraw()
 
                 if (id > -1)
                 {
-                    if (state == 20 && i == select.Get())
+                    if (state == SpellCard && i == select.Get())
                     {
                         if (g_Score
                                 ->getCharaTable(
@@ -5095,7 +5095,7 @@ int TitleInf::SelectTrophy()
                 g_GameData.setStageCard(-1);
                 g_ExtraGalleryMode = 1;
                 g_GameData.setStage(7);
-                setState(2);
+                setState(LeaveTitle);
                 lastGallery = select.Get();
                 g_Mother.setScene(SCENE_GAME);
             }
@@ -5108,7 +5108,7 @@ int TitleInf::SelectTrophy()
             if (timer >= 20)
             {
                 lastGallery = select.Get();
-                setState(10);
+                setState(RecordMenu);
                 select.pop();
             }
         }

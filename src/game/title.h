@@ -23,6 +23,10 @@ class TitleInf : public TaskInf {
         TITLE_PLAYER_DATA, TITLE_MUSIC, TITLE_OPTION, TITLE_MANUAL, TITLE_QUIT, TITLE_COUNT
     };
 
+    static constexpr int SpellSlotCount = 5;
+    using SpellSlots = int[SpellSlotCount];
+    enum { EmptySlot = -2, HiddenCard = -1 };
+
     struct Selection {
         int character, stone;
         BYTE keys[256];
@@ -31,8 +35,16 @@ class TitleInf : public TaskInf {
 
 public:
     SprtGroupInf *group = nullptr, *group2 = nullptr;
-    int state = 0, previous = 0, sub = 0;
-    CursorInf select, select2, select3, select4;
+    enum State {
+        Initialize, MainMenu, LeaveTitle, Options,
+        ChooseRank = 5, ChoosePlayer, ChooseWeapon, StageList, StopMusic9,
+        RecordMenu, Records, ReplayList, StopMusic13, MusicRoom, Ranking, SaveReplay,
+        Help, StageGroup, SpellGroup, SpellCard, TrophyList = 23, Finished
+    };
+    State state = Initialize, previous = Initialize;
+    int sub = 0;
+    CursorInf select, select2;
+    CursorInf recordDifficulty, page;
     CTimer timer;
     std::array<SprtID,139> sprites;
     SprtID logo;
@@ -60,9 +72,12 @@ public:
         unsigned replaysReady : 1 = 0;
     } flags;
     int cardStage = 0, cardGroup = 0, state58e0 = 0;
-    int cards[5] = {};
-    int recordMode = 0, galleryTime = 0, galleryIndex = 0;
-    CTimer timer2, timer3;
+    SpellSlots cards = {};
+    enum RecordView { HighScores, SpellHistory, Trophies, RecordViewCount };
+    static constexpr int CardsPerPage = 10;
+    RecordView recordMode = HighScores;
+    int galleryTime = 0, galleryIndex = 0;
+    CTimer shakeTime, flashTime;
     RenderMeshInf *mesh = nullptr;
     Radian angle;
     float wave = 0;
@@ -83,7 +98,7 @@ public:
     int Draw();
     static int calcFunc(void *p);
     static int drawFunc(void *p);
-    void setState(int next);
+    void setState(State next);
     void setMenu(int next);
     int isExist(int i);
     void sprtNew(int i);
@@ -100,7 +115,7 @@ public:
     static int ReplayThread(void *);
     int SelectCard(int n);
     int isUnlocked(int stage, int groupIndex);
-    int SelectCardInfo(int stage, int groupIndex, int *numbers, int selected);
+    int SelectCardInfo(int stage, int groupIndex, SpellSlots &numbers, int selected);
     int SelectTitle();
     int SelectOption();
     int SelectRank();
