@@ -947,7 +947,7 @@ class SprtGroupTexInf
   public:
     IDirect3DTexture9 *texture = nullptr;
     void *data = nullptr;
-    int dataSize = 0;
+    unsigned dataSize = 0;
     int pixelSize = 0;
     SprtHeader *header = nullptr;
     enum Type : unsigned { Image, RenderTarget, Dynamic };
@@ -1299,8 +1299,8 @@ class SprtCtrlInf
     int postloadTexture(SprtGroupInf *group, int index, int sprite, int script, void *data);
     int postloadTextureFile(SprtGroupTexInf *info, int format, int key, int width, int height,
                             int x, int y, int imageWidth, int imageHeight);
-    int loadEmbeddedTexture(SprtGroupTexInf *info, void *data, int format, int width, int height);
-    int loadTexture(SprtGroupTexInf *info, void *data, int length, int format, int key,
+    int loadEmbeddedTexture(SprtGroupTexInf *info, const void *data, int format, int width, int height);
+    int loadTexture(SprtGroupTexInf *info, const void *data, unsigned length, int format, int key,
                     int embedded);
     void updateTexture(IDirect3DTexture9 *texture);
     void resetTextures()

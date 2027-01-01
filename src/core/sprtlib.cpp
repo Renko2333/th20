@@ -1350,8 +1350,8 @@ int getTextureFormat(int format)
 
 int SprtCtrlInf::loadTexture(
     SprtGroupTexInf *info,
-    void *data,
-    int length,
+    const void *data,
+    unsigned length,
     int format,
     int,
     int embedded)
@@ -1378,9 +1378,9 @@ int SprtCtrlInf::loadTexture(
         }
         else
         {
-            SprtHeader *header = (SprtHeader *)data;
-            SprtTextureHeader *image =
-                (SprtTextureHeader *)((BYTE *)data +
+            const SprtHeader *header = (const SprtHeader *)data;
+            const SprtTextureHeader *image =
+                (const SprtTextureHeader *)((const BYTE *)data +
                                       header->textureOffset);
             RECT src;
             src.left = 0;
@@ -1391,7 +1391,7 @@ int SprtCtrlInf::loadTexture(
                 surface,
                 nullptr,
                 nullptr,
-                (BYTE *)data + header->textureOffset +
+                (const BYTE *)data + header->textureOffset +
                     sizeof(SprtTextureHeader),
                 length,
                 nullptr,
@@ -1492,7 +1492,7 @@ int SprtCtrlInf::postloadTextureFile(
 
 int SprtCtrlInf::loadEmbeddedTexture(
     SprtGroupTexInf *info,
-    void *data,
+    const void *data,
     int format,
     int width,
     int height)
@@ -1500,7 +1500,7 @@ int SprtCtrlInf::loadEmbeddedTexture(
     IDirect3DSurface9 *surface = nullptr;
     format = getTextureFormat(format);
     info->flags.type = SprtGroupTexInf::Image;
-    SprtTextureHeader *header = (SprtTextureHeader *)data;
+    const SprtTextureHeader *header = (const SprtTextureHeader *)data;
     RECT src;
     src.left = 0;
     src.top = 0;
@@ -1539,7 +1539,7 @@ int SprtCtrlInf::loadEmbeddedTexture(
         surface,
         nullptr,
         &dst,
-        (BYTE *)data + sizeof(SprtTextureHeader),
+        (const BYTE *)data + sizeof(SprtTextureHeader),
         header->size,
         nullptr,
         info->header->highResolution && g_Main.scale < 2.0f
