@@ -45,11 +45,15 @@ public:
 class CSoundManager;
 
 class CSound {
-public:
+protected:
     LPDIRECTSOUNDBUFFER *m_apDSBuffer;
     DWORD m_dwDSBufferSize;
     CWaveFile *m_pWaveFile;
     DWORD m_dwNumBuffers;
+
+    HRESULT RestoreBuffer(LPDIRECTSOUNDBUFFER buffer, BOOL *restored);
+
+public:
     int fadeTime, fadeLength, fadeMode;
     DWORD priority, flags;
     struct {
@@ -64,7 +68,6 @@ public:
     virtual ~CSound();
     virtual HRESULT Reset(DWORD) { return S_OK; }
     HRESULT FillBufferWithSound(LPDIRECTSOUNDBUFFER buffer, BOOL repeat, DWORD offset);
-    HRESULT RestoreBuffer(LPDIRECTSOUNDBUFFER buffer, BOOL *restored);
     CWaveFile *GetWaveFile() { return m_pWaveFile; }
     LPDIRECTSOUNDBUFFER GetBuffer(DWORD index);
     LPDIRECTSOUNDBUFFER GetFreeBuffer();
@@ -89,10 +92,12 @@ public:
 };
 
 class CStreamingSound : public CSound {
-public:
+protected:
     DWORD lastPlayPos, playProgress, nextWriteOffset, state94;
     BOOL fillSilence;
     DWORD notifySize;
+
+public:
     HANDLE event;
     int busy;
 
