@@ -36,8 +36,16 @@ struct StageObjectInf {
 };
 
 struct StageCommand {
+    enum Op : short {
+        Stop, Jump, SetEye, MoveEye, SetDirection, ChangeDirection, SetUp, SetFov,
+        SetFog, ChangeFog, EyeHermite, DirectionHermite, SetMotion, ClearColor,
+        SetSprite, Unknown15, Label, SetMesh, ChangeUp, Interrupt, ClipDistance,
+        ChangeFov, PauseRotation
+    };
+
     int time;
-    short op, length;
+    Op op;
+    short length;
     // Only the operands present in this variable-size record may be read.
     union {
         int i[11];

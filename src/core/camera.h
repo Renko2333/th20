@@ -32,12 +32,12 @@ struct FogInf {
 
 struct CameraInf {
     FVector eye;
-    FVector target;
+    FVector direction;
     FVector up;
     FVector forward;
     FVector side;
     FVector eyeOffset;
-    FVector targetOffset;
+    FVector directionOffset;
     float fov = 0;
     int width = 0;
     int height = 0;

@@ -14,9 +14,13 @@ struct BackGroundSceneInf {
     BackGroundSceneInf() noexcept {}
     CTimer time;
     int offset = 0;
-    BYTE motion = 0;
-    CTimer time2, time3;
-    InterpolateInf<FVector> target, eye, up;
+    enum Motion : BYTE {
+        NoMotion, Sway, Roll, Slide, ReverseRoll, Bob, FadeSlide, Orbit, Drift, TiltAndRoll,
+        DeepSway = 11, SideSway, SmallSway
+    };
+    Motion motion = NoMotion;
+    CTimer motionTime, slideFadeTime;
+    InterpolateInf<FVector> direction, eye, up;
     InterpolateInf<FogInf> fog;
     InterpolateInf<float> fov;
     CameraInf camera;

@@ -107,7 +107,7 @@ void MotherInf::initCamera()
 {
     CameraInf *cam = &camera[2];
     cam->eye = FVector(0, 0, 0);
-    cam->target = FVector(0, 0, 0);
+    cam->direction = FVector(0, 0, 0);
     cam->up = FVector(0, 1, 0);
     cam->fov = D3DX_PI / 6;
     cam->viewport.X = 0;
@@ -118,7 +118,7 @@ void MotherInf::initCamera()
     cam->viewport.MaxZ = 1;
     cam->mode = 2;
     cam->eyeOffset = FVector(0, 0, 0);
-    cam->targetOffset = FVector(0, 0, 0);
+    cam->directionOffset = FVector(0, 0, 0);
     cam->width = g_Main.width;
     cam->height = g_Main.height;
     cam->offsetX = 0;

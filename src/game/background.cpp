@@ -49,10 +49,10 @@ int BackGroundInf::Init(const char *name, int index)
     scene.owner = this;
     scene.camera = g_Mother.camera[3];
     scene.camera.eye = FVector(0, 0, -600);
-    scene.camera.target = FVector(0, 300, 600);
+    scene.camera.direction = FVector(0, 300, 600);
     scene.camera.up = FVector(0, 1, 0);
     scene.camera.eyeOffset = FVector(0, 0, 0);
-    scene.camera.targetOffset = FVector(0, 0, 0);
+    scene.camera.directionOffset = FVector(0, 0, 0);
     scene.distance2 = 3100.0f * 3100.0f;
 
     calc = createCalcFuncStop(22 + index, calcFunc, this);
@@ -61,7 +61,7 @@ int BackGroundInf::Init(const char *name, int index)
 
     frame = 0;
     scene.time = 0;
-    scene.target.Init();
+    scene.direction.Init();
     scene.eye.Init();
     flags.visible = 1;
     return 0;
@@ -190,8 +190,8 @@ int BackGroundInf::Calc()
         scene.camera.shift[i].y = 0;
     }
     scene.camera.eyeDelta = FVector(0, 0, 0);
-    FVector direction = scene.camera.target + scene.camera.targetOffset;
-    GetNormal(&scene.camera.forward, &direction);
+    FVector forward = scene.camera.direction + scene.camera.directionOffset;
+    GetNormal(&scene.camera.forward, &forward);
     scene.tint.value = 0x808080;
     if (!flags.fadingIn || timer.Get() < 30)
     {
@@ -801,7 +801,7 @@ void BackGroundInf::scriptJump(int label)
     auto cmd = script;
     while (cmd->time >= 0)
     {
-        if (cmd->op == 16 && cmd->i[0] == label)
+        if (cmd->op == StageCommand::Label && cmd->i[0] == label)
         {
             scene.offset = int((char *)cmd - (char *)script);
             scene.time = ((StageCommand *)((char *)script + scene.offset))->time;
@@ -818,22 +818,22 @@ int BackGroundSceneInf::runScript()
     {
         switch (cmd->op)
         {
-            case 15:
+            case StageCommand::Unknown15:
             {
                 break;
             }
 
-            case 16:
+            case StageCommand::Label:
             {
                 break;
             }
 
-            case 0:
+            case StageCommand::Stop:
             {
                 goto stop;
             }
 
-            case 1:
+            case StageCommand::Jump:
             {
                 time = cmd->i[1];
                 offset = cmd->i[0];
@@ -841,7 +841,7 @@ int BackGroundSceneInf::runScript()
                 continue;
             }
 
-            case 2:
+            case StageCommand::SetEye:
             {
                 camera.eyeDelta = camera.eye;
                 camera.eye.x = cmd->f[0];
@@ -851,7 +851,7 @@ int BackGroundSceneInf::runScript()
                 break;
             }
 
-            case 3:
+            case StageCommand::MoveEye:
             {
                 eye.setLength(cmd->i[0]);
                 eye.setType(cmd->i[1]);
@@ -861,25 +861,25 @@ int BackGroundSceneInf::runScript()
                 break;
             }
 
-            case 4:
+            case StageCommand::SetDirection:
             {
-                camera.target.x = cmd->f[0];
-                camera.target.y = cmd->f[1];
-                camera.target.z = cmd->f[2];
+                camera.direction.x = cmd->f[0];
+                camera.direction.y = cmd->f[1];
+                camera.direction.z = cmd->f[2];
                 break;
             }
 
-            case 5:
+            case StageCommand::ChangeDirection:
             {
-                target.setLength(cmd->i[0]);
-                target.setType(cmd->i[1]);
-                target.setStart(camera.target);
-                target.setDest({cmd->f[2], cmd->f[3], cmd->f[4]});
-                target.start();
+                direction.setLength(cmd->i[0]);
+                direction.setType(cmd->i[1]);
+                direction.setStart(camera.direction);
+                direction.setDest({cmd->f[2], cmd->f[3], cmd->f[4]});
+                direction.start();
                 break;
             }
 
-            case 6:
+            case StageCommand::SetUp:
             {
                 camera.up.x = cmd->f[0];
                 camera.up.y = cmd->f[1];
@@ -887,7 +887,7 @@ int BackGroundSceneInf::runScript()
                 break;
             }
 
-            case 18:
+            case StageCommand::ChangeUp:
             {
                 up.setLength(cmd->i[0]);
                 up.setType(cmd->i[1]);
@@ -897,13 +897,13 @@ int BackGroundSceneInf::runScript()
                 break;
             }
 
-            case 7:
+            case StageCommand::SetFov:
             {
                 camera.fov = cmd->f[0];
                 break;
             }
 
-            case 21:
+            case StageCommand::ChangeFov:
             {
                 fov.setLength(cmd->i[0]);
                 fov.setType(cmd->i[1]);
@@ -913,7 +913,7 @@ int BackGroundSceneInf::runScript()
                 break;
             }
 
-            case 8:
+            case StageCommand::SetFog:
             {
                 camera.fog.packed = cmd->i[0];
                 camera.fog.color[0] = camera.fog.channels[0];
@@ -925,7 +925,7 @@ int BackGroundSceneInf::runScript()
                 break;
             }
 
-            case 9:
+            case StageCommand::ChangeFog:
             {
                 FogInf next(cmd->f[3],
                             cmd->f[4],
@@ -937,7 +937,7 @@ int BackGroundSceneInf::runScript()
                 break;
             }
 
-            case 10:
+            case StageCommand::EyeHermite:
             {
                 eye.setLength(cmd->i[0]);
                 eye.setType(INTERP_HERMITE);
@@ -949,49 +949,49 @@ int BackGroundSceneInf::runScript()
                 break;
             }
 
-            case 11:
+            case StageCommand::DirectionHermite:
             {
-                target.setLength(cmd->i[0]);
-                target.setType(INTERP_HERMITE);
-                target.setStart(camera.target);
-                target.setStartSpeed({cmd->f[2], cmd->f[3], cmd->f[4]});
-                target.setDest({cmd->f[5], cmd->f[6], cmd->f[7]});
-                target.setDestSpeed({cmd->f[8], cmd->f[9], cmd->f[10]});
-                target.start();
+                direction.setLength(cmd->i[0]);
+                direction.setType(INTERP_HERMITE);
+                direction.setStart(camera.direction);
+                direction.setStartSpeed({cmd->f[2], cmd->f[3], cmd->f[4]});
+                direction.setDest({cmd->f[5], cmd->f[6], cmd->f[7]});
+                direction.setDestSpeed({cmd->f[8], cmd->f[9], cmd->f[10]});
+                direction.start();
                 break;
             }
 
-            case 12:
+            case StageCommand::SetMotion:
             {
-                motion = cmd->bytes[0];
+                motion = Motion(cmd->bytes[0]);
                 if (!motion)
                 {
                     camera.eyeOffset.x = 0;
                     camera.eyeOffset.y = 0;
                     camera.eyeOffset.z = 0;
                 }
-                if (motion != 6)
+                if (motion != FadeSlide)
                 {
-                    time2 = 0;
+                    motionTime = 0;
                 }
                 else
                 {
-                    time3 = 0;
+                    slideFadeTime = 0;
                 }
-                if (motion == 2)
+                if (motion == Roll)
                 {
-                    time2 = 512;
+                    motionTime = 512;
                 }
                 break;
             }
 
-            case 13:
+            case StageCommand::ClearColor:
             {
                 g_Mother.clearColor = cmd->i[0];
                 break;
             }
 
-            case 14:
+            case StageCommand::SetSprite:
             {
                 if (cmd->i[1] >= 0)
                 {
@@ -1010,7 +1010,7 @@ int BackGroundSceneInf::runScript()
                 break;
             }
 
-            case 17:
+            case StageCommand::SetMesh:
             {
                 meshMode = MeshMode(cmd->i[0]);
                 for (int i = 0; i < 2; ++i)
@@ -1034,19 +1034,19 @@ int BackGroundSceneInf::runScript()
                 break;
             }
 
-            case 20:
+            case StageCommand::ClipDistance:
             {
                 distance2 = cmd->f[0] * cmd->f[0];
                 break;
             }
 
-            case 19:
+            case StageCommand::Interrupt:
             {
                 owner->sendInterrupt(cmd->i[0] + 7);
                 break;
             }
 
-            case 22:
+            case StageCommand::PauseRotation:
             {
                 g_BackGround->setPauseRotation(cmd->i[0]);
                 break;
@@ -1057,9 +1057,9 @@ int BackGroundSceneInf::runScript()
     }
     time++;
 stop:
-    if (target.length())
+    if (direction.length())
     {
-        camera.target = target.Update();
+        camera.direction = direction.Update();
     }
     if (eye.length())
     {
@@ -1082,168 +1082,168 @@ stop:
     {
         switch (motion)
         {
-            case 1:
+            case Sway:
             {
-                float scale = time2 >= 512 ? 1.0f : time2.GetFloat() / 512;
-                float angle = normalizeAngle(time2.GetFloat() * PI * 2 / 1024);
+                float scale = motionTime >= 512 ? 1.0f : motionTime.GetFloat() / 512;
+                float angle = normalizeAngle(motionTime.GetFloat() * PI * 2 / 1024);
                 camera.eyeOffset.x = sinf(angle) * -10 * scale;
                 camera.eyeOffset.z = sinf(normalizeAngle(angle * 2)) * -10 * scale;
                 camera.up.x = -sinf(angle) * .01f * scale;
-                camera.targetOffset.x = -camera.eyeOffset.x / 2;
-                camera.targetOffset.z = -camera.eyeOffset.z / 2;
-                time2++;
-                if (time2 >= 2048)
+                camera.directionOffset.x = -camera.eyeOffset.x / 2;
+                camera.directionOffset.z = -camera.eyeOffset.z / 2;
+                motionTime++;
+                if (motionTime >= 2048)
                 {
-                    time2 = 1024;
+                    motionTime = 1024;
                 }
                 break;
             }
-            case 2:
+            case Roll:
             {
                 float angle =
-                    normalizeAngle(time2.GetFloat() * PI * 2 / (512.0f * 6));
+                    normalizeAngle(motionTime.GetFloat() * PI * 2 / (512.0f * 6));
                 camera.up.x = -sinf(angle) * 1;
                 camera.up.z = cosf(angle) * 1;
-                time2++;
-                if (time2 >= 3072)
+                motionTime++;
+                if (motionTime >= 3072)
                 {
-                    time2 = 0;
+                    motionTime = 0;
                 }
                 break;
             }
-            case 3:
+            case Slide:
             {
-                float angle = normalizeAngle((time2 % 1024) * PI * 2 / 1024);
-                float scale = time2 >= 1024 ? 80.0f : time2.GetFloat() * 80 / 1024;
+                float angle = normalizeAngle((motionTime % 1024) * PI * 2 / 1024);
+                float scale = motionTime >= 1024 ? 80.0f : motionTime.GetFloat() * 80 / 1024;
                 camera.eyeOffset.x = sinf(angle) * scale;
                 camera.eyeOffset.y = 0;
                 camera.eyeOffset.z = 0;
-                camera.targetOffset.x = -camera.eyeOffset.x / 10;
-                time2++;
-                if (time2 >= 2048)
+                camera.directionOffset.x = -camera.eyeOffset.x / 10;
+                motionTime++;
+                if (motionTime >= 2048)
                 {
-                    time2 = 1024;
+                    motionTime = 1024;
                 }
                 break;
             }
-            case 5:
+            case Bob:
             {
                 float scale = 1;
-                float angle = normalizeAngle((time2 % 1024) * PI * 2 / 1024);
-                if (time2 < 512)
+                float angle = normalizeAngle((motionTime % 1024) * PI * 2 / 1024);
+                if (motionTime < 512)
                 {
-                    scale = time2.GetFloat() / 512;
+                    scale = motionTime.GetFloat() / 512;
                 }
                 camera.eyeOffset.z = sinf(angle) * -50 * scale;
-                time2++;
-                if (time2 >= 2048)
+                motionTime++;
+                if (motionTime >= 2048)
                 {
-                    time2 = 1024;
+                    motionTime = 1024;
                 }
                 break;
             }
-            case 6:
+            case FadeSlide:
             {
-                float angle = normalizeAngle((time2 % 1024) * PI * 2 / 1024);
+                float angle = normalizeAngle((motionTime % 1024) * PI * 2 / 1024);
                 float scale =
-                    time3 >= 512 ? 0.0f : (1 - time3.GetFloat() / 512) * 80;
+                    slideFadeTime >= 512 ? 0.0f : (1 - slideFadeTime.GetFloat() / 512) * 80;
                 camera.eyeOffset.x = sinf(angle) * scale;
                 camera.eyeOffset.y = 0;
                 camera.eyeOffset.z = 0;
-                camera.targetOffset.x = -camera.eyeOffset.x / 10;
-                time2++;
-                time3++;
-                if (time2 >= 2048)
+                camera.directionOffset.x = -camera.eyeOffset.x / 10;
+                motionTime++;
+                slideFadeTime++;
+                if (motionTime >= 2048)
                 {
-                    time2 = 1024;
+                    motionTime = 1024;
                 }
                 break;
             }
-            case 4:
+            case ReverseRoll:
             {
                 float angle =
-                    normalizeAngle(time2.GetFloat() * PI * 2 / (512.0f * 6));
+                    normalizeAngle(motionTime.GetFloat() * PI * 2 / (512.0f * 6));
                 camera.up.x = -sinf(angle) * 1;
                 camera.up.z = -cosf(angle) * 1;
-                time2++;
-                if (time2 >= 3072)
+                motionTime++;
+                if (motionTime >= 3072)
                 {
-                    time2 = 0;
+                    motionTime = 0;
                 }
                 break;
             }
-            case 11:
+            case DeepSway:
             {
-                float angle = time2.GetFloat() * PI * 2 / 2048 - PI;
+                float angle = motionTime.GetFloat() * PI * 2 / 2048 - PI;
                 camera.eyeOffset.x = sinf(angle) * 70;
                 camera.eyeOffset.z = sinf(normalizeAngle(angle * 2)) * 200;
                 camera.up.x = -sinf(angle) * .1f;
-                time2++;
-                if (time2 >= 2048)
+                motionTime++;
+                if (motionTime >= 2048)
                 {
-                    time2 = 0;
+                    motionTime = 0;
                 }
                 break;
             }
-            case 12:
+            case SideSway:
             {
-                float angle = time2.GetFloat() * PI * 2 / 1024 - PI;
+                float angle = motionTime.GetFloat() * PI * 2 / 1024 - PI;
                 camera.eyeOffset.x = sinf(angle) * -50;
                 camera.up.x = -sinf(angle) * .1f;
-                time2++;
-                if (time2 >= 1024)
+                motionTime++;
+                if (motionTime >= 1024)
                 {
-                    time2 = 0;
+                    motionTime = 0;
                 }
                 break;
             }
-            case 13:
+            case SmallSway:
             {
-                float angle = time2.GetFloat() * PI * 2 / 512 - PI;
+                float angle = motionTime.GetFloat() * PI * 2 / 512 - PI;
                 camera.eyeOffset.x = sinf(angle) * -15;
                 camera.up.x = -sinf(angle) * .01f;
-                time2++;
-                if (time2 >= 512)
+                motionTime++;
+                if (motionTime >= 512)
                 {
-                    time2 = 0;
+                    motionTime = 0;
                 }
                 break;
             }
-            case 7:
+            case Orbit:
             {
-                float angle = normalizeAngle(time2.GetFloat() * PI * 2 / 4800);
+                float angle = normalizeAngle(motionTime.GetFloat() * PI * 2 / 4800);
                 camera.eyeOffset.x = sinf(angle) * 1200;
                 camera.eyeOffset.y = -cosf(angle) * 1200;
                 camera.eyeOffset.z = cosf(angle) * -40;
-                camera.targetOffset.x = sinf(angle) * -512;
-                camera.targetOffset.y = -cosf(angle) * -512;
-                camera.targetOffset.z = cosf(normalizeAngle(angle * 2)) * 110 + 100;
-                time2++;
-                if (time2 >= 4800)
+                camera.directionOffset.x = sinf(angle) * -512;
+                camera.directionOffset.y = -cosf(angle) * -512;
+                camera.directionOffset.z = cosf(normalizeAngle(angle * 2)) * 110 + 100;
+                motionTime++;
+                if (motionTime >= 4800)
                 {
-                    time2 = 0;
+                    motionTime = 0;
                 }
                 break;
             }
-            case 8:
+            case Drift:
             {
                 Radian angle;
-                angle = time2.GetFloat() * PI * 2 / 800 - PI;
+                angle = motionTime.GetFloat() * PI * 2 / 800 - PI;
                 camera.eyeOffset.x = sinf(angle) * -30;
                 camera.eyeOffset.y = sinf(angle) * -15;
                 camera.eyeOffset.z = sinf(angle) * -20;
                 camera.up.x = -sinf(angle) * .1f;
-                time2++;
-                if (time2 >= 800)
+                motionTime++;
+                if (motionTime >= 800)
                 {
-                    time2 = 0;
+                    motionTime = 0;
                 }
                 break;
             }
-            case 9:
+            case TiltAndRoll:
             {
                 Radian angle;
-                angle = time2.GetFloat() * PI * 2 / 2000;
+                angle = motionTime.GetFloat() * PI * 2 / 2000;
                 if (angle >= PI)
                 {
                     angle -= PI * 2;
@@ -1252,10 +1252,10 @@ stop:
                 camera.eyeOffset.y = sinf(angle) * -15;
                 camera.up.x = -sinf(angle) * 1;
                 camera.up.y = cosf(angle) * 1;
-                time2++;
-                if (time2 >= 2000)
+                motionTime++;
+                if (motionTime >= 2000)
                 {
-                    time2 = 0;
+                    motionTime = 0;
                 }
                 break;
             }
