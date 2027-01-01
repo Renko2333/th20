@@ -1,4 +1,5 @@
 #pragma once
+#include "scenes.h"
 #include "select.h"
 #include "../core/task.h"
 #include "../core/timer.h"
@@ -37,6 +38,3 @@ public:
     static int calcFunc(void *p);
     static int drawFunc(void *p);
 };
-
-extern KeyConfigTaskInf *g_KeyConfig;
-KeyConfigTaskInf *startKeyConfig(const FVector &pos);

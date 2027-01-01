@@ -32,7 +32,7 @@ int StageClearInf::Init(int type)
 
     calc = createCalcFunc(45,calcFunc,this);
     draw = createDrawFunc(86,drawFunc,this);
-    state = 1;
+    state = ShowBonus;
     timer = 0;
     mode = type;
     return 0;
@@ -41,7 +41,7 @@ int StageClearInf::Init(int type)
 int StageClearInf::Calc()
 {
     switch (state) {
-    case 1:
+    case ShowBonus:
         g_Game->setClear();
         panel = group->sprtNew("front",111);
         bonus = g_GameData.getStage()*100000;
@@ -52,25 +52,25 @@ int StageClearInf::Calc()
                   getCharaData(0)->getStoneRankGreen()+getCharaData(0)->getStoneRankYellow())*100000;
         bonus -= bonus%10;
         g_GameData.addScore(bonus);
-        state = 2;
+        state = Prepare;
         state1c = 0;
         g_CancelScreen = 0;
-    case 2:
-        state = 4;
-    case 4:
+    case Prepare:
+        state = Wait;
+    case Wait:
         if (timer >= 120 && (PAD_PRESS(0,PAD_CONFIRM) || timer >= 300)) {
             if (g_Game)
                 g_Game->state.started = 0;
             panel.setErase();
             {
-                state = 6;
+                state = Closing;
                 timer = 0;
             }
             g_Mother.MusicFade(2);
             break;
         }
         break;
-    case 6:
+    case Closing:
         if (timer == 10) {
             if (g_Game)
                 g_Game->StageEnd();
@@ -120,7 +120,7 @@ int StageClearInf::Draw()
     }
     if (!g_Game)
         return FUNC_NEXT;
-    if (g_Game->isSuspended() || state != 4) {
+    if (g_Game->isSuspended() || state != Wait) {
         panel.setHidden();
         return FUNC_NEXT;
     } else

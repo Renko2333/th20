@@ -1,4 +1,5 @@
 #pragma once
+#include "scenes.h"
 #include "../core/task.h"
 #include "../core/sprtlib.h"
 #include "message.h"
@@ -71,6 +72,4 @@ public:
     MessageTable *read(const char *name);
 };
 
-extern EndingInf *g_Ending;
 extern int g_EndingIndex;
-EndingInf *startEnding();

@@ -1,6 +1,6 @@
 #include "core/stdafx.h"
 #include "front.h"
-#include "stageclear.h"
+#include "scenes.h"
 #include "../core/grpfont.h"
 #include "../core/pad.h"
 #include "card.h"

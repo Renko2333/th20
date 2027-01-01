@@ -1,4 +1,5 @@
 #pragma once
+#include "scenes.h"
 #include "../core/task.h"
 #include "../core/sprtlib.h"
 
@@ -6,7 +7,10 @@ class StageClearInf : public TaskInf {
 public:
     SprtGroupInf *group = nullptr;
     SprtID panel, effect;
-    int state1c = 0, mode = 0, state = 0, bonus = 0;
+    enum State { Initial, ShowBonus, Prepare, Wait = 4, Closing = 6 };
+    int state1c = 0, mode = 0;
+    State state = Initial;
+    int bonus = 0;
     CTimer timer, timer2;
     int state4c = 0;
     int values[16] = {};
@@ -21,6 +25,3 @@ public:
     static int calcFunc(void *p) { return static_cast<StageClearInf *>(p)->Calc(); }
     static int drawFunc(void *p) { return static_cast<StageClearInf *>(p)->Draw(); }
 };
-
-extern StageClearInf *g_StageClear;
-StageClearInf *startStageClear(int mode);

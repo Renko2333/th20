@@ -28,5 +28,6 @@ extern StageClearInf *g_StageClear;
 KeyConfigTaskInf *startKeyConfig(const FVector &pos);
 TitleInf *startTitle();
 EndingInf *startEnding();
+StageClearInf *startStageClear(int mode);
 void endEffect(int player);
 void endWeaponStone(int player);
