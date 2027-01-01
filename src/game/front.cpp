@@ -1343,6 +1343,8 @@ int MsgInf::Anim()
             ruby1.sendInterruptNow3();
             ruby2.sendInterruptNow3();
             break;
+        case 3:
+        case 30:
             break;
         case CreateFace: {
             int i = data->i[0];
