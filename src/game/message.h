@@ -19,3 +19,5 @@ struct MsgCommand {
 
 int SjisLeadByte(unsigned char c);
 const char *dialogText(const char *text);
+
+#define NEXT_MSG_COMMAND(p) ((MsgCommand *)((BYTE *)&(p)->i[0] + (p)->length))

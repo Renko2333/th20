@@ -4,10 +4,17 @@
 #include "message.h"
 
 class EndingMsgInf {
+    enum Command : BYTE {
+        Stop, ShowLine = 3, ClearText, Wait, WaitPage, LoadGroup, ShowSprite,
+        TextColor, PlayMusic, FadeMusic, Credits, FadeIn, FadeOut, ShowNormal,
+        ShowHard, ShowLunatic
+    };
+
 public:
     int number = 0;
-    CTimer time, time2, wait;
-    std::array<SprtID,5> text, ruby;
+    CTimer time, scriptTime, wait;
+    static constexpr int LineCount = 5;
+    std::array<SprtID,LineCount> text, ruby;
     MsgCommand *data;
     FVector positions[2];
     const char *filename = nullptr;

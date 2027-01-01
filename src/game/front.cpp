@@ -295,43 +295,43 @@ int FrontInf::drawFunc(void *p)
 MsgInf::MsgInf(MsgCommand *source)
 {
     time = 0;
-    time2 = 0;
+    scriptTime = 0;
     stateC8 = 0;
-    time3 = 0;
+    wait = 0;
     data = source;
-    id58 = g_Ascii->getScreenGroup()->sprtNew("text", 20);
-    id5c = g_Ascii->getScreenGroup()->sprtNew("text", 20);
-    id5c.sendInterruptNowVariant(0);
-    id58.getSprt()->state578 = 21;
-    id58.getSprt()->state579 = 21;
-    id5c.getSprt()->state578 = 21;
-    id5c.getSprt()->state579 = 21;
-    id60 = g_Ascii->getScreenGroup()->sprtNew("text", 21);
-    id64 = g_Ascii->getScreenGroup()->sprtNew("text", 21);
-    id64.sendInterruptNowVariant(0);
-    id60.getSprt()->state578 = 21;
-    id60.getSprt()->state579 = 21;
-    id64.getSprt()->state578 = 21;
-    id64.getSprt()->state579 = 21;
-    id58.getSprt()->flags.noTextOutline = 0;
-    id5c.getSprt()->flags.noTextOutline = 0;
-    id60.getSprt()->flags.noTextOutline = 0;
-    id64.getSprt()->flags.noTextOutline = 0;
+    text1 = g_Ascii->getScreenGroup()->sprtNew("text", 20);
+    text2 = g_Ascii->getScreenGroup()->sprtNew("text", 20);
+    text2.sendInterruptNowVariant(0);
+    text1.getSprt()->state578 = 21;
+    text1.getSprt()->state579 = 21;
+    text2.getSprt()->state578 = 21;
+    text2.getSprt()->state579 = 21;
+    ruby1 = g_Ascii->getScreenGroup()->sprtNew("text", 21);
+    ruby2 = g_Ascii->getScreenGroup()->sprtNew("text", 21);
+    ruby2.sendInterruptNowVariant(0);
+    ruby1.getSprt()->state578 = 21;
+    ruby1.getSprt()->state579 = 21;
+    ruby2.getSprt()->state578 = 21;
+    ruby2.getSprt()->state579 = 21;
+    text1.getSprt()->flags.noTextOutline = 0;
+    text2.getSprt()->flags.noTextOutline = 0;
+    ruby1.getSprt()->flags.noTextOutline = 0;
+    ruby2.getSprt()->flags.noTextOutline = 0;
     SprtCalcFunc follow = [](SprtInf *sprite) {
         g_Front->getLastMessage()->setLinePosition(sprite);
         return 0;
     };
-    id58.getSprt()->setCalcFunc(follow);
-    id5c.getSprt()->setCalcFunc(follow);
-    id60.getSprt()->setCalcFunc(follow);
-    id64.getSprt()->setCalcFunc(follow);
-    state108 = 0;
+    text1.getSprt()->setCalcFunc(follow);
+    text2.getSprt()->setCalcFunc(follow);
+    ruby1.getSprt()->setCalcFunc(follow);
+    ruby2.getSprt()->setCalcFunc(follow);
+    textLine = 0;
     state10c = 0;
-    lines[0] = 0;
-    lines[1] = 0;
-    lines[2] = 0;
-    lines[3] = 0;
-    line = 0;
+    textColors[0] = 0;
+    textColors[1] = 0;
+    textColors[2] = 0;
+    textColors[3] = 0;
+    speaker = 0;
     positions[0] = FVector(16, 0, 0);
     positions[1] = FVector(16, 0, 0);
     positions[2] = FVector(16, 0, 0);
@@ -342,9 +342,9 @@ MsgInf::MsgInf(MsgCommand *source)
     position.x = 384;
     position.y = 640;
     position.z = 0;
-    value134 = 320;
-    flags.bit6 = 0;
-    state110 = 0;
+    bubbleWidth = 320;
+    flags.skipPressed = 0;
+    inputDelay = 0;
 }
 
 MsgInf::~MsgInf()
@@ -355,12 +355,12 @@ MsgInf::~MsgInf()
         portraits[i].setErase();
     }
     id54.setErase();
-    id58.setErase();
-    id5c.setErase();
-    id60.setErase();
-    id64.setErase();
-    id68.setErase();
-    id6c.setErase();
+    text1.setErase();
+    text2.setErase();
+    ruby1.setErase();
+    ruby2.setErase();
+    nameSprite.setErase();
+    bubble.setErase();
 }
 
 void MsgInf::setDisplay()
@@ -371,13 +371,13 @@ void MsgInf::setDisplay()
         portraits[i].setDraw();
     }
     id54.setDraw();
-    id58.setDraw();
-    id5c.setDraw();
-    id60.setDraw();
-    id64.setDraw();
-    id68.setDraw();
+    text1.setDraw();
+    text2.setDraw();
+    ruby1.setDraw();
+    ruby2.setDraw();
+    nameSprite.setDraw();
     id70.setDraw();
-    id6c.setDraw();
+    bubble.setDraw();
 }
 
 void MsgInf::setLinesHidden()
@@ -388,13 +388,13 @@ void MsgInf::setLinesHidden()
         portraits[i].setHidden();
     }
     id54.setHidden();
-    id58.setHidden();
-    id5c.setHidden();
-    id60.setHidden();
-    id64.setHidden();
-    id68.setHidden();
+    text1.setHidden();
+    text2.setHidden();
+    ruby1.setHidden();
+    ruby2.setHidden();
+    nameSprite.setHidden();
     id70.setHidden();
-    id6c.setHidden();
+    bubble.setHidden();
 }
 
 FrontInf *FrontInf::start()
@@ -1197,54 +1197,54 @@ void FrontInf::startMessage(int index)
             message = nullptr;
         }
         message = NEW_OBJECT(MsgInf, (MsgCommand *)(messageData->entries[index].offset + std::uintptr_t(messageData)));
-        message->state = index;
+        message->number = index;
     }
 }
 
 int MsgInf::Anim()
 {
-    if (state100 > 0)
-        --state100;
-    if (state110 <= 0) {
+    if (signalTime > 0)
+        --signalTime;
+    if (inputDelay <= 0) {
         if (PAD_ACTION(0,PAD_SKIP) || PAD_ACTION(0,PAD_SHOT))
-            flags.bit6 = 1;
+            flags.skipPressed = 1;
     } else {
-        --state110;
-        flags.bit6 = 0;
+        --inputDelay;
+        flags.skipPressed = 0;
     }
-    if (flags.bit0 && flags.bit6 && (PAD_HOLD_FRAMES(0,PAD_SKIP_BIT) >= 20 || PAD_HOLD_FRAMES(0,PAD_SHOT_BIT) >= 20))
-        time2 = data->time;
-    while (time2.Get() >= data->time) {
+    if (flags.allowSkip && flags.skipPressed && (PAD_HOLD_FRAMES(0,PAD_SKIP_BIT) >= 20 || PAD_HOLD_FRAMES(0,PAD_SHOT_BIT) >= 20))
+        scriptTime = data->time;
+    while (scriptTime.Get() >= data->time) {
         switch (data->command) {
-        case 0:
+        case Stop:
             return -1;
-        case 26:
-            flags.bit1 = 1;
+        case UseMincho:
+            flags.useMincho = 1;
             break;
-        case 15:
-            g_Ascii->addTask([this,sprite=id58.getSprt()]() {
-                g_Sprt->Text(sprite,lines[line],0,flags.bit1 ? 13 : 4,0,0,nullptr,
-                                  [this]() { id58.sendInterrupt2(); },dialogText(data->text));
+        case TextFirst:
+            g_Ascii->addTask([this,sprite=text1.getSprt()]() {
+                g_Sprt->Text(sprite,textColors[speaker],0,flags.useMincho ? 13 : 4,0,0,nullptr,
+                                  [this]() { text1.sendInterrupt2(); },dialogText(data->text));
             });
             break;
-        case 16:
-            g_Ascii->addTask([this,sprite=id5c.getSprt()]() {
-                g_Sprt->Text(sprite,lines[line],0,flags.bit1 ? 13 : 4,0,0,nullptr,
-                                  [this]() { id5c.sendInterrupt2(); },dialogText(data->text));
+        case TextSecond:
+            g_Ascii->addTask([this,sprite=text2.getSprt()]() {
+                g_Sprt->Text(sprite,textColors[speaker],0,flags.useMincho ? 13 : 4,0,0,nullptr,
+                                  [this]() { text2.sendInterrupt2(); },dialogText(data->text));
             });
             break;
-        case 28:
+        case SetPosition:
             position.x = data->f[0]*2;
             position.y = data->f[1]*2;
             break;
-        case 17:
-            if (state108 == 0) {
+        case ShowLine:
+            if (textLine == 0) {
                 if (state10c == 0) {
-                    value134 = 0;
-                    id58.sendInterruptNow3();
-                    id5c.sendInterruptNow3();
-                    id60.sendInterruptNow3();
-                    id64.sendInterruptNow3();
+                    bubbleWidth = 0;
+                    text1.sendInterruptNow3();
+                    text2.sendInterruptNow3();
+                    ruby1.sendInterruptNow3();
+                    ruby2.sendInterruptNow3();
                 }
                 std::pmr::string text(dialogText(data->text));
                 if (text[0] == '|') {
@@ -1253,36 +1253,36 @@ int MsgInf::Anim()
                     int spacing = atoi(&p[1]);
                     p = strchr(&p[1],',');
                     std::pmr::string ruby(&p[1]);
-                    g_Ascii->addTask([this,ruby,x,spacing,sprite=id60.getSprt()]() {
+                    g_Ascii->addTask([this,ruby,x,spacing,sprite=ruby1.getSprt()]() {
                         setOutlineScale(.5f);
                         g_Sprt->Text(sprite,0,0x20ffffff,18,x,spacing,nullptr,
-                                          [this]() { id60.sendAnimInterrupt2(); },ruby.c_str());
+                                          [this]() { ruby1.sendAnimInterrupt2(); },ruby.c_str());
                         std::lock_guard lock(g_Mutex.getMutex(LOCK_SPRITE));
-                        id60.setOrigin(position);
+                        ruby1.setOrigin(position);
                     });
                 } else {
                     float width = (text.length()*8/16*16-24)*2.f;
-                    value134 = width > value134 ? width : value134;
-                    sprtNewMessage(position.x,position.y,value134,flags.state2*3+line);
-                    setSize(value134,flags.state2*2+line);
-                    g_Ascii->addTask([this,text,sprite=id58.getSprt()]() {
+                    bubbleWidth = width > bubbleWidth ? width : bubbleWidth;
+                    sprtNewMessage(position.x,position.y,bubbleWidth,flags.bubbleType*3+speaker);
+                    setSize(bubbleWidth,flags.bubbleType*2+speaker);
+                    g_Ascii->addTask([this,text,sprite=text1.getSprt()]() {
                         setOutlineScale(.6f);
-                        g_Sprt->Text(sprite,lines[line],0x20000000,flags.bit1 ? 13 : 4,0,0,nullptr,
-                                          [this]() { id58.sendAnimInterrupt2(); },text.c_str());
+                        g_Sprt->Text(sprite,textColors[speaker],0x20000000,flags.useMincho ? 13 : 4,0,0,nullptr,
+                                          [this]() { text1.sendAnimInterrupt2(); },text.c_str());
                     });
-                    switch (line) {
+                    switch (speaker) {
                     case 0:
-                        id58.setOrigin(position);
+                        text1.setOrigin(position);
                         break;
                     case 1:
                     case 2:
-                        id58.setOrigin(position);
-                        id60.setOrigin(position);
-                        id5c.setOrigin(position);
-                        id64.setOrigin(position);
+                        text1.setOrigin(position);
+                        ruby1.setOrigin(position);
+                        text2.setOrigin(position);
+                        ruby2.setOrigin(position);
                         break;
                     }
-                    ++state108;
+                    ++textLine;
                 }
             } else {
                 std::pmr::string text(dialogText(data->text));
@@ -1292,59 +1292,59 @@ int MsgInf::Anim()
                     int spacing = atoi(&p[1]);
                     p = strchr(&p[1],',');
                     std::pmr::string ruby(&p[1]);
-                    g_Ascii->addTask([this,ruby,x,spacing,sprite=id64.getSprt()]() {
+                    g_Ascii->addTask([this,ruby,x,spacing,sprite=ruby2.getSprt()]() {
                         setOutlineScale(.6f);
                         g_Sprt->Text(sprite,0,0x20ffffff,18,x,spacing,nullptr,
-                                          [this]() { id64.sendAnimInterrupt2(); },ruby.c_str());
+                                          [this]() { ruby2.sendAnimInterrupt2(); },ruby.c_str());
                         std::lock_guard lock(g_Mutex.getMutex(LOCK_SPRITE));
-                        id64.setOrigin(position);
+                        ruby2.setOrigin(position);
                     });
                 } else {
                     float width = (text.length()*8/16*16-24)*2.f;
-                    value134 = width > value134 ? width : value134;
-                    sprtNewMessage(position.x,position.y,value134,line+flags.state2*3+24);
-                    setSize(value134,flags.state2*2+line+8);
-                    g_Ascii->addTask([this,text,sprite=id5c.getSprt()]() {
+                    bubbleWidth = width > bubbleWidth ? width : bubbleWidth;
+                    sprtNewMessage(position.x,position.y,bubbleWidth,speaker+flags.bubbleType*3+24);
+                    setSize(bubbleWidth,flags.bubbleType*2+speaker+8);
+                    g_Ascii->addTask([this,text,sprite=text2.getSprt()]() {
                         setOutlineScale(.6f);
-                        g_Sprt->Text(sprite,lines[line],0x20000000,flags.bit1 ? 13 : 4,0,0,nullptr,
-                                          [this]() { id5c.sendAnimInterrupt2(); state108 = 0; state10c = 0; },text.c_str());
+                        g_Sprt->Text(sprite,textColors[speaker],0x20000000,flags.useMincho ? 13 : 4,0,0,nullptr,
+                                          [this]() { text2.sendAnimInterrupt2(); textLine = 0; state10c = 0; },text.c_str());
                     });
-                    switch (line) {
+                    switch (speaker) {
                     case 0:
-                        id58.setOrigin(position);
+                        text1.setOrigin(position);
                         break;
                     case 1:
                     case 2:
-                        id58.setOrigin(position);
-                        id60.setOrigin(position);
-                        id5c.setOrigin(position);
-                        id64.setOrigin(position);
+                        text1.setOrigin(position);
+                        ruby1.setOrigin(position);
+                        text2.setOrigin(position);
+                        ruby2.setOrigin(position);
                         break;
                     }
                 }
             }
             break;
-        case 18:
+        case ClearText:
             eraseBubble();
-            g_Ascii->addTask([this,sprite=id58.getSprt()]() {
-                g_Sprt->Text(sprite,lines[line],0x20ffffff,11,0,0,nullptr,[]() {},"                                                                     ");
+            g_Ascii->addTask([this,sprite=text1.getSprt()]() {
+                g_Sprt->Text(sprite,textColors[speaker],0x20ffffff,11,0,0,nullptr,[]() {},"                                                                     ");
             });
-            g_Ascii->addTask([this,sprite=id5c.getSprt()]() {
-                g_Sprt->Text(sprite,lines[line],0x20ffffff,11,0,0,nullptr,[]() {},"                                                                     ");
+            g_Ascii->addTask([this,sprite=text2.getSprt()]() {
+                g_Sprt->Text(sprite,textColors[speaker],0x20ffffff,11,0,0,nullptr,[]() {},"                                                                     ");
             });
-            g_Ascii->addTask([this,sprite=id60.getSprt()]() {
-                g_Sprt->Text(sprite,lines[line],0x20ffffff,18,0,0,nullptr,[]() {},"                                                                     ");
+            g_Ascii->addTask([this,sprite=ruby1.getSprt()]() {
+                g_Sprt->Text(sprite,textColors[speaker],0x20ffffff,18,0,0,nullptr,[]() {},"                                                                     ");
             });
-            g_Ascii->addTask([this,sprite=id64.getSprt()]() {
-                g_Sprt->Text(sprite,lines[line],0x20ffffff,18,0,0,nullptr,[]() {},"                                                                     ");
+            g_Ascii->addTask([this,sprite=ruby2.getSprt()]() {
+                g_Sprt->Text(sprite,textColors[speaker],0x20ffffff,18,0,0,nullptr,[]() {},"                                                                     ");
             });
-            id58.sendInterruptNow3();
-            id5c.sendInterruptNow3();
-            id60.sendInterruptNow3();
-            id64.sendInterruptNow3();
+            text1.sendInterruptNow3();
+            text2.sendInterruptNow3();
+            ruby1.sendInterruptNow3();
+            ruby2.sendInterruptNow3();
             break;
             break;
-        case 1: {
+        case CreateFace: {
             int i = data->i[0];
             if (i == 0) {
                 static int scripts[] = {66,77};
@@ -1354,71 +1354,71 @@ int MsgInf::Anim()
                 faces[i] = getEnemy(0)->getSprtGroup(g_Stage->actors[i].portrait[0])->sprtNew(nullptr,g_Stage->actors[i].portrait[1]);
             break;
         }
-        case 2: {
+        case CreatePortrait: {
             int i = data->i[0];
             portraits[i] = getEnemy(0)->getSprtGroup(g_Stage->actors[i].portrait[0])->sprtNew(nullptr,g_Stage->actors[i].portrait[1]);
             state138 = 0;
             break;
         }
-        case 31:
+        case SecondPortrait:
             portraits[1] = getEnemy(0)->getSprtGroup(g_Stage->actors[1].portrait[0])->sprtNew(nullptr,g_Stage->actors[1].portrait[1]);
             state138 = 0;
             break;
-        case 25:
-            id58.getSprt()->getOffset().y = float(data->i[0]);
-            id5c.getSprt()->getOffset().y = float(data->i[0]);
-            id60.getSprt()->getOffset().y = float(data->i[0]);
-            id64.getSprt()->getOffset().y = float(data->i[0]);
+        case TextOffset:
+            text1.getSprt()->getOffset().y = float(data->i[0]);
+            text2.getSprt()->getOffset().y = float(data->i[0]);
+            ruby1.getSprt()->getOffset().y = float(data->i[0]);
+            ruby2.getSprt()->getOffset().y = float(data->i[0]);
             break;
-        case 23:
+        case FaceEvent:
             faces[0].sendInterrupt(7);
             faces[1].sendInterrupt(7);
             break;
-        case 24:
+        case PortraitEvent:
             portraits[0].sendInterrupt(7);
             portraits[1].sendInterrupt(7);
             break;
-        case 4:
+        case RemoveFace:
             faces[data->i[0]].sendInterrupt1();
             faces[data->i[0]] = 0;
             break;
-        case 5:
+        case RemovePortrait:
             portraits[data->i[0]].sendInterrupt1();
             portraits[data->i[0]] = 0;
-            id68.sendInterrupt1();
+            nameSprite.sendInterrupt1();
             break;
-        case 6:
-            g_Ascii->addTask([this,sprite=id58.getSprt()]() {
+        case EraseText:
+            g_Ascii->addTask([this,sprite=text1.getSprt()]() {
                 g_Sprt->Text(sprite,0,0x20ffffff,11,0,0,nullptr,[]() {},"                                                                     ");
             });
-            g_Ascii->addTask([this,sprite=id5c.getSprt()]() {
+            g_Ascii->addTask([this,sprite=text2.getSprt()]() {
                 g_Sprt->Text(sprite,0,0x20ffffff,11,0,0,nullptr,[]() {},"                                                                     ");
             });
-            g_Ascii->addTask([this,sprite=id60.getSprt()]() {
+            g_Ascii->addTask([this,sprite=ruby1.getSprt()]() {
                 g_Sprt->Text(sprite,0,0x20ffffff,18,0,0,nullptr,[]() {},"                                                                     ");
             });
-            g_Ascii->addTask([this,sprite=id64.getSprt()]() {
+            g_Ascii->addTask([this,sprite=ruby2.getSprt()]() {
                 g_Sprt->Text(sprite,0,0x20ffffff,18,0,0,nullptr,[]() {},"                                                                     ");
             });
-            id58.sendInterrupt1();
-            id5c.sendInterrupt1();
-            id60.sendInterrupt1();
-            id64.sendInterrupt1();
+            text1.sendInterrupt1();
+            text2.sendInterrupt1();
+            ruby1.sendInterrupt1();
+            ruby2.sendInterrupt1();
             eraseBubble();
             break;
-        case 33:
+        case DimPortrait:
             if (data->i[0] == 0)
                 faces[data->i[1]].sendInterruptNow3();
             else
                 portraits[data->i[1]].sendInterruptNow3();
             break;
-        case 34:
+        case LightPortrait:
             if (data->i[0] == 0)
                 faces[data->i[1]].sendAnimInterrupt2();
             else
                 portraits[data->i[1]].sendAnimInterrupt2();
             break;
-        case 7:
+        case FaceSpeaker:
             for (int i = 0; i < STAGE_ACTOR_COUNT; ++i) {
                 portraits[i].sendInterruptNow3();
                 if (i == data->i[0])
@@ -1427,16 +1427,16 @@ int MsgInf::Anim()
                     faces[i].sendInterruptNow3();
             }
             id54.sendInterrupt2();
-            line = 0;
-            id58.getSprt()->getOffset().y = 0;
-            id5c.getSprt()->getOffset().y = 0;
-            id60.getSprt()->getOffset().y = 0;
-            id64.getSprt()->getOffset().y = 0;
-            state108 = 0;
+            speaker = 0;
+            text1.getSprt()->getOffset().y = 0;
+            text2.getSprt()->getOffset().y = 0;
+            ruby1.getSprt()->getOffset().y = 0;
+            ruby2.getSprt()->getOffset().y = 0;
+            textLine = 0;
             state10c = 0;
-            flags.bit1 = 0;
+            flags.useMincho = 0;
             break;
-        case 8:
+        case PortraitSpeaker:
             for (int i = 0; i < STAGE_ACTOR_COUNT; ++i) {
                 faces[i].sendInterruptNow3();
                 if (i == data->i[0])
@@ -1445,129 +1445,129 @@ int MsgInf::Anim()
                     portraits[i].sendInterruptNow3();
             }
             id54.sendInterrupt3();
-            line = 1;
-            id58.getSprt()->getOffset().y = 0;
-            id5c.getSprt()->getOffset().y = 0;
-            id60.getSprt()->getOffset().y = 0;
-            id64.getSprt()->getOffset().y = 0;
-            state108 = 0;
+            speaker = 1;
+            text1.getSprt()->getOffset().y = 0;
+            text2.getSprt()->getOffset().y = 0;
+            ruby1.getSprt()->getOffset().y = 0;
+            ruby2.getSprt()->getOffset().y = 0;
+            textLine = 0;
             state10c = 0;
-            flags.bit1 = 0;
+            flags.useMincho = 0;
             break;
-        case 32:
+        case SetSpeaker:
             id54.sendInterrupt3();
-            line = data->i[0];
-            id58.getSprt()->getOffset().y = 0;
-            id5c.getSprt()->getOffset().y = 0;
-            id60.getSprt()->getOffset().y = 0;
-            id64.getSprt()->getOffset().y = 0;
-            state108 = 0;
+            speaker = data->i[0];
+            text1.getSprt()->getOffset().y = 0;
+            text2.getSprt()->getOffset().y = 0;
+            ruby1.getSprt()->getOffset().y = 0;
+            ruby2.getSprt()->getOffset().y = 0;
+            textLine = 0;
             state10c = 0;
-            flags.bit1 = 0;
+            flags.useMincho = 0;
             break;
-        case 9:
+        case NoSpeaker:
             for (int i = 0; i < STAGE_ACTOR_COUNT; ++i) {
                 faces[i].sendInterruptNow3();
                 portraits[i].sendInterruptNow3();
             }
             id54.sendInterrupt3();
-            line = 2;
-            id58.getSprt()->getOffset().y = 0;
-            id5c.getSprt()->getOffset().y = 0;
-            id60.getSprt()->getOffset().y = 0;
-            id64.getSprt()->getOffset().y = 0;
-            state108 = 0;
+            speaker = 2;
+            text1.getSprt()->getOffset().y = 0;
+            text2.getSprt()->getOffset().y = 0;
+            ruby1.getSprt()->getOffset().y = 0;
+            ruby2.getSprt()->getOffset().y = 0;
+            textLine = 0;
             state10c = 0;
-            flags.bit1 = 0;
+            flags.useMincho = 0;
             break;
-        case 10:
-            flags.bit0 = data->text[0];
+        case EnableSkip:
+            flags.allowSkip = data->text[0];
             break;
-        case 13:
+        case ChangeFace:
             faces[data->i[1]].sendInterruptNowVariant(data->i[0]+10+getCharaData(0)->GetMainStone()/2*10);
             break;
-        case 14:
+        case ChangePortrait:
             portraits[data->i[1]].sendInterruptNowVariant(data->i[0]+10);
             break;
-        case 11:
-            if (time3.Get() <= 0)
-                time3 = data->i[0];
-            time3--;
-            if ((PAD_ACTION(0,PAD_CONFIRM) || time3.Get() <= 0) && state110 <= 0) {
-                if (time3.Get() <= 0)
-                    state110 = 40;
+        case Wait:
+            if (wait.Get() <= 0)
+                wait = data->i[0];
+            wait--;
+            if ((PAD_ACTION(0,PAD_CONFIRM) || wait.Get() <= 0) && inputDelay <= 0) {
+                if (wait.Get() <= 0)
+                    inputDelay = 40;
                 g_Sound.Play(0,0);
-                time3 = 0;
-                state108 = 0;
+                wait = 0;
+                textLine = 0;
                 state10c = 0;
                 break;
             }
-            if (flags.bit0 && flags.bit6 && (PAD_HOLD_FRAMES(0,PAD_SKIP_BIT) >= 20 || PAD_HOLD_FRAMES(0,PAD_SHOT_BIT) >= 20)) {
-                time3 = 0;
-                state108 = 0;
+            if (flags.allowSkip && flags.skipPressed && (PAD_HOLD_FRAMES(0,PAD_SKIP_BIT) >= 20 || PAD_HOLD_FRAMES(0,PAD_SHOT_BIT) >= 20)) {
+                wait = 0;
+                textLine = 0;
                 state10c = 0;
                 break;
             }
             goto positionText;
-        case 12:
-            state100 = 1;
+        case Signal:
+            signalTime = 1;
             break;
-        case 19:
+        case BossMusic:
             g_Mother.MusicPlay(1,g_Stage->musicIndex[1]);
             g_Front->getSprtGroupLogo()->sprtNew(nullptr,2);
             getGamePlayData()->setCounterStage(0);
             break;
-        case 20: {
+        case ShowName: {
             int i = data->i[0];
-            id68 = getEnemy(0)->getSprtGroup(g_Stage->actors[i].name[0])->sprtNew(nullptr,g_Stage->actors[i].name[1]);
+            nameSprite = getEnemy(0)->getSprtGroup(g_Stage->actors[i].name[0])->sprtNew(nullptr,g_Stage->actors[i].name[1]);
             g_Front->sprtNewName();
             break;
         }
-        case 21:
+        case StageClear:
             startStageClear(0);
             break;
-        case 22:
+        case FadeMusic:
             if (g_GameData.getStage() == 6)
                 g_Mother.MusicFade(2);
             else
                 g_Mother.MusicFade(8);
             break;
-        case 27:
+        case Fade:
             g_Mother.MusicFade(data->f[0]);
             break;
-        case 29:
-            flags.state2 = data->i[0];
+        case BubbleType:
+            flags.bubbleType = data->i[0];
             break;
-        case 35:
+        case ShowNotice:
             g_Front->sprtNewNotice();
             break;
-        case 36:
+        case SetGameFlag17:
             g_Game->turnOnFlag17();
-            data = (MsgCommand *)((BYTE *)&data->i[0]+data->length);
+            data = NEXT_MSG_COMMAND(data);
             return 0;
         }
-        data = (MsgCommand *)((BYTE *)&data->i[0]+data->length);
+        data = NEXT_MSG_COMMAND(data);
     }
-    time2++;
+    scriptTime++;
 positionText:
-    if (auto part = id6c.getChild(state13c+166,0)) {
+    if (auto part = bubble.getChild(bubbleStyle+166,0)) {
         FVector pos;
         part->getScreenVector(pos);
         pos.x *= 2/g_Main.scale;
         pos.y *= 2/g_Main.scale;
-        if (line == 1) {
+        if (speaker == 1) {
             if (part->getSprtScaleW() < 1)
                 pos.x += (part->getSprtScaleW()+.125f)*32-6;
             else
                 pos.x += 1.f*32-6;
-        } else if (line == 0)
+        } else if (speaker == 0)
             pos.x -= 36;
-        else if (line == 2)
+        else if (speaker == 2)
             pos.x += (part->getSprtScaleW()+.125f)*16-6;
-        id58.setOrigin(pos);
-        id60.setOrigin(pos);
-        id5c.setOrigin(pos);
-        id64.setOrigin(pos);
+        text1.setOrigin(pos);
+        ruby1.setOrigin(pos);
+        text2.setOrigin(pos);
+        ruby2.setOrigin(pos);
     }
     return 0;
 }
@@ -1582,13 +1582,13 @@ int MsgInf::Calc()
 
 void MsgInf::setLinePosition(SprtInf *sprite)
 {
-    if (auto part = id6c.getChild(state13c + 166, 0))
+    if (auto part = bubble.getChild(bubbleStyle + 166, 0))
     {
         FVector pos;
         part->getScreenVector(pos);
         pos.x *= 2 / g_Main.scale;
         pos.y *= 2 / g_Main.scale;
-        if (line == 1)
+        if (speaker == 1)
         {
             if (part->getSprtScaleW() < 1)
             {
@@ -1599,11 +1599,11 @@ void MsgInf::setLinePosition(SprtInf *sprite)
                 pos.x += 1.f * 32 - 8;
             }
         }
-        else if (line == 0)
+        else if (speaker == 0)
         {
             pos.x -= 36;
         }
-        else if (line == 2)
+        else if (speaker == 2)
         {
             pos.x += (part->getSprtScaleW() + .125f) * 16 - 8;
         }
@@ -1615,20 +1615,20 @@ void MsgInf::sprtNewMessage(float x, float y, float width, int style)
 {
     eraseBubble();
     FVector pos(x, y, 0);
-    id6c = g_Front->getSprtGroup()->sprtNew("front", 270 + style, pos, 0, -1,
+    bubble = g_Front->getSprtGroup()->sprtNew("front", 270 + style, pos, 0, -1,
                                             nullptr);
     int i = 0;
     SprtInf *part;
     do
     {
-        part = id6c.getChild(-1, i);
+        part = bubble.getChild(-1, i);
         if (part)
         {
             part->getParams().f0 = width;
         }
         ++i;
     } while (part);
-    state13c = style;
+    bubbleStyle = style;
 }
 
 void MsgInf::setSize(float width, int)
@@ -1637,7 +1637,7 @@ void MsgInf::setSize(float width, int)
     SprtInf *part;
     do
     {
-        part = id6c.getChild(-1, i);
+        part = bubble.getChild(-1, i);
         if (part)
         {
             part->getParams().f0 = width + 16;

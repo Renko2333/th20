@@ -7,38 +7,49 @@
 #include <cstdint>
 
 class MsgInf {
+    enum Command : BYTE {
+        Stop, CreateFace, CreatePortrait, RemoveFace = 4, RemovePortrait, EraseText,
+        FaceSpeaker, PortraitSpeaker, NoSpeaker, EnableSkip, Wait, Signal,
+        ChangeFace, ChangePortrait, TextFirst, TextSecond, ShowLine, ClearText,
+        BossMusic, ShowName, StageClear, FadeMusic, FaceEvent, PortraitEvent,
+        TextOffset, UseMincho, Fade, SetPosition, BubbleType, SecondPortrait = 31,
+        SetSpeaker, DimPortrait, LightPortrait, ShowNotice, SetGameFlag17
+    };
+
 public:
-    int state = 0;
-    CTimer time, time2, time3;
+    int number = 0;
+    CTimer time, scriptTime, wait;
     std::array<SprtID,STAGE_ACTOR_COUNT> faces, portraits;
-    SprtID id54, id58, id5c, id60, id64, id68, id6c, id70;
+    SprtID id54;
+    SprtID text1, text2, ruby1, ruby2;
+    SprtID nameSprite, bubble, id70;
     int state74 = 0, state78 = 0;
     CursorInf choice;
     int stateC8 = 0;
     MsgCommand *data = nullptr;
     FVector positions[4];
-    int state100 = 0;
+    int signalTime = 0;
     struct {
-        unsigned bit0 : 1 = 0;
-        unsigned bit1 : 1 = 0;
-        unsigned state2 : 4 = 0;
-        unsigned bit6 : 1 = 0;
+        unsigned allowSkip : 1 = 0;
+        unsigned useMincho : 1 = 0;
+        unsigned bubbleType : 4 = 0;
+        unsigned skipPressed : 1 = 0;
     } flags;
-    int state108 = 0, state10c = 0, state110 = 0;
-    int line = 0;
-    int lines[4] = {};
+    int textLine = 0, state10c = 0, inputDelay = 0;
+    int speaker = 0;
+    DWORD textColors[4] = {};
     FVector position;
-    float value134 = 0;
-    int state138 = 0, state13c = 0;
+    float bubbleWidth = 0;
+    int state138 = 0, bubbleStyle = 0;
 
     explicit MsgInf(MsgCommand *data);
     ~MsgInf();
-    int getTextResult() { return state100; }
+    int getTextResult() { return signalTime; }
     int Anim();
     void setLinePosition(SprtInf *sprite);
     void setDisplay();
     void setLinesHidden();
-    void eraseBubble() { id6c.setErase(); }
+    void eraseBubble() { bubble.setErase(); }
     void sprtNewMessage(float x, float y, float width, int style);
     void setSize(float width, int style);
     int Calc();

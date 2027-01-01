@@ -241,15 +241,15 @@ int EndingMsgInf::Anim()
 {
     if (flags.loading)
         return 0;
-    while (time2.Get() >= data->time) {
+    while (scriptTime.Get() >= data->time) {
         switch (data->command) {
         default:
-        case 0:
+        case Stop:
             return -1;
-        case 3: {
+        case ShowLine: {
             std::pmr::string str(dialogText(data->text));
             if (!line) {
-                for (int i = 0; i < 5; ++i) {
+                for (int i = 0; i < LineCount; ++i) {
                     text[i].sendInterruptNow3();
                     ruby[i].sendInterruptNow3();
                 }
@@ -272,18 +272,18 @@ int EndingMsgInf::Anim()
                                       [sprite]() { sprite->sendAnimInterrupt2(); },str.c_str());
                 });
                 ++line;
-                if (line >= 5)
+                if (line >= LineCount)
                     line = 0;
             }
         }
             break;
-        case 4:
-            for (int i = 0; i < 5; ++i) {
+        case ClearText:
+            for (int i = 0; i < LineCount; ++i) {
                 text[i].sendInterrupt3();
                 ruby[i].sendInterrupt3();
             }
             break;
-        case 5:
+        case Wait:
             if (wait.Get() <= 0)
                 wait = data->i[0];
             wait--;
@@ -299,7 +299,7 @@ int EndingMsgInf::Anim()
                 break;
             }
             goto waiting;
-        case 6:
+        case WaitPage:
             if (wait.Get() <= 0)
                 wait = data->i[0];
             wait--;
@@ -317,42 +317,42 @@ int EndingMsgInf::Anim()
                 break;
             }
             goto waiting;
-        case 7:
+        case LoadGroup:
             g_Ascii->ShowLoading(480,392);
             g_Sprt->deleteSprtGroup(SPRT_GROUP_ENDING + data->i[0]);
             flags.loading = 1;
             filename = &data->text[4];
             group = data->i[0];
             worker.Start(EndingInf::LoadThread,this);
-            data = (MsgCommand *)((BYTE *)&data->i[0]+data->length);
+            data = NEXT_MSG_COMMAND(data);
             return 0;
-        case 8:
+        case ShowSprite:
             sprites[data->i[0]].setErase();
             sprites[data->i[0]] = groups[data->i[1]]->sprtNew(nullptr,data->i[2]);
             break;
-        case 15:
+        case ShowNormal:
             if (g_GameData.getDifficulty() == 1) {
                 sprites[data->i[0]].setErase();
                 sprites[data->i[0]] = groups[data->i[1]]->sprtNew(nullptr,data->i[2]);
             }
             break;
-        case 16:
+        case ShowHard:
             if (g_GameData.getDifficulty() == 2) {
                 sprites[data->i[0]].setErase();
                 sprites[data->i[0]] = groups[data->i[1]]->sprtNew(nullptr,data->i[2]);
             }
             break;
-        case 17:
+        case ShowLunatic:
             if (g_GameData.getDifficulty() == 3) {
                 sprites[data->i[0]].setErase();
                 sprites[data->i[0]] = groups[data->i[1]]->sprtNew(nullptr,data->i[2]);
             }
             break;
-        case 9:
+        case TextColor:
             color = data->i[0];
             edge = data->i[1];
             break;
-        case 10:
+        case PlayMusic:
             g_Mother.MusicLoad(0,data->text);
             if (!strcmp(data->text,"bgm/th20_15"))
                 g_Mother.MusicPlay(0,15);
@@ -361,14 +361,14 @@ int EndingMsgInf::Anim()
             else
                 g_Mother.MusicPlay(0,17);
             break;
-        case 11:
+        case FadeMusic:
             g_Mother.MusicFade(3);
             flags.bit0 = 0;
             break;
-        case 12:
+        case Credits:
             if (!g_Ending->isPlayback()) {
                 startTrophy(number);
-                for (int i = 0; i < 5; ++i) {
+                for (int i = 0; i < LineCount; ++i) {
                     text[i].setErase();
                     ruby[i].setErase();
                 }
@@ -401,22 +401,22 @@ int EndingMsgInf::Anim()
                 }
                 data = (MsgCommand *)(file->entries[0].offset+std::uintptr_t(file));
                 time = 0;
-                time2 = 0;
+                scriptTime = 0;
                 wait = 0;
                 color = 0xffffff;
                 flags.credits = 1;
             } else
                 return -1;
             continue;
-        case 13:
+        case FadeIn:
             screenNew(SCREEN_FADE_IN_ALL,data->i[0],0,0,0,109);
             break;
-        case 14:
+        case FadeOut:
             screenNew(SCREEN_FADE_OUT_ALL,data->i[0],0,0,0,109);
         }
-        data = (MsgCommand *)((BYTE *)&data->i[0]+data->length);
+        data = NEXT_MSG_COMMAND(data);
     }
-    time2++;
+    scriptTime++;
 waiting:
     return 0;
 }
