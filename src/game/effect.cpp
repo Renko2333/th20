@@ -417,7 +417,7 @@ void RenderMeshInf::buildVertices()
 
 RenderMeshInf::RenderMeshInf(int width, int height, Space space, int index)
 {
-    if (!g_Mother.surface1)
+    if (!g_Mother.renderSurface)
     {
         std::memset(this, 0, sizeof(*this));
         return;

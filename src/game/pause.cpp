@@ -153,7 +153,7 @@ void PauseInf::PauseCapture()
     g_Sprt->copySurface(
         g_Ascii->getScreenGroup()->getID(),
         spr->getTextureNo(),
-        g_Mother.surface2,
+        g_Mother.compositeSurface,
         &dst,
         &src,
         1);
@@ -393,7 +393,7 @@ int PauseInf::Draw()
     g_Ascii->setShadow(1);
     if (cursor.isAlive()) {
         if (auto child = cursor.getChild(92,0))
-            g_Mother.sprite3->setColor(child->getColor() | 0xff000000);
+            g_Mother.thirdBlit->setColor(child->getColor() | 0xff000000);
     }
     switch (state) {
     case Paused:

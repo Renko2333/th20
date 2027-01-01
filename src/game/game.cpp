@@ -241,8 +241,8 @@ int GameInf::LoadStage()
     {
         Sleep(60);
     }
-    g_Mother.sprite1->sendInterrupt(2);
-    g_Mother.sprite1->anim();
+    g_Mother.mainBlit->sendInterrupt(2);
+    g_Mother.mainBlit->anim();
     g_GameSpeed = 1;
     g_Game->state.ending = 0;
     g_Game->state.clear = 0;
@@ -490,10 +490,10 @@ int GameInf::LoadStage()
     g_CancelScreen = 0;
     g_DrawFirst = nullptr;
     g_DrawSecond = nullptr;
-    g_Mother.sprite1->sendInterrupt2();
-    g_Mother.sprite2->sendInterrupt2();
-    g_Mother.sprite3->sendInterrupt2();
-    g_Mother.sprite4->sendInterrupt2();
+    g_Mother.mainBlit->sendInterrupt2();
+    g_Mother.secondBlit->sendInterrupt2();
+    g_Mother.thirdBlit->sendInterrupt2();
+    g_Mother.gameBlit->sendInterrupt2();
     if (!g_Game->isReplay() && !g_GameData.isPractice())
     {
         g_Score->getPlayerTable()
@@ -838,10 +838,10 @@ int GameInf::Calc()
         return FUNC_RETURN_ONE;
     if (state.bit5)
         return FUNC_RETURN_ONE;
-    g_Mother.sprite1->anim();
-    g_Mother.sprite2->anim();
-    g_Mother.sprite3->anim();
-    g_Mother.sprite4->anim();
+    g_Mother.mainBlit->anim();
+    g_Mother.secondBlit->anim();
+    g_Mother.thirdBlit->anim();
+    g_Mother.gameBlit->anim();
     getCharaData(0)->Calc();
     getGamePlayData()->addCounterTotal(0);
     getGamePlayData()->addCounterStage(0);

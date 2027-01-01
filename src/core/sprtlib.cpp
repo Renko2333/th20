@@ -717,7 +717,7 @@ static int sprtDraw_OVERLAY_FINAL1(void *p)
     return static_cast<SprtCtrlInf *>(p)->Draw(LAYER_OVERLAY_FINAL1);
 }
 
-SprtCtrlInf::SprtCtrlInf() noexcept : request()
+SprtCtrlInf::SprtCtrlInf() noexcept
 {
     g_Quad[0].rhw = g_Quad[1].rhw = g_Quad[2].rhw = g_Quad[3].rhw = 1;
     g_Quad[0].u = 0;
@@ -1777,7 +1777,7 @@ void SprtCtrlInf::deleteTexture(SprtGroupTexInf *info)
     }
 }
 
-void SprtCtrlInf::captureTexture(CopyRequestInf *req)
+void SprtCtrlInf::captureTexture(const CopyRequestInf *req)
 {
     if (!groups[req->group]->textures[req->texture].texture)
     {
@@ -1808,7 +1808,7 @@ void SprtCtrlInf::captureTexture(CopyRequestInf *req)
             surface,
             nullptr,
             &dst,
-            g_Mother.surface3,
+            g_Mother.backBuffer,
             nullptr,
             &src,
             D3DX_FILTER_POINT,
@@ -1828,8 +1828,8 @@ void SprtCtrlInf::copySurface(
     int group,
     int index,
     IDirect3DSurface9 *src,
-    RECT *dstRect,
-    RECT *srcRect,
+    const RECT *dstRect,
+    const RECT *srcRect,
     int noise)
 {
     if (!groups[group]->textures[index].texture)

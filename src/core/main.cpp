@@ -302,17 +302,17 @@ finish:
 shutdown:
     g_Sound.End();
     DELETE_OBJECT(g_Sprt);
-    if (g_Mother.surface1) {
-        g_Mother.surface1->Release();
-        g_Mother.surface1 = nullptr;
+    if (g_Mother.renderSurface) {
+        g_Mother.renderSurface->Release();
+        g_Mother.renderSurface = nullptr;
     }
-    if (g_Mother.surface2) {
-        g_Mother.surface2->Release();
-        g_Mother.surface2 = nullptr;
+    if (g_Mother.compositeSurface) {
+        g_Mother.compositeSurface->Release();
+        g_Mother.compositeSurface = nullptr;
     }
-    if (g_Mother.surface3) {
-        g_Mother.surface3->Release();
-        g_Mother.surface3 = nullptr;
+    if (g_Mother.backBuffer) {
+        g_Mother.backBuffer->Release();
+        g_Mother.backBuffer = nullptr;
     }
     g_Mother.ReleaseDevice();
     g_Mother.ReleaseD3D();

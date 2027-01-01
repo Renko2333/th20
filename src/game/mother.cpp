@@ -41,7 +41,7 @@ int startMother()
     createDrawFunc(66, MotherInf::motherDrawToBackBuffer, mother);
     createDrawFunc(67, MotherInf::BlitBackBuffer, mother);
     createDrawFunc(110, MotherInf::motherDrawEnd, mother);
-    g_Mother.GetDevice()->GetBackBuffer(0, 0, D3DBACKBUFFER_TYPE_MONO, &g_Mother.surface3);
+    g_Mother.GetDevice()->GetBackBuffer(0, 0, D3DBACKBUFFER_TYPE_MONO, &g_Mother.backBuffer);
     return 0;
 }
 
@@ -230,11 +230,11 @@ int MotherInf::motherInit(void *)
     FPSInf::start();
     InputInf::start();
     g_Sprt->initVertexBuffer();
-    g_Mother.sprite1 = NEW_OBJECT(SprtInf);
-    g_Mother.sprite2 = NEW_OBJECT(SprtInf);
-    g_Mother.sprite3 = NEW_OBJECT(SprtInf);
-    g_Mother.sprite4 = NEW_OBJECT(SprtInf);
-    g_Mother.sprite5 = NEW_OBJECT(SprtInf);
+    g_Mother.mainBlit = NEW_OBJECT(SprtInf);
+    g_Mother.secondBlit = NEW_OBJECT(SprtInf);
+    g_Mother.thirdBlit = NEW_OBJECT(SprtInf);
+    g_Mother.gameBlit = NEW_OBJECT(SprtInf);
+    g_Mother.menuBlit = NEW_OBJECT(SprtInf);
     g_DrawFirst = nullptr;
     g_DrawSecond = nullptr;
     return 0;
@@ -261,11 +261,11 @@ int motherEnd(MotherInf *)
     DebugPrint("Sound Stop\n");
     g_Sound.addCommand(4, 0, "dummy");
     g_Archive.Close();
-    DELETE_OBJECT(g_Mother.sprite1);
-    DELETE_OBJECT(g_Mother.sprite2);
-    DELETE_OBJECT(g_Mother.sprite3);
-    DELETE_OBJECT(g_Mother.sprite4);
-    DELETE_OBJECT(g_Mother.sprite5);
+    DELETE_OBJECT(g_Mother.mainBlit);
+    DELETE_OBJECT(g_Mother.secondBlit);
+    DELETE_OBJECT(g_Mother.thirdBlit);
+    DELETE_OBJECT(g_Mother.gameBlit);
+    DELETE_OBJECT(g_Mother.menuBlit);
     return 0;
 }
 
@@ -316,55 +316,55 @@ void MotherInf::motherStop()
 
 void MotherInf::releaseSurfaces()
 {
-    if (g_Mother.surface1) {
-        g_Mother.surface1->Release();
-        g_Mother.surface1 = nullptr;
+    if (g_Mother.renderSurface) {
+        g_Mother.renderSurface->Release();
+        g_Mother.renderSurface = nullptr;
     }
-    if (g_Mother.surface2) {
-        g_Mother.surface2->Release();
-        g_Mother.surface2 = nullptr;
+    if (g_Mother.compositeSurface) {
+        g_Mother.compositeSurface->Release();
+        g_Mother.compositeSurface = nullptr;
     }
-    if (g_Mother.surface3) {
-        g_Mother.surface3->Release();
-        g_Mother.surface3 = nullptr;
+    if (g_Mother.backBuffer) {
+        g_Mother.backBuffer->Release();
+        g_Mother.backBuffer = nullptr;
     }
-    g_Mother.surface1 = nullptr;
+    g_Mother.renderSurface = nullptr;
 }
 
 void MotherInf::initSurfaces()
 {
-    if (!surface1) {
-        if (!surface3) {
-            if (GetDevice()->GetBackBuffer(0, 0, D3DBACKBUFFER_TYPE_MONO, &surface3))
+    if (!renderSurface) {
+        if (!backBuffer) {
+            if (GetDevice()->GetBackBuffer(0, 0, D3DBACKBUFFER_TYPE_MONO, &backBuffer))
                 return;
         }
-        screenGroup->getTexture(0)->GetSurfaceLevel(0, &surface1);
-        screenGroup->getTexture(1)->GetSurfaceLevel(0, &surface2);
-        if (!sprite1->isVisible()) {
+        screenGroup->getTexture(0)->GetSurfaceLevel(0, &renderSurface);
+        screenGroup->getTexture(1)->GetSurfaceLevel(0, &compositeSurface);
+        if (!mainBlit->isVisible()) {
             if (g_Main.width == 640) {
-                screenGroup->initSprite(sprite1, 0, nullptr);
-                screenGroup->initSprite(sprite2, 7, nullptr);
-                screenGroup->initSprite(sprite3, 4, nullptr);
-                screenGroup->initSprite(sprite4, 10, nullptr);
-                screenGroup->initSprite(sprite5, 13, nullptr);
+                screenGroup->initSprite(mainBlit, 0, nullptr);
+                screenGroup->initSprite(secondBlit, 7, nullptr);
+                screenGroup->initSprite(thirdBlit, 4, nullptr);
+                screenGroup->initSprite(gameBlit, 10, nullptr);
+                screenGroup->initSprite(menuBlit, 13, nullptr);
             }
             else if (g_Main.width == 960) {
-                screenGroup->initSprite(sprite1, 1, nullptr);
-                screenGroup->initSprite(sprite2, 8, nullptr);
-                screenGroup->initSprite(sprite3, 5, nullptr);
-                screenGroup->initSprite(sprite4, 11, nullptr);
-                screenGroup->initSprite(sprite5, 14, nullptr);
+                screenGroup->initSprite(mainBlit, 1, nullptr);
+                screenGroup->initSprite(secondBlit, 8, nullptr);
+                screenGroup->initSprite(thirdBlit, 5, nullptr);
+                screenGroup->initSprite(gameBlit, 11, nullptr);
+                screenGroup->initSprite(menuBlit, 14, nullptr);
             }
             else if (g_Main.width == 1280) {
-                screenGroup->initSprite(sprite1, 2, nullptr);
-                screenGroup->initSprite(sprite2, 9, nullptr);
-                screenGroup->initSprite(sprite3, 6, nullptr);
-                screenGroup->initSprite(sprite4, 12, nullptr);
-                screenGroup->initSprite(sprite5, 15, nullptr);
+                screenGroup->initSprite(mainBlit, 2, nullptr);
+                screenGroup->initSprite(secondBlit, 9, nullptr);
+                screenGroup->initSprite(thirdBlit, 6, nullptr);
+                screenGroup->initSprite(gameBlit, 12, nullptr);
+                screenGroup->initSprite(menuBlit, 15, nullptr);
             }
         }
         if (g_Main.scale == 1.5f)
-            sprite3->setModeFilter(0);
+            thirdBlit->setModeFilter(0);
     } else {
         camera[3] = camera[0];
     }
@@ -812,9 +812,9 @@ finish:
 
 int MotherInf::motherDrawBegin(void *param)
 {
-    if (g_Mother.surface1) {
+    if (g_Mother.renderSurface) {
         g_Mother.GetDevice()->Clear(0, nullptr, D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER, 0xffffffff, 1.0f, 0);
-        if (g_Mother.GetDevice()->SetRenderTarget(0, g_Mother.surface1))
+        if (g_Mother.GetDevice()->SetRenderTarget(0, g_Mother.renderSurface))
             DebugPrint("error SetRenderTarget\n");
         g_Mother.GetDevice()->Clear(0, nullptr, D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER, g_Mother.clearColor, 1.0f, 0);
     }
@@ -839,7 +839,7 @@ int MotherInf::motherDrawBegin(void *param)
 
 int MotherInf::motherDrawFirst(void *)
 {
-    if (g_Mother.surface1) {
+    if (g_Mother.renderSurface) {
         {
             g_Mother.SetRenderState(D3DRS_ZFUNC, D3DCMP_ALWAYS);
             g_Sprt->flush();
@@ -881,7 +881,7 @@ int MotherInf::motherDrawFirst(void *)
             g_Mother.GetDevice()->SetRenderState(D3DRS_BLENDOPALPHA, D3DBLENDOP_ADD);
         }
         g_Sprt->flush();
-        g_Mother.GetDevice()->SetRenderTarget(0, g_Mother.surface2);
+        g_Mother.GetDevice()->SetRenderTarget(0, g_Mother.compositeSurface);
         D3DRECT rect;
         rect.x1 = g_Mother.camera[3].viewport.X;
         rect.y1 = g_Mother.camera[3].viewport.Y;
@@ -894,14 +894,14 @@ int MotherInf::motherDrawFirst(void *)
 
 int MotherInf::BlitMain(void *)
 {
-    if (g_Mother.surface1) {
+    if (g_Mother.renderSurface) {
         if (!g_DrawFirst) {
             g_Mother.GetDevice()->SetRenderState(D3DRS_BLENDOP, D3DBLENDOP_ADD);
             g_Mother.GetDevice()->SetRenderState(D3DRS_ALPHATESTENABLE, FALSE);
             g_Mother.setZWriteOff();
             g_Mother.setCamera(3);
-            g_Mother.sprite1->draw();
-            g_Mother.sprite1->setColor(0xffffffff);
+            g_Mother.mainBlit->draw();
+            g_Mother.mainBlit->setColor(0xffffffff);
             g_Sprt->Draw(LAYER_SCREEN_STRIP);
             g_Sprt->flush();
             g_Mother.GetDevice()->SetRenderState(D3DRS_ALPHATESTENABLE, TRUE);
@@ -914,9 +914,9 @@ int MotherInf::BlitMain(void *)
 
 int MotherInf::motherDrawSecond(void *)
 {
-    if (g_Mother.surface1) {
+    if (g_Mother.renderSurface) {
         g_Sprt->flush();
-        g_Mother.GetDevice()->SetRenderTarget(0, g_Mother.surface1);
+        g_Mother.GetDevice()->SetRenderTarget(0, g_Mother.renderSurface);
         D3DRECT rect;
         rect.x1 = g_Mother.camera[3].viewport.X;
         rect.y1 = g_Mother.camera[3].viewport.Y;
@@ -929,14 +929,14 @@ int MotherInf::motherDrawSecond(void *)
 
 int MotherInf::Blit2(void *)
 {
-    if (g_Mother.surface1) {
+    if (g_Mother.renderSurface) {
         if (!g_DrawSecond) {
             g_Mother.GetDevice()->SetRenderState(D3DRS_BLENDOP, D3DBLENDOP_ADD);
             g_Mother.GetDevice()->SetRenderState(D3DRS_ALPHATESTENABLE, FALSE);
             g_Mother.setZWriteOff();
             g_Mother.setCamera(3);
-            g_Mother.sprite2->draw();
-            g_Mother.sprite2->setColor(0xffffffff);
+            g_Mother.secondBlit->draw();
+            g_Mother.secondBlit->setColor(0xffffffff);
             g_Sprt->flush();
             g_Mother.GetDevice()->SetRenderState(D3DRS_ALPHATESTENABLE, TRUE);
         }
@@ -948,9 +948,9 @@ int MotherInf::Blit2(void *)
 
 int MotherInf::motherDrawThird(void *)
 {
-    if (g_Mother.surface1) {
+    if (g_Mother.renderSurface) {
         g_Sprt->flush();
-        g_Mother.GetDevice()->SetRenderTarget(0, g_Mother.surface2);
+        g_Mother.GetDevice()->SetRenderTarget(0, g_Mother.compositeSurface);
         D3DRECT rect;
         rect.x1 = g_Mother.camera[1].viewport.X;
         rect.y1 = g_Mother.camera[1].viewport.Y;
@@ -963,13 +963,13 @@ int MotherInf::motherDrawThird(void *)
 
 int MotherInf::Blit3(void *)
 {
-    if (g_Mother.surface1) {
+    if (g_Mother.renderSurface) {
         g_Mother.GetDevice()->SetRenderState(D3DRS_BLENDOP, D3DBLENDOP_ADD);
         g_Mother.GetDevice()->SetRenderState(D3DRS_ALPHATESTENABLE, FALSE);
         g_Mother.setZWriteOff();
-        g_Mother.sprite3->draw();
+        g_Mother.thirdBlit->draw();
         g_Sprt->flush();
-        g_Mother.sprite3->setColor(0xffffffff);
+        g_Mother.thirdBlit->setColor(0xffffffff);
         g_Mother.GetDevice()->SetRenderState(D3DRS_ALPHATESTENABLE, TRUE);
     }
     return FUNC_NEXT;
@@ -978,23 +978,23 @@ int MotherInf::Blit3(void *)
 int MotherInf::motherDrawToBackBuffer(void *)
 {
     g_Sprt->flush();
-    g_Mother.GetDevice()->SetRenderTarget(0, g_Mother.surface3);
+    g_Mother.GetDevice()->SetRenderTarget(0, g_Mother.backBuffer);
     g_Mother.GetDevice()->Clear(0, nullptr, D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER, 0xff000000, 1.0f, 0);
     return FUNC_NEXT;
 }
 
 int MotherInf::BlitBackBuffer(void *)
 {
-    if (g_Mother.surface1) {
+    if (g_Mother.renderSurface) {
         g_Sprt->setCamera(LAYER_HUD_TEXT1, 0);
         g_Mother.GetDevice()->SetRenderState(D3DRS_ALPHATESTENABLE, FALSE);
         if (g_Mother.getMode() == SCENE_GAME || g_Mother.getMode() == SCENE_NEXT_STAGE) {
-            g_Mother.sprite4->draw();
-            g_Mother.sprite4->setColor(0xffffffff);
+            g_Mother.gameBlit->draw();
+            g_Mother.gameBlit->setColor(0xffffffff);
         }
         else {
-            g_Mother.sprite5->draw();
-            g_Mother.sprite5->setColor(0xffffffff);
+            g_Mother.menuBlit->draw();
+            g_Mother.menuBlit->setColor(0xffffffff);
         }
         g_Sprt->flush();
         g_Mother.GetDevice()->SetRenderState(D3DRS_ALPHATESTENABLE, TRUE);

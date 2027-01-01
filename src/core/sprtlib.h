@@ -7,7 +7,7 @@
 #include "matrix.h"
 #include "memory.h"
 #include "thread.h"
-#include <d3d9.h>
+#include "sprtmain.h"
 #include <string>
 #include <string_view>
 #include <memory_resource>
@@ -1104,48 +1104,6 @@ inline int SprtInf::getTextureNo()
     return getDataGroup()->getTileData(spriteNo)->textureIndex;
 }
 
-struct sprtVERTEX
-{
-    FVector position;
-    float rhw = 0;
-    float u = 0, v = 0;
-};
-
-struct sprtVERTEXC
-{
-    static constexpr DWORD FVF = D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_TEX1;
-    FVector position;
-    float rhw = 0;
-    union {
-        DWORD color = 0xffffffff;
-        ColorChannels rgba;
-    };
-    float u = 0, v = 0;
-};
-
-struct sprtVERTEX2
-{
-    static constexpr DWORD FVF = D3DFVF_XYZ | D3DFVF_TEX1;
-    FVector position;
-    float u = 0, v = 0;
-};
-
-struct sprtVERTEX3
-{
-    static constexpr DWORD FVF = D3DFVF_XYZRHW | D3DFVF_DIFFUSE;
-    FVector position;
-    float rhw = 0;
-    DWORD color = 0xffffffff;
-};
-
-struct sprtVERTEX2C
-{
-    static constexpr DWORD FVF = D3DFVF_XYZ | D3DFVF_DIFFUSE | D3DFVF_TEX1;
-    FVector position;
-    DWORD color = 0xffffffff;
-    float u = 0, v = 0;
-};
-
 struct CopyRequestInf
 {
     int group = 0;
@@ -1173,7 +1131,7 @@ class SprtCtrlInf
     TextureStage textureMode = MODULATE_DIFFUSE;
     ThreadInf worker;
     int requestCount = 0;
-    CopyRequestInf request[4];
+    CopyRequestInf request[4] = {};
     int scriptsStarted = 0;
     int stateBc = 0;
     int blendCalls = 0;
@@ -1318,9 +1276,9 @@ class SprtCtrlInf
         return copyRequest(sprt->spriteGroup, sprt->getTextureNo(), x, y, width, height,
                            int(data->x), int(data->y), int(data->width), int(data->height));
     }
-    void captureTexture(CopyRequestInf *req);
-    void copySurface(int group, int index, IDirect3DSurface9 *src, RECT *dstRect, RECT *srcRect,
-                     int noise);
+    void captureTexture(const CopyRequestInf *req);
+    void copySurface(int group, int index, IDirect3DSurface9 *src, const RECT *dstRect,
+                     const RECT *srcRect, int noise);
     void checkCopyRequests()
     {
         for (int i = 0; i < 4; ++i)
@@ -1559,10 +1517,5 @@ class SprtCtrlInf
     int DrawBoxRoundRing(float x, float y, float w, float h, float r, float thick, float angle,
                          int n, DWORD a, DWORD b);
 };
-
-extern SprtCtrlInf *g_Sprt;
-extern sprtVERTEX g_Quad[4];
-extern sprtVERTEXC g_ColorQuad[4];
-extern sprtVERTEX2C g_WorldQuad[4];
 
 void setScreenUV(Vector2 &uv, const FVector &pos);

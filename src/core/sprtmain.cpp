@@ -1,5 +1,5 @@
 #include "core/stdafx.h"
-#include "sprtlib.h"
+#include "sprtmain.h"
 
 SprtCtrlInf *g_Sprt;
 sprtVERTEX g_Quad[4];
