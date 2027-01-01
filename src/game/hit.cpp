@@ -469,7 +469,7 @@ int HitCtrlInf::Damage(const FVector &pos,
         return 0;
     }
     int total = 0;
-    int amount = slot->getBombInf()->Hit(&pos, extent);
+    int amount = slot->getBombInf()->Hit(pos, extent);
     if (bomb)
     {
         *bomb = 0;

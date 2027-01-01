@@ -21,7 +21,7 @@ public:
     virtual int Calc() { return 0; }
     virtual int Draw() { return 0; }
     virtual int StopAttack() { return 0; }
-    virtual int Hit(const FVector *, const Vector2 *) { return 0; }
+    virtual int Hit(const FVector &, const Vector2 *) { return 0; }
 };
 
 class BombInf : public TaskInf {
@@ -37,7 +37,7 @@ public:
     ~BombInf() override;
     int Calc();
     int Draw();
-    int Hit(const FVector *pos, const Vector2 *size);
+    int Hit(const FVector &pos, const Vector2 *size);
     int Init(int index);
     int Start();
     int StopAttack();

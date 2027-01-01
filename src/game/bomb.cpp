@@ -49,7 +49,7 @@ int BombInf::Draw()
     return FUNC_NEXT;
 }
 
-int BombInf::Hit(const FVector *pos, const Vector2 *size)
+int BombInf::Hit(const FVector &pos, const Vector2 *size)
 {
     if (base)
         base->Hit(pos,size);
