@@ -23,15 +23,15 @@ class EffectPyramidInf : public SprtFuncBaseInf
   public:
     std::array<Vector2, 12> points, drawPoints;
     std::array<EffectColor, 12> colors, drawColors;
-    std::array<SprtID, 4> icons;
+    std::array<SprtID, STONE_SLOT_COUNT> icons;
     SprtID center, base;
     float angle = 0, radius = 0;
     EffectColor tint;
     CTimer timer, remaining;
-    int selection = 0;
+    StoneMenuInf::Position selection = StoneMenuInf::Center;
     bool expanded = false;
-    std::array<pyramidPulse, 4> pulse;
-    std::array<PyramidIndicator, 4> indicators = {};
+    std::array<pyramidPulse, STONE_SLOT_COUNT> pulse;
+    std::array<PyramidIndicator, STONE_SLOT_COUNT> indicators = {};
 
     EffectPyramidInf(SprtInf *sprite) : SprtFuncBaseInf(sprite)
     {
@@ -84,7 +84,7 @@ int EffectPyramidInf::Init(EffectParam *param, int)
     base = getUpgradeMenu()->getSprtGroup()->sprtNewFront("stone", 0, FVector(0, 0, 0));
     timer = 0;
     remaining = -1;
-    selection = 0;
+    selection = StoneMenuInf::Center;
     return 0;
 }
 
@@ -115,10 +115,10 @@ int EffectPyramidInf::Calc()
         }
     }
 
-    indicators[0].active = getWeaponStone(0)->hasBaseEffect();
-    indicators[1].active = getWeaponStone(0)->isNormalActive();
-    indicators[2].active = getWeaponStone(0)->hasFocusEffect();
-    indicators[3].active = getWeaponStone(0)->isAttackActive();
+    indicators[STONE_MAIN].active = getWeaponStone(0)->hasBaseEffect();
+    indicators[STONE_NORMAL].active = getWeaponStone(0)->isNormalActive();
+    indicators[STONE_FOCUSED].active = getWeaponStone(0)->hasFocusEffect();
+    indicators[STONE_ATTACK].active = getWeaponStone(0)->isAttackActive();
     int i = 0;
     for (auto &indicator : indicators)
     {
@@ -215,25 +215,25 @@ int EffectPyramidInf::Draw()
         size *= 1.8f;
     }
     g_Sprt->DrawCircle(drawPoints[1].x + pos.x, drawPoints[1].y + pos.y,
-                       selection == 3 ? size : size / 1.5f, 0, 32, shadow.Get(),
+                       selection == StoneMenuInf::Focused ? size : size / 1.5f, 0, 32, shadow.Get(),
                        shadow.Get());
     g_Sprt->DrawCircle(drawPoints[4].x + pos.x, drawPoints[4].y + pos.y,
-                       selection == 4 ? size : size / 1.5f, 0, 32, shadow.Get(),
+                       selection == StoneMenuInf::Attack ? size : size / 1.5f, 0, 32, shadow.Get(),
                        shadow.Get());
     g_Sprt->DrawCircle(drawPoints[7].x + pos.x, drawPoints[7].y + pos.y,
-                       selection == 2 ? size : size / 1.5f, 0, 32, shadow.Get(),
+                       selection == StoneMenuInf::Normal ? size : size / 1.5f, 0, 32, shadow.Get(),
                        shadow.Get());
     g_Sprt->DrawCircle(drawPoints[10].x + pos.x, drawPoints[10].y + pos.y,
-                       selection == 1 ? size : size / 1.5f, 0, 32, shadow.Get(),
+                       selection == StoneMenuInf::Main ? size : size / 1.5f, 0, 32, shadow.Get(),
                        shadow.Get());
 
-    icons[2].setPosition(FVector(drawPoints[1].x + pos.x, drawPoints[1].y + pos.y, 0) /
+    icons[STONE_FOCUSED].setPosition(FVector(drawPoints[1].x + pos.x, drawPoints[1].y + pos.y, 0) /
                          (g_Main.getWindowScale() * 0.5f));
-    icons[3].setPosition(FVector(drawPoints[4].x + pos.x, drawPoints[4].y + pos.y, 0) /
+    icons[STONE_ATTACK].setPosition(FVector(drawPoints[4].x + pos.x, drawPoints[4].y + pos.y, 0) /
                          (g_Main.getWindowScale() * 0.5f));
-    icons[1].setPosition(FVector(drawPoints[7].x + pos.x, drawPoints[7].y + pos.y, 0) /
+    icons[STONE_NORMAL].setPosition(FVector(drawPoints[7].x + pos.x, drawPoints[7].y + pos.y, 0) /
                          (g_Main.getWindowScale() * 0.5f));
-    icons[0].setPosition(
+    icons[STONE_MAIN].setPosition(
         FVector(drawPoints[10].x + pos.x, drawPoints[10].y + pos.y, 0) /
         (g_Main.getWindowScale() * 0.5f));
     center.setPosition(pos / (g_Main.getWindowScale() * 0.5f));
@@ -293,51 +293,51 @@ int EffectPyramidInf::ReceiveEvent(int code)
             icon.sendInterrupt(3);
         }
         center.sendInterrupt(2);
-        selection = 0;
+        selection = StoneMenuInf::Center;
         break;
     case 13:
-        icons[0].sendInterruptNow(
-            g_Score->getSelectedStone(0, getCharaData(0)->getCharacter()) + 7);
+        icons[STONE_MAIN].sendInterruptNow(
+            g_Score->getSelectedStone(STONE_MAIN, getCharaData(0)->getCharacter()) + 7);
     case 8:
-        icons[0].sendInterrupt(2);
-        icons[1].sendInterrupt(3);
-        icons[2].sendInterrupt(3);
-        icons[3].sendInterrupt(3);
+        icons[STONE_MAIN].sendInterrupt(2);
+        icons[STONE_NORMAL].sendInterrupt(3);
+        icons[STONE_FOCUSED].sendInterrupt(3);
+        icons[STONE_ATTACK].sendInterrupt(3);
         center.sendInterrupt(3);
-        selection = 1;
+        selection = StoneMenuInf::Main;
         break;
     case 14:
-        icons[1].sendInterruptNow(
-            g_Score->getSelectedStone(1, getCharaData(0)->getCharacter()) + 7);
+        icons[STONE_NORMAL].sendInterruptNow(
+            g_Score->getSelectedStone(STONE_NORMAL, getCharaData(0)->getCharacter()) + 7);
     case 9:
-        icons[0].sendInterrupt(3);
-        icons[1].sendInterrupt(2);
-        icons[2].sendInterrupt(3);
-        icons[3].sendInterrupt(3);
+        icons[STONE_MAIN].sendInterrupt(3);
+        icons[STONE_NORMAL].sendInterrupt(2);
+        icons[STONE_FOCUSED].sendInterrupt(3);
+        icons[STONE_ATTACK].sendInterrupt(3);
         center.sendInterrupt(3);
-        selection = 2;
+        selection = StoneMenuInf::Normal;
         break;
     case 15:
-        icons[2].sendInterruptNow(
-            g_Score->getSelectedStone(2, getCharaData(0)->getCharacter()) + 7);
+        icons[STONE_FOCUSED].sendInterruptNow(
+            g_Score->getSelectedStone(STONE_FOCUSED, getCharaData(0)->getCharacter()) + 7);
     case 10:
-        icons[0].sendInterrupt(3);
-        icons[1].sendInterrupt(3);
-        icons[2].sendInterrupt(2);
-        icons[3].sendInterrupt(3);
+        icons[STONE_MAIN].sendInterrupt(3);
+        icons[STONE_NORMAL].sendInterrupt(3);
+        icons[STONE_FOCUSED].sendInterrupt(2);
+        icons[STONE_ATTACK].sendInterrupt(3);
         center.sendInterrupt(3);
-        selection = 3;
+        selection = StoneMenuInf::Focused;
         break;
     case 16:
-        icons[3].sendInterruptNow(
-            g_Score->getSelectedStone(3, getCharaData(0)->getCharacter()) + 7);
+        icons[STONE_ATTACK].sendInterruptNow(
+            g_Score->getSelectedStone(STONE_ATTACK, getCharaData(0)->getCharacter()) + 7);
     case 11:
-        icons[0].sendInterrupt(3);
-        icons[1].sendInterrupt(3);
-        icons[2].sendInterrupt(3);
-        icons[3].sendInterrupt(2);
+        icons[STONE_MAIN].sendInterrupt(3);
+        icons[STONE_NORMAL].sendInterrupt(3);
+        icons[STONE_FOCUSED].sendInterrupt(3);
+        icons[STONE_ATTACK].sendInterrupt(2);
         center.sendInterrupt(3);
-        selection = 4;
+        selection = StoneMenuInf::Attack;
         break;
     case 3:
         sprite->setInterpAlpha(20, 0, 96);

@@ -178,15 +178,15 @@ int StoneMenuInf::Init(int index)
                 if (number % STONE_SLOT_COUNT == 0 && number < StandardEntries)
                 {
                     std::getline(stream, line);
-                    strcpy_s(names[number], 256, line.c_str());
-                    strcpy_s(names[number + 1], 256, line.c_str());
-                    strcpy_s(names[number + 2], 256, line.c_str());
-                    strcpy_s(names[number + 3], 256, line.c_str());
+                    strcpy_s(names[number], sizeof(TextLine), line.c_str());
+                    strcpy_s(names[number + 1], sizeof(TextLine), line.c_str());
+                    strcpy_s(names[number + 2], sizeof(TextLine), line.c_str());
+                    strcpy_s(names[number + 3], sizeof(TextLine), line.c_str());
                 }
                 if (number >= StandardEntries)
                 {
                     std::getline(stream, line);
-                    strcpy_s(names[number], 256, line.c_str());
+                    strcpy_s(names[number], sizeof(TextLine), line.c_str());
                 }
                 for (auto &s : description[number])
                 {
@@ -209,9 +209,9 @@ int StoneMenuInf::Init(int index)
                     }
                     else
                     {
-                        strcpy_s(description[number][row], 256, line.c_str());
+                        strcpy_s(description[number][row], sizeof(TextLine), line.c_str());
                         row++;
-                        if (row >= 5)
+                        if (row >= DescriptionLines)
                         {
                             break;
                         }
@@ -252,8 +252,8 @@ void StoneMenuInf::End()
     label.setErase();
     panel.setErase();
     marker.setErase();
-    mode = 0;
-    drawMode = 0;
+    mode = Hidden;
+    phase = Closed;
 }
 
 void StoneMenuInf::Erase()
@@ -265,8 +265,8 @@ void StoneMenuInf::Erase()
     label.setErase();
     panel.setErase();
     marker.setErase();
-    mode = 0;
-    drawMode = 0;
+    mode = Hidden;
+    phase = Closed;
 }
 
 StoneMenuInf *getUpgradeMenu()
@@ -274,9 +274,9 @@ StoneMenuInf *getUpgradeMenu()
     return g_StoneMenu;
 }
 
-int StoneMenuInf::isAlternate()
+StoneMenuInf::MainPreview StoneMenuInf::isAlternate()
 {
-    return drawMode == 4 && slot == 1 ? 2 : drawMode == 3 && slot == 1 ? 1 : 0;
+    return phase == SelectStone && slot == Main ? MainList : phase == SelectSlot && slot == Main ? MainSlot : NoPreview;
 }
 
 void eraseStoneMenu(int)
@@ -314,25 +314,25 @@ error:
     return nullptr;
 }
 
-void StoneMenuInf::Show(int action)
+void StoneMenuInf::Show(Display action)
 {
     switch (action) {
-    case 0:
-        mode = 1;
+    case SelectEquipment:
+        mode = Equipment;
         if (g_GameData.getDifficulty() == 4) {
             while (!g_Score->isCleared(getCharaData(0)->getCharacter(),
-                                      g_Score->getSelectedStone(0,getCharaData(0)->getCharacter()))) {
-                g_Score->setStone(0,getCharaData(0)->getCharacter(),
-                    (g_Score->getUserStone(0,getCharaData(0)->getCharacter()) + 1) % MAIN_STONE_COUNT);
+                                      g_Score->getSelectedStone(STONE_MAIN,getCharaData(0)->getCharacter()))) {
+                g_Score->setStone(STONE_MAIN,getCharaData(0)->getCharacter(),
+                    (g_Score->getUserStone(STONE_MAIN,getCharaData(0)->getCharacter()) + 1) % MAIN_STONE_COUNT);
             }
         }
         for (auto i : StoneSlot{})
             getCharaData(0)->setStone(i,g_Score->getSelectedStone(i,getCharaData(0)->getCharacter()));
         for (auto i : StoneType{})
             g_Score->setStatsUsed(i,0);
-        g_Score->addStoneUse(g_Score->getSelectedStone(1,getCharaData(0)->getCharacter()));
-        g_Score->addStoneUse(g_Score->getSelectedStone(2,getCharaData(0)->getCharacter()));
-        g_Score->addStoneUse(g_Score->getSelectedStone(3,getCharaData(0)->getCharacter()));
+        g_Score->addStoneUse(g_Score->getSelectedStone(STONE_NORMAL,getCharaData(0)->getCharacter()));
+        g_Score->addStoneUse(g_Score->getSelectedStone(STONE_FOCUSED,getCharaData(0)->getCharacter()));
+        g_Score->addStoneUse(g_Score->getSelectedStone(STONE_ATTACK,getCharaData(0)->getCharacter()));
         {
             EffectParam param;
             param.position = FVector(450,240,0);
@@ -343,21 +343,21 @@ void StoneMenuInf::Show(int action)
             base = getEffect(0)->New(12,&param);
         }
         time = 0;
-        slot.SetCount(5);
+        slot.SetCount(PositionCount);
         base.sendInterrupt(7);
-        slot = 0;
-        base.setColor(stoneTint[g_Score->getUserStone(0,getCharaData(0)->getCharacter())]);
-        base.getSprt()->setInterpColor(20,0,base.getSprt()->getColor(),stoneTint[getCharaData(0)->getStone(0)]);
+        slot = Center;
+        base.setColor(stoneTint[g_Score->getUserStone(STONE_MAIN,getCharaData(0)->getCharacter())]);
+        base.getSprt()->setInterpColor(20,0,base.getSprt()->getColor(),stoneTint[getCharaData(0)->getStone(STONE_MAIN)]);
         cursor = group->sprtNew("stone",27);
-        drawMode = 1;
+        phase = Opening;
         break;
-    case 1:
+    case InGame:
         time = 0;
-        drawMode = 6;
+        phase = OpenPanel;
         break;
-    case 2:
+    case RecordMarker:
         time = 0;
-        drawMode = 8;
+        phase = ShowMarker;
         marker = getSprtGroup()->sprtNewFront("stone",1,FVector(1000,800,0));
         marker.sendInterruptNow4();
         break;
@@ -371,42 +371,42 @@ int StoneMenuInf::Calc()
         0xffd0d040, 0xffd0d000, 0xff80ff80, 0xff40ff40, 0xffa0a0a0
     };
     time++;
-    switch (drawMode) {
-    case 2:
+    switch (phase) {
+    case Reopening:
         if (time < 20)
             return FUNC_NEXT;
-        drawMode = 3;
+        phase = SelectSlot;
         time = 0;
         base.sendInterrupt(slot.Get()+7);
         left.sendInterrupt1();
         right.sendInterrupt1();
-        if (slot.Get() > 0) {
+        if (slot.Get() > Center) {
             left = group->sprtNew("stone",slot.Get()+15);
             right = group->sprtNew("stone",slot.Get()+19);
         }
         goto selectSlot;
-    case 1:
+    case Opening:
         if (time < 20)
             return FUNC_NEXT;
-        drawMode = 3;
+        phase = SelectSlot;
         time = 0;
-    case 3:
+    case SelectSlot:
     selectSlot:
         slot.setPrevious();
         if (PAD_PRESS(0,PAD_UP))
-            slot = slot == 4 ? 0 : 1;
+            slot = slot == Attack ? Center : Main;
         if (PAD_PRESS(0,PAD_DOWN))
-            slot = slot == 1 ? 0 : 4;
+            slot = slot == Main ? Center : Attack;
         if (PAD_PRESS(0,PAD_LEFT))
-            slot = slot == 3 ? 0 : 2;
+            slot = slot == Focused ? Center : Normal;
         if (PAD_PRESS(0,PAD_RIGHT))
-            slot = slot == 2 ? 0 : 3;
+            slot = slot == Normal ? Center : Focused;
         if (PAD_PRESS(0,PAD_CANCEL)) {
-            if (slot == 0) {
+            if (slot == Center) {
                 End();
                 break;
             } else
-                slot = 0;
+                slot = Center;
         }
         if (slot.Passed()) {
             g_Sound.Play(10,0);
@@ -414,7 +414,7 @@ int StoneMenuInf::Calc()
             left.sendInterrupt1();
             right.sendInterrupt1();
             guide.sendInterrupt1();
-            if (slot.Get() > 0) {
+            if (slot.Get() > Center) {
                 left = group->sprtNew("stone",slot.Get()+15);
                 right = group->sprtNew("stone",slot.Get()+19);
                 guide = group->sprtNew("stone",30);
@@ -422,9 +422,9 @@ int StoneMenuInf::Calc()
             time = 0;
         }
         if (PAD_PRESS(0,PAD_CONFIRM)) {
-            if (slot.Get() == 0) {
+            if (slot.Get() == Center) {
                 g_Sound.Play(7,0);
-                drawMode = 5;
+                phase = Closing;
                 time = 0;
                 base.sendInterrupt(27);
             } else {
@@ -439,7 +439,7 @@ int StoneMenuInf::Calc()
                 param.color = 0x80202020;
                 param.radius = 192;
                 Vector2 size;
-                if (slot == 1)
+                if (slot == Main)
                     size = {500,400};
                 else
                     size = {500,480};
@@ -447,21 +447,21 @@ int StoneMenuInf::Calc()
                 icon.getSprt()->setInterpScale(20,1,{1,1},size);
                 icon.getSprt()->setInterpPosition(20,1,cursor.getPosition(),cursor.getOffset());
                 FVector pos = cursor.getOffset();
-                if (slot == 1)
+                if (slot == Main)
                     pos.y += 20;
                 label = group->sprtNew("stone",26,pos,0,-1,nullptr);
-                choice.SetCount(slot == 1 ? MAIN_STONE_COUNT : STONE_TYPE_COUNT);
+                choice.SetCount(slot == Main ? MAIN_STONE_COUNT : STONE_TYPE_COUNT);
                 choice.setLoop(1);
                 selected = g_Score->getUserStone(slot-1,getCharaData(0)->getCharacter());
                 choice = selected;
                 label.sendInterrupt(choice.Get()+7);
-                drawMode = 4;
+                phase = SelectStone;
                 time = 0;
                 guide.sendInterrupt1();
             }
         }
         break;
-    case 4:
+    case SelectStone:
         choice.setPrevious();
         if (PAD_REPEAT(0,PAD_UP))
             choice--;
@@ -470,7 +470,7 @@ int StoneMenuInf::Calc()
         if (choice.Passed()) {
             g_Sound.Play(10,0);
             label.sendInterrupt(choice.Get()+7);
-            if (g_GameData.getDifficulty() == 4 && slot == 1 &&
+            if (g_GameData.getDifficulty() == 4 && slot == Main &&
                 !g_Score->isCleared(getCharaData(0)->getCharacter(),choice.Get())) {
                 // Keep the preview unchanged for a locked Extra stone.
             } else {
@@ -483,10 +483,10 @@ int StoneMenuInf::Calc()
         }
         if (PAD_PRESS(0,PAD_CONFIRM)) {
             int remaining = g_Score->getStoneCount(choice.Get()) - g_Score->getUsedCount(choice.Get());
-            if (g_GameData.getDifficulty() == 4 && slot == 1 &&
+            if (g_GameData.getDifficulty() == 4 && slot == Main &&
                 !g_Score->isCleared(getCharaData(0)->getCharacter(),choice.Get()))
                 g_Sound.Play(16,0);
-            else if (remaining > 0 || slot.Get() == 1) {
+            else if (remaining > 0 || slot.Get() == Main) {
                 g_Sound.Play(7,0);
                 goto closeList;
             } else
@@ -496,37 +496,37 @@ int StoneMenuInf::Calc()
             g_Sound.Play(9,0);
             choice = selected;
             g_Score->setStone(slot.Get()-1,getCharaData(0)->getCharacter(),selected);
-            getCharaData(0)->SetMainType(g_Score->getSelectedStone(0,getCharaData(0)->getCharacter()));
-            getCharaData(0)->SetNormalType(g_Score->getSelectedStone(1,getCharaData(0)->getCharacter()));
-            getCharaData(0)->SetFocusedType(g_Score->getSelectedStone(2,getCharaData(0)->getCharacter()));
-            getCharaData(0)->SetAttackType(g_Score->getSelectedStone(3,getCharaData(0)->getCharacter()));
+            getCharaData(0)->SetMainType(g_Score->getSelectedStone(STONE_MAIN,getCharaData(0)->getCharacter()));
+            getCharaData(0)->SetNormalType(g_Score->getSelectedStone(STONE_NORMAL,getCharaData(0)->getCharacter()));
+            getCharaData(0)->SetFocusedType(g_Score->getSelectedStone(STONE_FOCUSED,getCharaData(0)->getCharacter()));
+            getCharaData(0)->SetAttackType(g_Score->getSelectedStone(STONE_ATTACK,getCharaData(0)->getCharacter()));
             getWeaponStone(0)->createWeapons(getCharaData(0)->getCharacter());
             base.sendInterrupt2();
         closeList:
             for (auto i : StoneType{})
                 g_Score->setStatsUsed(i,0);
-            g_Score->addStoneUse(g_Score->getSelectedStone(1,getCharaData(0)->getCharacter()));
-            g_Score->addStoneUse(g_Score->getSelectedStone(2,getCharaData(0)->getCharacter()));
-            g_Score->addStoneUse(g_Score->getSelectedStone(3,getCharaData(0)->getCharacter()));
+            g_Score->addStoneUse(g_Score->getSelectedStone(STONE_NORMAL,getCharaData(0)->getCharacter()));
+            g_Score->addStoneUse(g_Score->getSelectedStone(STONE_FOCUSED,getCharaData(0)->getCharacter()));
+            g_Score->addStoneUse(g_Score->getSelectedStone(STONE_ATTACK,getCharaData(0)->getCharacter()));
             icon.sendInterrupt1();
-            drawMode = 1;
+            phase = Opening;
             time = 0;
             label.sendInterrupt1();
             base.sendInterrupt(slot.Get()+7);
-            if (slot.Get() > 0)
+            if (slot.Get() > Center)
                 guide = group->sprtNew("stone",30);
         }
         break;
-    case 5:
+    case Closing:
         if (time >= 8)
-            mode = 3;
+            mode = Confirmed;
         if (time >= 40)
             End();
         break;
-    case 6:
+    case OpenPanel:
         if (time < 20)
             return FUNC_NEXT;
-        mode = 2;
+        mode = Status;
         {
             EffectParam param;
             param.position = FVector(528,350,0);
@@ -537,12 +537,12 @@ int StoneMenuInf::Calc()
             base = getEffect(0)->NewFront(12,&param);
             base.sendInterrupt7(10);
         }
-        slot.SetCount(5);
-        slot = 0;
+        slot.SetCount(PositionCount);
+        slot = Center;
         base.sendInterrupt(slot.Get()+7);
         base.setColor(stoneTint[getCharaData(0)->GetMainStone()]);
         base.getSprt()->setInterpColor(20,0,base.getSprt()->getColor(),
-            stoneTint[g_Score->getUserStone(0,getCharaData(0)->getCharacter())]);
+            stoneTint[g_Score->getUserStone(STONE_MAIN,getCharaData(0)->getCharacter())]);
         cursor = group->sprtNew("stone",27);
         panel = group->sprtNew("stone",31);
         {
@@ -561,9 +561,9 @@ int StoneMenuInf::Calc()
             bar = panel.getChild(32);
             bar->setColor(gaugeColor[getCharaData(0)->GetMainStone()]);
         }
-        drawMode = 7;
+        phase = UpdatePanel;
         time = 0;
-    case 7:
+    case UpdatePanel:
         {
             DWORD colors[STONE_COLOR_COUNT] = {0xf0ff1010,0xf04040ff,0xf0d0d000,0xf020ff20};
             auto bar = panel.getChild(33);
@@ -603,13 +603,13 @@ int StoneMenuInf::Calc()
                 param.color = colors[getStoneEnemy()->getStoneType()];
                 getEffect(0)->New(14,&param);
             }
-            if (!state210f8) {
+            if (!playerOverPanel) {
                 if (getPlayer(0)->getPosition().x < -168 && getPlayer(0)->getPosition().y > 320) {
-                    state210f8 = true;
+                    playerOverPanel = true;
                     panel.sendInterrupt5();
                 }
             } else if (!(getPlayer(0)->getPosition().x < -160 && getPlayer(0)->getPosition().y > 304)) {
-                state210f8 = false;
+                playerOverPanel = false;
                 panel.sendInterruptEnd();
             }
         }
@@ -629,19 +629,19 @@ int StoneMenuInf::Draw()
         "０","１","２","３","４","５","６","７","８","９"
     };
 
-    switch (drawMode) {
-    case 3:
-        if (slot.Get() == 0) {
+    switch (phase) {
+    case SelectSlot:
+        if (slot.Get() == Center) {
             g_Ascii->setAnchor(2,1);
             g_Ascii->setFont(12);
-            FVector pos[4] = {{420,100},{320,270},{620,270},{470,400}};
-            for (int i = 0; i < 4; ++i) {
+            FVector pos[STONE_SLOT_COUNT] = {{420,100},{320,270},{620,270},{470,400}};
+            for (int i = 0; i < STONE_SLOT_COUNT; ++i) {
                 g_Ascii->setColor2(stoneColor[g_Score->getUserStone(i,getCharaData(0)->getCharacter())]);
                 g_Ascii->setBackColor(0xff000000);
                 g_Ascii->setColor(0xffffffff);
                 int index = getCharaData(0)->getCharacter() * STONE_TYPE_COUNT * STONE_SLOT_COUNT + i +
                             g_Score->getUserStone(i,getCharaData(0)->getCharacter()) * STONE_SLOT_COUNT;
-                if (i == 3)
+                if (i == STONE_ATTACK)
                     g_Ascii->setAnchor(1,1);
                 g_Ascii->JPrintf(pos[i],names[index]);
             }
@@ -650,7 +650,7 @@ int StoneMenuInf::Draw()
             g_Ascii->setAnchor(0,1);
             int index = getCharaData(0)->getCharacter() * STONE_TYPE_COUNT * STONE_SLOT_COUNT + slot.Get() - 1 +
                         g_Score->getUserStone(slot.Get()-1,getCharaData(0)->getCharacter()) * STONE_SLOT_COUNT;
-            if (g_GameData.getDifficulty() == 4 && slot.Get() == 1)
+            if (g_GameData.getDifficulty() == 4 && slot.Get() == Main)
                 index = StandardEntries + getCharaData(0)->getCharacter() * MAIN_STONE_COUNT +
                         g_Score->getUserStone(slot.Get()-1,getCharaData(0)->getCharacter());
             g_Ascii->setFont(16);
@@ -663,13 +663,13 @@ int StoneMenuInf::Draw()
             guide.setPosition(pos);
             pos /= 2.0f;
             int rows = 0;
-            if (slot == 1) {
+            if (slot == Main) {
                 int lines = 0;
-                for (int i = 0; i < 5; ++i) {
+                for (int i = 0; i < DescriptionLines; ++i) {
                     if (description[index][i][0])
                         ++lines;
                 }
-                pos.y += (5 - lines) * 20;
+                pos.y += (DescriptionLines - lines) * 20;
             }
             g_Ascii->JPrintf(pos,names[index]);
             g_Ascii->setFont(3);
@@ -677,7 +677,7 @@ int StoneMenuInf::Draw()
             g_Ascii->setBackColor(0xff000000);
             pos.y += 40;
             if (g_Score->getSelectedStone(slot.Get()-1,getCharaData(0)->getCharacter()) != STONE_COMMON) {
-                for (int i = 0; i < 5; ++i) {
+                for (int i = 0; i < DescriptionLines; ++i) {
                     if (time > i) {
                         if (description[index][i][0]) {
                             g_Ascii->JPrintf(pos,description[index][i]);
@@ -688,7 +688,7 @@ int StoneMenuInf::Draw()
                 }
             } else {
                 int main = getCharaData(0)->getCharacter() * STONE_TYPE_COUNT * STONE_SLOT_COUNT + slot.Get() - 1 +
-                           g_Score->getUserStone(0,getCharaData(0)->getCharacter()) * STONE_SLOT_COUNT;
+                           g_Score->getUserStone(STONE_MAIN,getCharaData(0)->getCharacter()) * STONE_SLOT_COUNT;
                 if (description[main][0][0])
                     g_Ascii->JPrintf(pos,description[main][0]);
                 pos.y += 20;
@@ -696,7 +696,7 @@ int StoneMenuInf::Draw()
                     g_Ascii->JPrintf(pos,description[main][2]);
                 pos.y += 40;
                 g_Ascii->setColor2(0xffc0c0c0);
-                if (slot.Get() != 4) {
+                if (slot.Get() != Attack) {
                     for (int i = 0; i < 1; ++i) {
                         if (time > i) {
                             if (description[index][i][0])
@@ -723,7 +723,7 @@ int StoneMenuInf::Draw()
             guide.setScale(192.0f / 2, (rows * 40.0f + 80.0f) / 2);
         }
         break;
-    case 4:
+    case SelectStone:
         if (time > 20 && slot.Get()) {
             FVector pos = position;
             if (slot != 1) {
@@ -739,10 +739,10 @@ int StoneMenuInf::Draw()
                 pos = position;
             }
             pos.x -= 240;
-            pos.y -= 210 - (slot == 1 ? 20 : 0);
+            pos.y -= 210 - (slot == Main ? 20 : 0);
             pos /= 2.0f;
             int index = getCharaData(0)->getCharacter() * STONE_TYPE_COUNT * STONE_SLOT_COUNT;
-            for (int i = 0; i < (slot == 1 ? MAIN_STONE_COUNT : STONE_TYPE_COUNT); ++i) {
+            for (int i = 0; i < (slot == Main ? MAIN_STONE_COUNT : STONE_TYPE_COUNT); ++i) {
                 int count = g_Score->getStoneCount(i) - g_Score->getUsedCount(i);
                 g_Ascii->setAnchor(1,1);
                 g_Ascii->setFont(5);
@@ -750,18 +750,18 @@ int StoneMenuInf::Draw()
                     count = 9;
                 if (selected == i)
                     g_Ascii->setColor(0xffffffa0);
-                else if (count != 0 || slot == 1 || i == STONE_COMMON)
+                else if (count != 0 || slot == Main || i == STONE_COMMON)
                     g_Ascii->setColor(0xffffffff);
                 else
                     g_Ascii->setColor(0xff606060);
-                if (g_GameData.getDifficulty() == 4 && slot == 1 &&
+                if (g_GameData.getDifficulty() == 4 && slot == Main &&
                     !g_Score->isCleared(getCharaData(0)->getCharacter(),i))
                     g_Ascii->setColor(0xff606060);
                 g_Ascii->setColor2(0xffffffff);
                 g_Ascii->setBackColor(0xc0000000);
                 g_Ascii->JPrintf(pos,names[index]);
                 pos.x += 224;
-                if (slot == 1)
+                if (slot == Main)
                     g_Ascii->JPrintf(pos,"ー");
                 else if (i == STONE_COMMON)
                     g_Ascii->JPrintf(pos,"∞");

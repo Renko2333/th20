@@ -1900,7 +1900,7 @@ int TitleInf::SelectWeapon()
                 goto practice;
             }
 
-            getUpgradeMenu()->Show(0);
+            getUpgradeMenu()->Show(StoneMenuInf::SelectEquipment);
             sub = 1;
         }
 
@@ -1923,19 +1923,19 @@ int TitleInf::SelectWeapon()
 
                 switch (getUpgradeMenu()->isAlternate())
                 {
-                    case 2:
+                    case StoneMenuInf::MainList:
                     {
                         sendInterruptNow(stone, short(mainStone + 37));
                         break;
                     }
 
-                    case 1:
+                    case StoneMenuInf::MainSlot:
                     {
                         sendInterruptNow(stone, short(mainStone + 7));
                         break;
                     }
 
-                    case 0:
+                    case StoneMenuInf::NoPreview:
                     {
                         sendInterrupt3(stone);
                     }
@@ -1955,13 +1955,13 @@ int TitleInf::SelectWeapon()
 
                 switch (getUpgradeMenu()->isAlternate())
                 {
-                    case 2:
+                    case StoneMenuInf::MainList:
                     {
                         sendInterruptNow(stone, short(mainStone + 37));
                         break;
                     }
 
-                    case 1:
+                    case StoneMenuInf::MainSlot:
                     {
                         sendInterruptNow(stone, short(mainStone + 7));
                         break;
@@ -2643,7 +2643,7 @@ int TitleInf::SelectResult()
     {
         case 0:
         {
-            getUpgradeMenu()->Show(2);
+            getUpgradeMenu()->Show(StoneMenuInf::RecordMarker);
             getUpgradeMenu()->setMenuMarker(0);
             recordMode = RecordView(select.Get());
 
@@ -3110,7 +3110,7 @@ int TitleInf::SelectRanking()
 
             sprtNew(41);
             setMenu(1);
-            getUpgradeMenu()->Show(2);
+            getUpgradeMenu()->Show(StoneMenuInf::RecordMarker);
             getUpgradeMenu()->setMenuMarker(getCharaData(0)->GetMainStone());
             sprtNew(72);
             sendInterruptNow(

@@ -7,20 +7,32 @@ class PlayerSlotInf;
 
 class StoneMenuInf : public TaskInf {
 public:
+    enum Position {
+        Center, Main = STONE_MAIN + 1, Normal = STONE_NORMAL + 1,
+        Focused = STONE_FOCUSED + 1, Attack = STONE_ATTACK + 1, PositionCount
+    };
+    enum Display { SelectEquipment, InGame, RecordMarker };
     static constexpr int StandardEntries = enumCount<CharacterType> * enumCount<StoneType> * enumCount<StoneSlot>;
     static constexpr int TextEntries = StandardEntries + CHARACTER_COUNT * MAIN_STONE_COUNT;
 
     SprtGroupInf *group = nullptr;
-    int mode = 0;
+    enum Mode { Hidden, Equipment, Status, Confirmed };
+    Mode mode = Hidden;
     CTimer time;
     CursorInf slot, choice;
     int selected = 0;
     SprtID base, icon, left, right, guide, label, cursor, panel, marker;
     FVector position;
-    char names[TextEntries][256] = {};
-    char description[TextEntries][5][256] = {};
-    int drawMode = 0;
-    bool state210f8 = false;
+    using TextLine = char[256];
+    TextLine names[TextEntries] = {};
+    static constexpr int DescriptionLines = 5;
+    TextLine description[TextEntries][DescriptionLines] = {};
+    enum Phase {
+        Closed, Opening, Reopening, SelectSlot, SelectStone,
+        Closing, OpenPanel, UpdatePanel, ShowMarker
+    };
+    Phase phase = Closed;
+    bool playerOverPanel = false;
     int player = 0;
     PlayerSlotInf *owner = nullptr;
 
@@ -28,16 +40,17 @@ public:
     ~StoneMenuInf() override;
     void Play() override { TaskInf::Play(); }
     SprtGroupInf *getSprtGroup() { return group; }
-    char *getName(int index) { return names[index * STONE_SLOT_COUNT]; }
+    const char *getName(int index) const { return names[index * STONE_SLOT_COUNT]; }
     void setSlot(int index);
     int Init(int index);
     int Calc();
     int Draw();
-    int isAlternate();
-    bool isDisplayed() { return mode != 0; }
-    bool isFinished() { return mode == 3; }
+    enum MainPreview { NoPreview, MainSlot, MainList };
+    MainPreview isAlternate();
+    bool isDisplayed() { return mode != Hidden; }
+    bool isFinished() { return mode == Confirmed; }
     void setMenuMarker(int n) { marker.sendInterruptNowVariant(n); }
-    void Show(int action);
+    void Show(Display action);
     void End();
     void Erase();
     static int calcFunc(void *p);

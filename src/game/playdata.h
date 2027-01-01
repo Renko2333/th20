@@ -156,7 +156,7 @@ public:
     void SetNormalStone(int value) { normalStone = value; }
     void SetFocusedStone(int value) { focusedStone = value; }
     void SetAttackStone(int value) { attackStone = value; }
-    void setStone(int slot, int value) {
+    void setStone(StoneSlot slot, int value) {
         switch (slot) {
         default:
         case STONE_MAIN: SetMainStone(value); break;

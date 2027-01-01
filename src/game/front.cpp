@@ -257,7 +257,7 @@ void FrontInf::Play()
     {
         idF8 = group->sprtNew("front", g_GameData.getDifficulty() + 69);
         idF8.sendInterrupt3();
-        getUpgradeMenu()->Show(1);
+        getUpgradeMenu()->Show(StoneMenuInf::InGame);
     }
     idFC = group->sprtNew("front", g_GameData.getDifficulty() + 75);
     id100 = group->sprtNew("front", g_GameData.getCharaType() + 101);
