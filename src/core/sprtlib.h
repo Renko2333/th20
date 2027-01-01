@@ -1294,7 +1294,7 @@ class SprtCtrlInf
     SprtGroupInf *readAnim(int group, const char *filename);
     SprtGroupInf *preloadAnim(int group, const char *filename);
     SprtGroupInf *preloadTextureGroup(int group, const char *filename);
-    int preloadTexture(SprtGroupInf *group, int index, void *data);
+    int preloadTexture(SprtGroupInf *group, int index, const void *data);
     SprtGroupInf *postloadAnim(SprtGroupInf *group);
     int postloadTexture(SprtGroupInf *group, int index, int sprite, int script, void *data);
     int postloadTextureFile(SprtGroupTexInf *info, int format, int key, int width, int height,

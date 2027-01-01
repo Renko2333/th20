@@ -889,7 +889,7 @@ int SprtGroupInf::PreLoad(const char *filename)
     std::filesystem::path path(filename);
     name = path.filename().string<char>();
     stem = path.stem().string<char>();
-    SprtHeader *header = source;
+    const SprtHeader *header = source;
     for (;;)
     {
         ++numTextures;
@@ -899,7 +899,7 @@ int SprtGroupInf::PreLoad(const char *filename)
         {
             break;
         }
-        header = (SprtHeader *)((BYTE *)header + header->nextOffset);
+        header = (const SprtHeader *)((const BYTE *)header + header->nextOffset);
     }
     textureCount = numTextures;
     textures = NEW_ARRAY(SprtGroupTexInf, numTextures);
@@ -923,7 +923,7 @@ int SprtGroupInf::PreLoad(const char *filename)
         {
             break;
         }
-        header = (SprtHeader *)((BYTE *)header + header->nextOffset);
+        header = (const SprtHeader *)((const BYTE *)header + header->nextOffset);
     }
 
     templates = NEW_ARRAY(SprtInf, numScripts);
@@ -998,7 +998,7 @@ SprtGroupInf *SprtCtrlInf::preloadAnim(
 int SprtCtrlInf::preloadTexture(
     SprtGroupInf *group,
     int index,
-    void *data)
+    const void *data)
 {
     const int textureByName = 0;
 
@@ -1009,7 +1009,7 @@ int SprtCtrlInf::preloadTexture(
         return -1;
     }
 
-    SprtHeader *header = (SprtHeader *)data;
+    const SprtHeader *header = (const SprtHeader *)data;
 
     if (header->version != SprtHeader::Version)
     {
@@ -1020,7 +1020,7 @@ int SprtCtrlInf::preloadTexture(
 
     if (header->textureSource == textureByName)
     {
-        const char *name = (char *)header + header->nameOffset;
+        const char *name = (const char *)header + header->nameOffset;
 
         if (name[0] != '@')
         {
