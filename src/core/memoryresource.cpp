@@ -1,5 +1,6 @@
 #include "core/stdafx.h"
-#include "memory.h"
+#include "memoryresource.h"
+#include "thread.h"
 
 #include <new>
 

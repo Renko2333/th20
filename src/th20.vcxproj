@@ -205,6 +205,7 @@
     <ClInclude Include="core\mapping.h" />
     <ClInclude Include="core\matrix.h" />
     <ClInclude Include="core\memory.h" />
+    <ClInclude Include="core\memoryresource.h" />
     <ClInclude Include="core\move.h" />
     <ClInclude Include="core\number.h" />
     <ClInclude Include="core\pad.h" />
