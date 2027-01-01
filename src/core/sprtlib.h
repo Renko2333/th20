@@ -312,7 +312,7 @@ struct SprtFlag
 
     unsigned char addressU : 2;
     unsigned char rotationOrder : 3;
-    unsigned char state10 : 3;
+    unsigned char autoRotate : 3;
 
     unsigned char origin : 2;
 

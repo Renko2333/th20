@@ -761,7 +761,7 @@ int BulletInf::Draw(int i)
     auto p = heads[i];
     while (p) {
         p->sprite->world = p->position;
-        if (p->sprite->flags.state10)
+        if (p->sprite->flags.autoRotate)
             p->sprite->setRotateZ(normalizeAngleAdd(p->angle,PI/2));
         if (p->flags.scaled)
             p->sprite->setScale2(p->scale,p->scale);

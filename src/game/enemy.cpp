@@ -722,7 +722,7 @@ int EnemyDataInf::Simulate()
                         pos += base->getPosition();
                 }
                 spr->setWorld(pos);
-                switch (spr->flags.state10) {
+                switch (spr->flags.autoRotate) {
                 case 1:
                     spr->setRotateZ(getPolarAngle(absolute.getVelocity()));
                     spriteAngle = spr->getSprtAngle();

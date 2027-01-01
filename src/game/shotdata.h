@@ -5,11 +5,12 @@
 struct ShotDefinitionInf {
     signed char period, phase;
     short damage;
-    float x, y, width, height, angle, value18, speed, value20, value24;
+    float x, y, width, height;
+    float angle, turn, speed, acceleration, swing;
     signed char option, type;
-    short sprite, sound, value2e, value30;
+    short sprite, sound, hitSprite, value30;
     signed char period2, phase2;
-    int duration, group, value3c, value40, value44;
+    int duration, beamGroup, beamTime, stopTime, value44;
     int init, calc, draw, hit;
     int args[4];
     float f0, f1, f2, f3;

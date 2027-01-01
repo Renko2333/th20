@@ -1267,7 +1267,7 @@ handleInterrupt:
         case 431: flags.stateBit7 = cmd->b[0]; break;
         case 304: setPriority(cmd->b[0]); break;
         case 423: flags.gradient = cmd->b[0]; break;
-        case 424: flags.state10 = cmd->b[0]; break;
+        case 424: flags.autoRotate = cmd->b[0]; break;
         case 307: flags.linked = cmd->b[0]; break;
         case 202:
             if (ARG_I(0) == ARG_I(1))

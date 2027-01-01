@@ -59,21 +59,28 @@ public:
     int instanceID = 0;
     SprtID sprite;
     CTimer timer, timer2;
-    struct { unsigned bit0 : 1, focused : 1, mode : 4; } flags = {};
+    enum SeekState : unsigned { Searching, Turning, Launched };
+    struct {
+        unsigned syncHit : 1;
+        unsigned focused : 1;
+        SeekState seek : 4;
+    } flags = {};
     InitFunc initFunc = nullptr;
     CalcFunc calcFunc = nullptr, drawFunc = nullptr;
     HitFunc onHit = nullptr;
     MoveInf move;
     Radian angle;
-    int state = 0;
+    enum State { Free, Active, Ending };
+    State state = Free;
     EnemyID target;
-    int stateA4 = 1, stateA8 = 0, damage = 0;
+    int beamContact = 1, beamEffect = 0;
+    int damage = 0;
     Vector2 size;
     std::array<float,8> vars = {};
     int definitionID = 0;
     HitID hit = 0;
     float values[8] = {};
-    FVector offset;
+    FVector rowTarget;
     SprtGroupInf *group = nullptr;
     PlayerOptionInf *option = nullptr;
     char pierce = 0;
@@ -149,34 +156,36 @@ public:
 
 class PlayerShotCtrlInf {
 public:
-    std::array<ShotInf,256> pool;
-    CTimer timer, timer2, timer3;
+    static constexpr int Capacity = 256;
+    static constexpr int BeamGroups = 30;
+    std::array<ShotInf,Capacity> pool;
+    CTimer shotClock, longClock, startTime;
     LinkListInf<ShotInf *> live, free;
-    int nextID = 0, state12464 = 0;
-    std::array<int,30> state12468 = {};
-    std::array<ShotInf *,30> beams = {};
+    int nextID = 0, activeCount = 0;
+    std::array<int,BeamGroups> beamActive = {};
+    std::array<ShotInf *,BeamGroups> beams = {};
     PlayerShotDataInf *data = nullptr;
-    struct { unsigned bit0 : 1, firing : 1, bit2 : 1, reduced : 1; } flags = {};
+    struct { unsigned optionChanged : 1, firing : 1, inhibit : 1, reduced : 1; } flags = {};
     Radian angle;
-    float value12564 = 0;
+    float spread = 0;
     CTimer timer4;
     int state12578 = 0;
     bool state1257c = false;
-    CTimer timer5;
+    CTimer cycle;
     DECLARE_PLAYER_SLOT()
 
-    int getShotClock() { return timer.Get(); }
+    int getShotClock() { return shotClock.Get(); }
     int getShotActive() { return flags.firing; }
-    int isActive() { return flags.bit0; }
+    int isActive() { return flags.optionChanged; }
     bool isTriggerReduced() { return flags.reduced ? 1 : 0; }
     void setSpecialShot(int value) { flags.reduced = value; }
     float getTargetAngle();
-    float getSpread() { return value12564; }
-    int getCycle() { return timer5.Get(); }
+    float getSpread() { return spread; }
+    int getCycle() { return cycle.Get(); }
     void setLaser(int index, ShotInf *p) { beams[index] = p; }
     ShotInf *getFireLaser(int index) { return beams[index]; }
-    int getFireLaserState(int index, int) { return state12468[index]; }
-    void setLaserState(int index, int n, int) { state12468[index] = n; }
+    int getFireLaserState(int index, int) { return beamActive[index]; }
+    void setLaserState(int index, int n, int) { beamActive[index] = n; }
     void Init(int index);
     void addID();
     ShotInf *getNewShot();
@@ -186,8 +195,8 @@ public:
     int ShootPosition(int index, int t, int t2, const FVector &pos);
     int ShootOne(int id, int t, const FVector &pos, PlayerOptionInf *opt);
     ShotInf *getShot(int id);
-    void setShotClock(int t) { timer = t; }
-    void setOptionFlag(int value) { flags.bit0 = value; }
+    void setShotClock(int t) { shotClock = t; }
+    void setOptionFlag(int value) { flags.optionChanged = value; }
     void setFree(ShotInf *shot);
     void Clear();
 };
