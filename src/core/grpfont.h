@@ -1,13 +1,10 @@
 #pragma once
-#include <array>
 #include <functional>
-#include <list>
-#include <memory_resource>
 #include <windows.h>
 #include <d3d9.h>
 
 inline constexpr wchar_t defaultFace[] = L"ＭＳ ゴシック";
-extern const float fontSize[22];
+extern const float fontSize[];
 void setupFonts();
 void finishFonts();
 SIZE getTextSize(const char *text, int font);

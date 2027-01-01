@@ -2,45 +2,45 @@
 #include "thread.h"
 #include "main.h"
 #include "memory.h"
-#include <vector>
+#include <array>
 #include <cwchar>
+#include <list>
+#include <memory_resource>
+#include <vector>
 
 class AflDIB
 {
-  public:
+    static constexpr int InvalidFormat = -1;
     struct Format;
+    static Format formats[];
 
     // The constructor clears this prefix as well. Its original type is unknown.
     BYTE state00[256];
 
     int format;
-    int width;
-    int height;
-    int imageSize;
-    int pitch;
-
+    int width, height;
+    int imageSize, pitch;
     HDC dc;
     HGDIOBJ previous;
     HBITMAP bitmap;
     BYTE *pixels;
 
+    Format *getFormat(int type);
+    bool create(int w, int h, int type);
+    int getWidth();
+
+  public:
     AflDIB() noexcept;
     ~AflDIB();
 
-    Format *getFormat(int type);
-
-    bool create(int w, int h, int type);
-
     bool createWithFallback(int w, int h, int type);
-
     bool release();
 
     HDC getDC();
     BYTE *getImage();
     int getPitch();
-    int getWidth();
 
-    bool xorAlpha(int lines, int x, int end, int y);
+    bool xorAlpha(int lines, int x, int count, int y);
 
     bool setOutline(
         int lines,
@@ -132,7 +132,7 @@ struct AflDIB::Format
     DWORD blue;
 };
 
-static AflDIB::Format formats[] =
+AflDIB::Format AflDIB::formats[] =
 {
     {
         D3DFMT_X8R8G8B8,
@@ -189,7 +189,7 @@ static AflDIB::Format formats[] =
     },
 
     {
-        -1,
+        InvalidFormat,
         0,
         0,
         0,
@@ -209,7 +209,7 @@ static OutlineSettings outlineSettings = {1.0f, 1};
 AflDIB::AflDIB() noexcept
 {
     std::memset(this, 0, sizeof(*this));
-    format = -1;
+    format = InvalidFormat;
     width = 0;
     height = 0;
     dc = nullptr;
@@ -247,11 +247,11 @@ AflDIB::Format *AflDIB::getFormat(int type)
 {
     int i;
 
-    for (i = 0; formats[i].type != -1 && formats[i].type != type; ++i)
+    for (i = 0; formats[i].type != InvalidFormat && formats[i].type != type; ++i)
     {
     }
 
-    if (type == -1)
+    if (type == InvalidFormat)
     {
         return nullptr;
     }
@@ -378,7 +378,7 @@ bool AflDIB::release()
         SelectObject(dc, previous);
         DeleteDC(dc);
         DeleteObject(bitmap);
-        format = -1;
+        format = InvalidFormat;
         width = 0;
         height = 0;
         dc = nullptr;
@@ -463,7 +463,7 @@ struct FontColor5
     WORD a : 1;
 };
 
-bool AflDIB::xorAlpha(int lines, int x, int end, int)
+bool AflDIB::xorAlpha(int lines, int x, int count, int)
 {
     int bytes = getPitch() * lines;
 
@@ -478,7 +478,7 @@ bool AflDIB::xorAlpha(int lines, int x, int end, int)
                 auto p = (FontColor *)data + y * getWidth();
                 p += x;
 
-                for (int i = 0; i < end; ++i, ++p)
+                for (int i = 0; i < count; ++i, ++p)
                 {
                     p->a ^= 0xff;
                 }
@@ -519,7 +519,7 @@ bool AflDIB::xorAlpha(int lines, int x, int end, int)
                 p = (FontColor4 *)data + y * getWidth();
                 p += x;
 
-                for (int i = 0; i < end; ++i, ++p)
+                for (int i = 0; i < count; ++i, ++p)
                 {
                     p->a ^= 0xf;
                 }
@@ -907,7 +907,7 @@ void setupFonts()
                              PROOF_QUALITY, FIXED_PITCH | FF_ROMAN, face[0]);
 }
 
-std::pmr::list<std::function<void()>> g_FontQueue;
+static std::pmr::list<std::function<void()>> g_FontQueue;
 
 SIZE grpPrint(const RECT *rect, int x, DWORD color, DWORD edge, const char *text,
               IDirect3DTexture9 *texture, int font, int spacing, int outline,
