@@ -1,6 +1,6 @@
 #include "core/stdafx.h"
 #include "async.h"
-#include "../game/ascii.h"
+#include "../game/fps.h"
 
 AsyncTaskInf g_AsyncTask;
 

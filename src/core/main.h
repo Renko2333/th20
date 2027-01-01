@@ -3,9 +3,6 @@
 #include <windows.h>
 #include <d3d9.h>
 
-#define FRAME_RATE 60.0
-#define FRAME_INTERVAL (1.0 / FRAME_RATE)
-
 #define SCREEN_640 0
 #define SCREEN_960 1
 #define SCREEN_1280 2

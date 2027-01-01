@@ -1,8 +1,10 @@
 #include "core/stdafx.h"
+
 #include "game.h"
 #include "mother.h"
 #include "fps.h"
 #include "ascii.h"
+
 #include "../core/main.h"
 #include "../core/memory.h"
 
@@ -19,18 +21,16 @@ const char *const FPSInf::weekdayNames[7] =
     "Sat"
 };
 
-FPSInf::FPSInf() noexcept
-{
-    DebugPrint("initialize FPSInf\n");
-    g_FPS = this;
-    start(0);
-}
-
 FPSInf::~FPSInf()
 {
     DebugPrint("shutdown FPSInf\n");
     g_Func->deleteFunc(draw);
     g_FPS = nullptr;
+}
+
+int FPSInf::drawFunc(void *param)
+{
+    return static_cast<FPSInf *>(param)->Draw();
 }
 
 int FPSInf::Init()
@@ -103,11 +103,6 @@ int FPSInf::Calc()
     frames += g_Mother.config.frameSkip + 1;
     getToday();
     return FUNC_NEXT;
-}
-
-int FPSInf::drawFunc(void *param)
-{
-    return static_cast<FPSInf *>(param)->Draw();
 }
 
 int FPSInf::Draw()

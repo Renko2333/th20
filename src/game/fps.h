@@ -1,7 +1,11 @@
 #pragma once
+#include "../core/main.h"
 #include "../core/task.h"
 #include <chrono>
 #include <ctime>
+
+#define FRAME_RATE 60.0
+#define FRAME_INTERVAL (1.0 / FRAME_RATE)
 
 class FPSInf : public TaskInf {
     int state = 0;
@@ -49,3 +53,10 @@ public:
 };
 
 extern FPSInf *g_FPS;
+
+inline FPSInf::FPSInf() noexcept
+{
+    DebugPrint("initialize FPSInf\n");
+    g_FPS = this;
+    start(0);
+}
