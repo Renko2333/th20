@@ -32,16 +32,16 @@ class LaserDataInf
     {
         unsigned clearable : 1;
         unsigned cancelled : 2;
-        unsigned bit3 : 1, freezeCurve : 1;
+        unsigned grazeOnly : 1, freezeCurve : 1;
         unsigned updated : 1;
         unsigned hitReady : 1;
-        unsigned bit7 : 1;
+        unsigned trimHitWidth : 1;
     } flags = {};
-    int state = 0;
+    enum State { Inactive, Removed, Active, Standby, Expanding, Shrinking } state = Inactive;
     LaserType type = LASER_LINE;
     CTimer timer;
-    CTimer time;
-    CTimer time2;
+    CTimer grazeTimer;
+    CTimer age;
     FVector position;
     FVector velocity;
     float angle = 0;
@@ -57,8 +57,8 @@ class LaserDataInf
     EtamaFuncFlags mask = {};
     EtamaFuncFlags mask2 = {};
     int loopCount = 0;
-    CTimer timer2;
-    CTimer timer3;
+    CTimer offscreenDelay;
+    CTimer keepTime;
     int protectedTime = 0;
     DWORD color = 0;
     int grazeCount = 0;
@@ -339,13 +339,13 @@ struct CurveEquationInf
     CurveEquationInf *prev = nullptr;
     float begin = 0;
     float end = 0;
-    int mode = 0;
+    enum Mode { Linear, Accelerate, Turn } mode = Linear;
     FVector direction;
     FVector origin;
     Radian angle{0};
     float speed = 0;
-    float value34 = 0;
-    float value38 = 0;
+    float acceleration = 0;
+    union { float accelerationAngle = 0; float turnRate; };
 
     CurveEquationInf() noexcept
     {
@@ -357,15 +357,15 @@ struct CurveEquationInf
                   float previousSpeed,
                   float previousAngle,
                   float t,
-                  int previous);
-    void getPositionAt(FVector *pos, float *speed, float *angle, float t);
+                  int previous) const;
+    void getPositionAt(FVector *pos, float *speed, float *angle, float t) const;
     void getPrevious(FVector *pos,
                      float *speed,
                      float *angle,
                      const FVector &last,
                      float previousSpeed,
                      float previousAngle,
-                     float t);
+                     float t) const;
 };
 
 struct LaserCurveVtxInf
@@ -388,16 +388,16 @@ struct LaserCurveParam
     float radius = 0;
     struct
     {
-        unsigned bit0 : 1;
+        unsigned active : 1;
     } flags = {};
     std::pmr::vector<EtamaCmdInf> steps;
     int sound = 0;
     int sound2 = 0;
     int firstStep = 0;
-    CurveEquationInf *equation = nullptr;
+    const CurveEquationInf *equation = nullptr;
     float time = 0;
     int state50 = 0;
-    int state54 = 0;
+    int followHead = 0;
     int player = 0;
 
     LaserCurveParam operator=(const LaserCurveParam &arg)
@@ -418,7 +418,7 @@ struct LaserCurveParam
         equation = arg.equation;
         time = arg.time;
         state50 = arg.state50;
-        state54 = arg.state54;
+        followHead = arg.followHead;
         player = arg.player;
         return *this;
     }

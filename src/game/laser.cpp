@@ -47,7 +47,7 @@ int LaserInf::BreakBox(const FVector &pos, const FVector &extent, float angle,
     size = extent;
     for (auto item : live)
     {
-        if ((**item)->state != 1 && (**item)->flags.clearable)
+        if ((**item)->state != LaserDataInf::Removed && (**item)->flags.clearable)
         {
             n += (**item)->BreakBox(pos, extent, angle, drop, mode);
         }
@@ -61,7 +61,7 @@ int LaserInf::BreakCircle(const FVector &pos, float radius, int drop, int mode)
     position = pos;
     for (auto item : live)
     {
-        if ((**item)->state != 1)
+        if ((**item)->state != LaserDataInf::Removed)
         {
             n += (**item)->BreakCircle(pos, radius, drop, mode);
         }
@@ -73,7 +73,7 @@ int LaserInf::BreakAll(int drop, int mode)
 {
     for (auto item : live)
     {
-        if ((**item)->state != 1)
+        if ((**item)->state != LaserDataInf::Removed)
         {
             (**item)->BreakAll(drop, mode);
         }
@@ -93,7 +93,7 @@ int LaserInf::FinishAll()
     const int checkProtection = 0;
     for (auto item : live)
     {
-        (**item)->timer2 = 0;
+        (**item)->offscreenDelay = 0;
         (**item)->protectedTime = 0;
         (**item)->BreakAll(1, checkProtection);
     }
@@ -213,7 +213,7 @@ int LaserInf::Calc()
             }
         }
 
-        if ((**item)->state == 1)
+        if ((**item)->state == LaserDataInf::Removed)
         {
             (**item)->Finish();
             Delete(**item);
@@ -221,7 +221,7 @@ int LaserInf::Calc()
             continue;
         }
 
-        if ((**item)->flags.bit3)
+        if ((**item)->flags.grazeOnly)
         {
             (**item)->HitCheck(1);
             continue;
@@ -248,7 +248,7 @@ int LaserInf::Draw()
 
     for (auto item : live)
     {
-        if ((**item)->state != 1)
+        if ((**item)->state != LaserDataInf::Removed)
         {
             (**item)->Draw();
         }
@@ -353,7 +353,7 @@ int LaserLineInf::Calc()
         glow.anim();
     }
     head.anim();
-    time2++;
+    age++;
     flags.updated = 0;
     return 0;
 }
@@ -451,7 +451,7 @@ again:
             }
         }
     }
-    if (timer2 <= 0 && timer3 <= 0)
+    if (offscreenDelay <= 0 && keepTime <= 0)
     {
         FVector end;
         setSpeedXY(end, angle, length);
@@ -463,13 +463,13 @@ again:
     }
     else
     {
-        if (timer2 > 0)
+        if (offscreenDelay > 0)
         {
-            timer2--;
+            offscreenDelay--;
         }
-        if (timer3 > 0)
+        if (keepTime > 0)
         {
-            timer3--;
+            keepTime--;
         }
     }
     return 0;
@@ -478,7 +478,7 @@ again:
 int LaserLineInf::Init(void *data)
 {
     arg = *(LaserLineParam *)data;
-    state = 2;
+    state = Active;
     type = LASER_LINE;
     bulletType = arg.type;
     variant = arg.color;
@@ -516,14 +516,14 @@ int LaserLineInf::Init(void *data)
         slot->getLaser()->group->initSprite(&head, arg.color + 85);
     }
     head.flags.origin = 1;
-    timer2 = 30;
-    timer3 = 3;
+    offscreenDelay = 30;
+    keepTime = 3;
     if (arg.sound >= 0)
     {
         g_Sound.Play(arg.sound, 0.f);
     }
-    time = 0;
-    time2 = 0;
+    grazeTimer = 0;
+    age = 0;
     position = arg.position;
     if (arg.radius != 0)
     {
@@ -574,7 +574,7 @@ int LaserLineInf::getHits(LaserHitDataInf *out)
     int count = 0;
     flags.hitReady = 1;
     box->flags.active = 0;
-    if ((state == 4 || state == 2) && length > 16 && width > 3)
+    if ((state == Expanding || state == Active) && length > 16 && width > 3)
     {
         FVector p;
         float w = width < 32 ? width * .5f : width - (width + 16) / 2;
@@ -634,7 +634,7 @@ int LaserLineInf::BreakAll(int, int mode)
         pos += delta;
         dist += 16;
     }
-    state = 1;
+    state = Removed;
     return count;
 }
 
@@ -1025,7 +1025,7 @@ void LaserLineInf::Exec()
             }
             break;
         case ET_KEEP:
-            timer3 = op->i0;
+            keepTime = op->i0;
             ++step;
             continue;
         case ET_SPRITE:
@@ -1033,7 +1033,7 @@ void LaserLineInf::Exec()
             ++step;
             continue;
         case ET_BREAK:
-            state = 3;
+            state = Standby;
             break;
         case ET_SOUND:
             g_Sound.Play(op->i0, position.x);
@@ -1156,7 +1156,7 @@ int LaserLineInf::HitCheck(int grazeOnly)
     else if (result == PLAYER_GRAZE)
     {
         ++grazeCount;
-        if (!(time % 8))
+        if (!(grazeTimer % 8))
         {
             FVector nearest;
             findNearestPoint(pos, box->size.x, box->angle, playerPos, &nearest);
@@ -1176,7 +1176,7 @@ int LaserLineInf::HitCheck(int grazeOnly)
             body.setColorMode(1);
             body.setRGBA2(255, BYTE(green), 128, 255);
         }
-        time++;
+        grazeTimer++;
     }
     else
     {
@@ -1556,7 +1556,7 @@ void LaserInfiniteInf::Exec()
         switch (kind)
         {
         case ET_BREAK:
-            state = 3;
+            state = Standby;
             break;
         case ET_PROTECT:
             protectedTime = op->i0;
@@ -1637,33 +1637,33 @@ int LaserInfiniteInf::move()
     }
     switch (state)
     {
-    case 3:
+    case Standby:
         if (timer >= arg.delay)
         {
             timer = 0;
-            state = 4;
+            state = Expanding;
         }
         break;
-    case 4:
+    case Expanding:
         if (timer >= arg.expandTime)
         {
             timer = 0;
-            state = 2;
+            state = Active;
             width = arg.width;
             goto active;
         }
         width = arg.width * timer.GetFloat() / arg.expandTime;
         break;
-    case 2:
+    case Active:
     active:
         if (timer >= arg.activeTime)
         {
             timer = 0;
-            state = 5;
+            state = Shrinking;
             goto shrink;
         }
         break;
-    case 5:
+    case Shrinking:
     shrink:
         if (timer >= arg.shrinkTime)
         {
@@ -1677,7 +1677,7 @@ int LaserInfiniteInf::move()
 int LaserInfiniteInf::Init(void *data)
 {
     arg = *(LaserInfiniteParam *)data;
-    state = 3;
+    state = Standby;
     type = LASER_INFINITE;
     bulletType = arg.type;
     variant = arg.color;
@@ -1725,13 +1725,13 @@ int LaserInfiniteInf::Init(void *data)
     angle = arg.angle;
     step = arg.firstStep;
     id = arg.id;
-    time = 0;
+    grazeTimer = 0;
     phase = 0;
     hit = NEW_OBJECT(LaserHitDataInf);
     hitCapacity = 1;
     if (bulletType == 38)
     {
-        flags.bit7 = 1;
+        flags.trimHitWidth = 1;
     }
     return 0;
 }
@@ -1742,12 +1742,12 @@ int LaserInfiniteInf::getHits(LaserHitDataInf *out)
     int count = 0;
     flags.hitReady = 1;
     box->flags.active = 0;
-    if ((state == 4 || state == 2) && length > 16)
+    if ((state == Expanding || state == Active) && length > 16)
     {
         FVector p;
         float w = width < 32 ? width * .5f : width - (width + 16) / 3;
         float h = length * .95f;
-        if (flags.bit7)
+        if (flags.trimHitWidth)
         {
             w = width - (width < 32 ? 2.f : 4.f);
         }
@@ -1821,7 +1821,7 @@ int LaserInfiniteInf::BreakAll(int, int mode)
         pos += delta;
         dist += 16;
     }
-    state = 1;
+    state = Removed;
     return count;
 }
 
@@ -2001,7 +2001,7 @@ int LaserInfiniteInf::HitCheck(int grazeOnly)
     else if (result == PLAYER_GRAZE)
     {
         ++grazeCount;
-        if (!(time % 8))
+        if (!(grazeTimer % 8))
         {
             FVector nearest;
             FVector middle;
@@ -2023,7 +2023,7 @@ int LaserInfiniteInf::HitCheck(int grazeOnly)
             body.setColorMode(1);
             body.setRGBA2(255, BYTE(green), 128, 255);
         }
-        time++;
+        grazeTimer++;
     }
     else
     {
@@ -2344,7 +2344,7 @@ int LaserInfiniteInf::BreakStar(const FVector &center, float radius,
 int LaserBeamInf::Init(void *data)
 {
     arg = *(LaserBeamParam *)data;
-    state = 3;
+    state = Standby;
     type = LASER_BEAM;
 
     position = arg.position;
@@ -2406,7 +2406,7 @@ void CurveEquationInf::getPoint(FVector *pos,
                                 float previousSpeed,
                                 float previousAngle,
                                 float t,
-                                int previous)
+                                int previous) const
 {
     auto eq = this;
     while (eq)
@@ -2436,21 +2436,21 @@ void CurveEquationInf::getPoint(FVector *pos,
 void CurveEquationInf::getPositionAt(FVector *pos,
                                      float *outSpeed,
                                      float *outAngle,
-                                     float t)
+                                     float t) const
 {
     t -= begin;
     switch (mode)
     {
-    case 0:
+    case Linear:
         *pos = origin + direction * t * speed;
         *outSpeed = speed;
         *outAngle = angle;
         break;
-    case 1:
-        if (value38 < -990.f)
+    case Accelerate:
+        if (accelerationAngle < -990.f)
         {
-            *pos = origin + direction * (t * value34 + speed * 2) * (t + 1) / 2;
-            *outSpeed = value34 * t + speed;
+            *pos = origin + direction * (t * acceleration + speed * 2) * (t + 1) / 2;
+            *outSpeed = acceleration * t + speed;
             *outAngle = angle;
         }
         else
@@ -2460,7 +2460,7 @@ void CurveEquationInf::getPositionAt(FVector *pos,
             v.z = 0;
             a.z = 0;
             setSpeedXY(v, angle, speed);
-            setSpeedXY(a, value38, value34);
+            setSpeedXY(a, accelerationAngle, acceleration);
             v += a;
             p += v * t;
             *pos = p;
@@ -2468,7 +2468,7 @@ void CurveEquationInf::getPositionAt(FVector *pos,
             *outAngle = getPolarAngle(v);
         }
         break;
-    case 2: {
+    case Turn: {
         FVector p = origin;
         FVector v;
         v.z = 0;
@@ -2477,8 +2477,8 @@ void CurveEquationInf::getPositionAt(FVector *pos,
         for (int i = 0; i < int(t); ++i)
         {
             setSpeedXY(v, a, s);
-            a = normalizeAngle(a + value38);
-            s += value34;
+            a = normalizeAngle(a + turnRate);
+            s += acceleration;
             p += v;
         }
         setSpeedXY(v, a, s);
@@ -2497,20 +2497,20 @@ void CurveEquationInf::getPrevious(FVector *pos,
                                    const FVector &last,
                                    float previousSpeed,
                                    float previousAngle,
-                                   float t)
+                                   float t) const
 {
     switch (mode)
     {
-    case 0:
+    case Linear:
         *pos = last - direction * speed;
         *outSpeed = speed;
         *outAngle = angle;
         break;
-    case 1:
-        if (value38 < -990.f)
+    case Accelerate:
+        if (accelerationAngle < -990.f)
         {
-            *pos = last - direction * (previousSpeed - value34);
-            *outSpeed = speed - value34;
+            *pos = last - direction * (previousSpeed - acceleration);
+            *outSpeed = speed - acceleration;
             *outAngle = previousAngle;
         }
         else
@@ -2519,20 +2519,20 @@ void CurveEquationInf::getPrevious(FVector *pos,
             v.z = 0;
             a.z = 0;
             setSpeedXY(v, previousAngle, -previousSpeed);
-            setSpeedXY(a, value38, -value34);
+            setSpeedXY(a, accelerationAngle, -acceleration);
             v += a;
             *pos = last + v;
             *outSpeed = getLengthXY(v);
             *outAngle = getPolarAngle(v);
         }
         break;
-    case 2: {
+    case Turn: {
         FVector v;
         v.z = 0;
         setSpeedXY(v, previousAngle, previousSpeed);
         *pos = last - v * (t - floorf(t));
-        *outSpeed = previousSpeed - value34;
-        *outAngle = normalizeAngle(previousAngle - value38);
+        *outSpeed = previousSpeed - acceleration;
+        *outAngle = normalizeAngle(previousAngle - turnRate);
         setSpeedXY(v, *outAngle, *outSpeed);
         *pos = *pos - v * (1 - t + floorf(t));
         break;
@@ -2551,7 +2551,7 @@ int LaserCurveInf::Init(void *data)
 {
     arg = *(LaserCurveParam *)data;
     state1320 = arg.state50;
-    state = 2;
+    state = Active;
     type = LASER_CURVE;
     bulletType = arg.type;
     variant = arg.color;
@@ -2587,7 +2587,7 @@ int LaserCurveInf::Init(void *data)
     body.flags.anchorX = 0;
     body.flags.anchorY = 2;
     body.flags.origin = 1;
-    followHead = arg.state54;
+    followHead = arg.followHead;
     slot->getLaser()->group->initSprite(&glow, arg.color + 58);
     glow.sendInterrupt(2);
     glow.anim();
@@ -2625,7 +2625,7 @@ int LaserCurveInf::Init(void *data)
         points[i].angle = arg.angle;
         points[i].speed = arg.speed;
     }
-    time2 = arg.time;
+    age = arg.time;
     if (arg.equation)
     {
         equation = *arg.equation;
@@ -2662,7 +2662,7 @@ int LaserCurveInf::Init(void *data)
         setSpeedXY(equation.direction, angle, 1);
         equation.direction.z = 0;
 
-        equation.mode = 0;
+        equation.mode = CurveEquationInf::Linear;
         equation.begin = 0;
         equation.origin = position;
         equation.end = 999999.f;
@@ -2675,7 +2675,7 @@ int LaserCurveInf::Init(void *data)
 
     for (int i = 0; i < arg.count; ++i)
     {
-        if (time2.GetFloat() - i >= 0)
+        if (age.GetFloat() - i >= 0)
         {
             // The first call passes the preceding slot even with previous == 0.
             equation.getPoint(
@@ -2687,7 +2687,7 @@ int LaserCurveInf::Init(void *data)
                 points[i - 1].speed,
                 points[i - 1].angle,
 
-                time2.GetFloat() - i,
+                age.GetFloat() - i,
                 previous);
 
             previous = 1;
@@ -2702,14 +2702,14 @@ int LaserCurveInf::Init(void *data)
         }
     }
 
-    timer2 = 30;
+    offscreenDelay = 30;
 
     if (arg.sound >= 0)
     {
         g_Sound.Play(arg.sound, 0.f);
     }
 
-    time = 0;
+    grazeTimer = 0;
 
     value88 = 1;
     value84 = 1;
@@ -2788,7 +2788,7 @@ int LaserCurveInf::BreakAll(int, int mode)
         }
         ++point;
     }
-    state = 1;
+    state = Removed;
     return count;
 }
 
@@ -2815,7 +2815,7 @@ int LaserCurveInf::BreakSplit(unsigned char *cut, int count)
                 points[n] = points[j];
             }
         }
-        time2 -= i;
+        age -= i;
         arg.count -= i;
         if (arg.count < 4)
         {
@@ -2851,7 +2851,7 @@ int LaserCurveInf::BreakSplit(unsigned char *cut, int count)
             LaserCurveParam next = arg;
             next.equation = &equation;
             next.count = n;
-            next.time = time2.GetFloat() - first;
+            next.time = age.GetFloat() - first;
             next.sound = -1;
             next.state50 = 999;
             slot->getLaser()->New(LASER_CURVE, &next);
@@ -2923,7 +2923,7 @@ int LaserCurveInf::Draw()
     }
     body.flags.verticesOffset = 1;
     g_Sprt->drawTriangleStrip(&body, vertices, arg.count * 2);
-    if (arg.count >= time2.Get())
+    if (arg.count >= age.Get())
     {
         glow.setPosition(points[arg.count - 1].position);
         glow.draw();
@@ -2940,7 +2940,7 @@ int LaserCurveInf::Calc()
     HitCheck(0);
     body.anim();
     glow.anim();
-    time2 += value84 * value88;
+    age += value84 * value88;
     flags.updated = 0;
     return 0;
 }
@@ -3029,7 +3029,7 @@ again:
             int previous = 0;
             for (int i = 0; i < arg.count; ++i)
             {
-                if (time2.GetFloat() - i >= 0)
+                if (age.GetFloat() - i >= 0)
                 {
                     equation.getPoint(
                         &point[i].position,
@@ -3038,7 +3038,7 @@ again:
                         point[i - 1].position,
                         point[i - 1].speed,
                         point[i - 1].angle,
-                        time2.GetFloat() - i,
+                        age.GetFloat() - i,
                         previous);
                     previous = 1;
                 }
@@ -3064,7 +3064,7 @@ again:
         points[0].angle = angle;
     }
     point = points;
-    if (timer2 <= 0 && !mask.delay)
+    if (offscreenDelay <= 0 && !mask.delay)
     {
         for (int i = 0; i < arg.count; ++i)
         {
@@ -3081,7 +3081,7 @@ again:
     }
     else
     {
-        timer2--;
+        offscreenDelay--;
     }
 visible:
     return 0;
@@ -3224,7 +3224,7 @@ void LaserCurveInf::Exec()
         case ET_ACCEL:
         {
             auto eq = addEquation(float(op->i1));
-            eq->mode = 1;
+            eq->mode = CurveEquationInf::Accelerate;
             eq->prev->getPositionAt(
                 &eq->origin,
                 &eq->speed,
@@ -3233,13 +3233,13 @@ void LaserCurveInf::Exec()
             eq->origin.z = 0;
             setSpeedXY(eq->direction, eq->angle, 1);
             eq->direction.z = 0;
-            eq->value34 = op->f0;
-            eq->value38 = op->f1;
+            eq->acceleration = op->f0;
+            eq->accelerationAngle = op->f1;
             if (op->i0 >= 0)
             {
                 eq->end = float(op->i1) + float(op->i0);
                 eq = addEquation(eq->end);
-                eq->mode = 0;
+                eq->mode = CurveEquationInf::Linear;
                 eq->prev->getPositionAt(
                     &eq->origin,
                     &eq->speed,
@@ -3261,7 +3261,7 @@ void LaserCurveInf::Exec()
         case ET_TURN:
         {
             auto eq = addEquation(float(op->i1));
-            eq->mode = 2;
+            eq->mode = CurveEquationInf::Turn;
             eq->prev->getPositionAt(
                 &eq->origin,
                 &eq->speed,
@@ -3270,13 +3270,13 @@ void LaserCurveInf::Exec()
             eq->origin.z = 0;
             setSpeedXY(eq->direction, eq->angle, 1);
             eq->direction.z = 0;
-            eq->value34 = op->f0;
-            eq->value38 = op->f1;
+            eq->acceleration = op->f0;
+            eq->turnRate = op->f1;
             if (op->i0 >= 0)
             {
                 eq->end = float(op->i1) + float(op->i0);
                 eq = addEquation(eq->end);
-                eq->mode = 0;
+                eq->mode = CurveEquationInf::Linear;
                 eq->prev->getPositionAt(
                     &eq->origin,
                     &eq->speed,
@@ -3357,7 +3357,7 @@ void LaserCurveInf::Exec()
             continue;
 
         case ET_BREAK:
-            state = 3;
+            state = Standby;
             break;
 
         case ET_SOUND:
@@ -3500,7 +3500,7 @@ int LaserCurveInf::HitCheck(int grazeOnly)
         }
         ++contact.box;
     }
-    if (grazed && !(time % 8))
+    if (grazed && !(grazeTimer % 8))
     {
         FVector nearest;
         findNearestPoint(
@@ -3512,7 +3512,7 @@ int LaserCurveInf::HitCheck(int grazeOnly)
         slot->getPlayer()->Graze(nearest, color);
         ++grazeCount;
     }
-    time++;
+    grazeTimer++;
     return 0;
 }
 

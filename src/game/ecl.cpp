@@ -2155,7 +2155,7 @@ int EnemyDataInf::Exec()
         laser.maxDistance = emitter->shot.laser.maxDistance;
         laser.width = arg->width;
         laser.flags = arg->laserFlags;
-        laser.flags |= 1;
+        laser.state.active = 1;
         laser.sound = arg->sound;
         laser.sound2 = arg->sound2;
         laser.radius = arg->radius;
@@ -2188,7 +2188,7 @@ int EnemyDataInf::Exec()
         laser.activeTime = arg->activeTime;
         laser.shrinkTime = arg->shrinkTime;
         laser.flags = arg->laserFlags;
-        laser.flags |= 2;
+        laser.state.active = 1;
         laser.sound = arg->sound;
         laser.sound2 = arg->sound2;
         laser.radius = arg->radius;
@@ -2243,7 +2243,7 @@ int EnemyDataInf::Exec()
         laser.speed = emitter->shot.speed;
         laser.width = arg->width;
         laser.count = arg->laserParam;
-        laser.flags.bit0 = 1;
+        laser.flags.active = 1;
         laser.sound = arg->sound;
         laser.sound2 = arg->sound2;
         laser.radius = arg->radius;

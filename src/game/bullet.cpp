@@ -1990,7 +1990,7 @@ void EtamaInf::Exec()
                 arg.length = op->f3;
                 ++op;
                 ++step;
-                arg.flags |= 1;
+                arg.state.active = 1;
                 arg.sound = op->i0;
                 arg.sound2 = op->i1;
                 arg.maxDistance = op->f0;
@@ -2009,7 +2009,7 @@ void EtamaInf::Exec()
                 LaserInfiniteParam arg;
                 arg.steps = pattern.get()->steps;
                 arg.flags = op->i3&0xff;
-                arg.flags |= 2;
+                arg.state.active = 1;
                 arg.position = position;
                 arg.type = op->i1;
                 arg.color = op->i2;
