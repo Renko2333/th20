@@ -247,29 +247,29 @@ void StoneEnemyInf::Start(EnemyID id, int index)
     }
     switch (level) {
     case 0:
-        actor->getRewards()->setDrop(1,30);
-        actor->getRewards()->setDrop(2,30);
+        actor->getRewards()->setNumber(ITEM_POWER,30);
+        actor->getRewards()->setNumber(ITEM_POINT,30);
         actor->getRewards()->setPositionRange(64,64);
         break;
     case 1:
-        actor->getRewards()->setDrop(1,33);
-        actor->getRewards()->setDrop(2,33);
+        actor->getRewards()->setNumber(ITEM_POWER,33);
+        actor->getRewards()->setNumber(ITEM_POINT,33);
         actor->getRewards()->setPositionRange(80,80);
         break;
     case 2:
-        actor->getRewards()->setDrop(1,36);
-        actor->getRewards()->setDrop(2,36);
+        actor->getRewards()->setNumber(ITEM_POWER,36);
+        actor->getRewards()->setNumber(ITEM_POINT,36);
         actor->getRewards()->setPositionRange(88,88);
         break;
     case 3:
-        actor->getRewards()->setDrop(1,39);
-        actor->getRewards()->setDrop(2,39);
+        actor->getRewards()->setNumber(ITEM_POWER,39);
+        actor->getRewards()->setNumber(ITEM_POINT,39);
         actor->getRewards()->setPositionRange(96,96);
         break;
     default:
     case 4:
-        actor->getRewards()->setDrop(1,42);
-        actor->getRewards()->setDrop(2,42);
+        actor->getRewards()->setNumber(ITEM_POWER,42);
+        actor->getRewards()->setNumber(ITEM_POINT,42);
         actor->getRewards()->setPositionRange(112,112);
         break;
     }

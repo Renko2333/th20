@@ -98,7 +98,7 @@ struct EnemyItemInf {
         timer = 0;
     }
     void setNumber(int type, int n) { counts[type-1] = n; }
-    void setDrop(int type, int n) { setNumber(type,n); }
+    void setNumber(ItemType type, int n) { setNumber(int(type),n); }
     void setNumTimed(int type, int n) { timed[type-1] = n; }
     void setItemTime(int frames) { duration = frames; timer = 0; }
     void setPositionRange(float w, float h) { width = w; height = h; }
