@@ -726,7 +726,7 @@ void CardInf::End()
     if (flags.eligible)
     {
         g_GameData.addScore(value);
-        g_Front->startBonus(0, value);
+        g_Front->startBonus(FrontInf::CardCaptured, value);
         if (!g_Replay->isPlaying())
         {
             int n = g_GameData.isSpellPractice() ? 1 : 0;
@@ -750,7 +750,7 @@ void CardInf::End()
     }
     else
     {
-        g_Front->startBonus(1, 0);
+        g_Front->startBonus(FrontInf::CardFailed, 0);
     }
     if (isTimeOver())
     {

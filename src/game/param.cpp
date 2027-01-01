@@ -50,7 +50,7 @@ void PlayerDataInf::extend()
     if (addLife(1)) {
         g_Sound.Play(17,0);
         if (g_Front)
-            g_Front->startBonus(4,0);
+            g_Front->startBonus(FrontInf::Extend,0);
     }
     ++extendCount;
 }
@@ -112,7 +112,7 @@ int PlayerDataInf::addPower(int n)
     power += n;
     if (power > maxPower) {
         power = maxPower;
-        g_Front->startBonus(2,0);
+        g_Front->startBonus(FrontInf::FullPower,0);
     }
     return (power-n)/minPower != power/minPower ? 1 : 0;
 }

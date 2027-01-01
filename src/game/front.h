@@ -54,19 +54,19 @@ public:
     std::array<SprtInf *,MaxIcons> bombIcons = {nullptr};
     std::array<SprtInf *,TimeDigits> cardTimeSprites = {nullptr};
     SprtID id90;
-    std::array<SprtID,10> digits;
-    std::array<SprtID,3> items;
+    std::array<SprtID,10> bonusDigits;
+    std::array<SprtID,3> notices;
     SprtID idC8, bossName;
     static constexpr int MaxMarks = 10;
     std::array<SprtID,MaxMarks> marks;
-    SprtID idF8, idFC, id100, id104, id108, id10c, id110, id114, id118;
+    SprtID idF8, idFC, id100, id104, id108, id10c, id110, cardTimePanel, id118;
     int state11c = 0;
     float value120 = 0, value124 = 0;
-    int state128 = 0, state12c = 0, state130 = 0, state134 = 0, state138 = 0;
+    int state128 = 0, state12c = 0, state130 = 0, state134 = 0, showCardTime = 0;
     SprtID id13c;
     CTimer timer;
     funcChainInf *drawField = nullptr;
-    std::uint64_t highScore = 0, score = 0, previous = 0;
+    std::uint64_t highScore = 0, score = 0, scoreStep = 0;
     SprtGroupInf *logo = nullptr;
     float value174 = 0, value178 = 0;
     int state17c = 0, markCount = 0;
@@ -126,7 +126,7 @@ public:
     void startMessage(int index);
     void setMarkCount(int value) { markCount = value; }
     void eraseNotice();
-    void requestFade() { items[0].sendInterrupt1(); }
+    void requestFade() { notices[0].sendInterrupt1(); }
     void setBonusDraw();
     void setBonusHidden();
     void sprtHidePair() { cardTimeSprites[0]->setHidden(); cardTimeSprites[1]->setHidden(); }
@@ -140,7 +140,10 @@ public:
     void sprtNewNotice() { id104 = getSprtGroup()->sprtNew("front",48); }
     void setLives(int n, int pieces, int limit);
     void setBombs(int bombs, int pieces, int limit);
-    void startBonus(int result, int value);
+    enum Bonus {
+        CardCaptured, CardFailed, FullPower, HighScore, Extend, Bonus6 = 6
+    };
+    void startBonus(Bonus result, int value);
     void CalcScore();
     void OnStageEnd();
     SprtGroupInf *getSprtGroup() { return group; }

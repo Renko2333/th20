@@ -123,7 +123,7 @@ FrontInf::~FrontInf()
     id110.setErase();
     for (int i = 0; i < 10; ++i)
     {
-        digits[i].setErase();
+        bonusDigits[i].setErase();
     }
     cardTimeDigits[0].setErase();
     cardTimeDigits[1].setErase();
@@ -177,8 +177,8 @@ void FrontInf::ReleaseStage()
     {
         calc->resetFuncActive();
     }
-    items[0].setErase();
-    items[1].setErase();
+    notices[0].setErase();
+    notices[1].setErase();
     bossName.setErase();
     for (int i = 0; i < MaxMarks; ++i)
     {
@@ -186,7 +186,7 @@ void FrontInf::ReleaseStage()
     }
     for (int i = 0; i < 10; ++i)
     {
-        digits[i].setErase();
+        bonusDigits[i].setErase();
     }
     setMarkCount(0);
     bars[0].active = 0;
@@ -451,9 +451,9 @@ int FrontInf::Calc()
             flags.state11 = 0;
         }
     }
-    if (state138 && !id114.isAlive())
+    if (showCardTime && !cardTimePanel.isAlive())
     {
-        state138 = 0;
+        showCardTime = 0;
     }
 
     if (getEnemy(0) && countdown.seconds >= 0 && getEnemy(0)->getBoss(0) &&
@@ -789,73 +789,73 @@ int FrontInf::DrawFront()
     return FUNC_NEXT;
 }
 
-void FrontInf::startBonus(int result, int value)
+void FrontInf::startBonus(Bonus result, int value)
 {
     switch (result)
     {
-    case 0: {
-        items[0].setErase();
-        items[0] = group->sprtNew("front", 49);
+    case CardCaptured: {
+        notices[0].setErase();
+        notices[0] = group->sprtNew("front", 49);
         int n = value;
         int divisor = 10000000;
         int visible = 0;
         for (int i = 0; i < 8; ++i)
         {
-            digits[i].setErase();
-            digits[i] = g_Ascii->getSprtGroup()->sprtNew(nullptr, i + 4);
+            bonusDigits[i].setErase();
+            bonusDigits[i] = g_Ascii->getSprtGroup()->sprtNew(nullptr, i + 4);
             if (n / divisor)
             {
                 visible = 1;
             }
-            digits[i].changeSprite(n / divisor + 239);
+            bonusDigits[i].changeSprite(n / divisor + 239);
             if (!visible)
             {
-                digits[i].setHidden();
+                bonusDigits[i].setHidden();
             }
             else
             {
-                digits[i].setDraw();
+                bonusDigits[i].setDraw();
             }
             n %= divisor;
             divisor /= 10;
         }
-        digits[8].setErase();
+        bonusDigits[8].setErase();
         if (value >= 1000000)
         {
-            digits[8] = g_Ascii->getSprtGroup()->sprtNew(nullptr, 12);
-            digits[8].changeSprite(253);
+            bonusDigits[8] = g_Ascii->getSprtGroup()->sprtNew(nullptr, 12);
+            bonusDigits[8].changeSprite(253);
         }
-        digits[9].setErase();
+        bonusDigits[9].setErase();
         if (value >= 1000)
         {
-            digits[9] = g_Ascii->getSprtGroup()->sprtNew(nullptr, 13);
-            digits[9].changeSprite(253);
+            bonusDigits[9] = g_Ascii->getSprtGroup()->sprtNew(nullptr, 13);
+            bonusDigits[9].changeSprite(253);
         }
-        state138 = 1;
-        id114 = group->sprtNew("front", 84);
+        showCardTime = 1;
+        cardTimePanel = group->sprtNew("front", 84);
         break;
     }
-    case 1:
-        items[0].setErase();
-        items[0] = group->sprtNew("front", 50);
-        state138 = 1;
-        id114 = group->sprtNew("front", 84);
+    case CardFailed:
+        notices[0].setErase();
+        notices[0] = group->sprtNew("front", 50);
+        showCardTime = 1;
+        cardTimePanel = group->sprtNew("front", 84);
         break;
-    case 2:
-        items[1].setErase();
-        items[1] = group->sprtNew("front", 51);
+    case FullPower:
+        notices[1].setErase();
+        notices[1] = group->sprtNew("front", 51);
         break;
-    case 3:
-        items[1].setErase();
-        items[1] = group->sprtNew("front", 52);
+    case HighScore:
+        notices[1].setErase();
+        notices[1] = group->sprtNew("front", 52);
         break;
-    case 4:
-        items[1].setErase();
-        items[1] = group->sprtNew("front", 53);
+    case Extend:
+        notices[1].setErase();
+        notices[1] = group->sprtNew("front", 53);
         break;
-    case 6:
-        items[0].setErase();
-        items[0] = group->sprtNew("front", 54);
+    case Bonus6:
+        notices[0].setErase();
+        notices[0] = group->sprtNew("front", 54);
         break;
     }
 }
@@ -877,46 +877,46 @@ void FrontInf::CalcScore()
         {
             step = 1;
         }
-        if (previous < step)
+        if (scoreStep < step)
         {
-            previous = step;
+            scoreStep = step;
         }
-        if (previous > int(g_GameData.getSumScore()) - score)
+        if (scoreStep > int(g_GameData.getSumScore()) - score)
         {
-            previous = int(g_GameData.getSumScore()) - score;
+            scoreStep = int(g_GameData.getSumScore()) - score;
         }
-        score += previous;
-        if (score >= std::uint64_t(int(g_GameData.getSumScore())))
+        score += scoreStep;
+        if (score >= int(g_GameData.getSumScore()))
         {
-            previous = 0;
+            scoreStep = 0;
         }
     }
-    if (std::uint64_t(int(g_GameData.getHiScore())) < score)
+    if (int(g_GameData.getHiScore()) < score)
     {
         g_GameData.setHiScore(score);
         g_GameData.setHiDigit(g_GameData.getContinues());
         g_GameData.setHiScoreFlag();
         if (!g_GameData.isHighScore())
         {
-            g_Front->startBonus(3, 0);
+            g_Front->startBonus(HighScore, 0);
         }
     }
 }
 
 int FrontInf::DrawField()
 {
-    if (state138)
+    if (showCardTime)
     {
         FVector pos(224, 144, 0);
-        auto sprite = id114.getSprt();
+        auto sprite = cardTimePanel.getSprt();
         if (!getCard(0))
         {
-            state138 = 0;
-            id114.setErase();
+            showCardTime = 0;
+            cardTimePanel.setErase();
         }
         else if (!sprite)
         {
-            state138 = 0;
+            showCardTime = 0;
         }
         else
         {
